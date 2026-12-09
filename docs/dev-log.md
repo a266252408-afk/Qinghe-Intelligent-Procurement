@@ -4,6 +4,46 @@
 > **更新规则**：每完成一个模块，必须更新本文件（CLAUDE.md §5.1 强制要求）。
 > **格式来源**：tech-stack.md §10.2。
 
+## [2026-12-09] 安全与生产配置 P0 修复
+
+### 决策
+- 容器部署默认 `APP_ENV=production`。此前 compose 未覆盖 `.env.example` 的
+  `development`，容器会打开 SQLAlchemy `echo` 并放开全部 CORS 来源。
+- 生产环境启动时校验 `JWT_SECRET`：使用示例值或不足 32 位直接拒绝启动，
+  避免带弱密钥上线。
+- CORS 来源改由 `CORS_ORIGINS` 控制；生产环境留空时仅允许同源，
+  不再写死占位域名。
+- 登录与邀请码增加失败次数滑动窗口限流：只统计失败、成功后清零，
+  避免正常用户频繁登录被误伤；默认 10 次 / 300 秒。
+- 邀请码随机源从 `random` 改为 `secrets`；注册密码至少 6 位，
+  登录保留历史短密码兼容；密码统一限制在 bcrypt 支持的 72 字节内。
+- `init_db()` 仅在开发环境建表；生产环境由 Alembic 负责，避免绕过迁移。
+- 文件过大提示改为读取 `MAX_FILE_SIZE_MB`，不再写死 5MB。
+
+### 主要改动
+- `core/config.py`：新增 `CORS_ORIGINS`、`AUTH_MAX_FAILURES`、
+  `AUTH_FAILURE_WINDOW_S` 与生产密钥校验；新增 `cors_origins` 属性。
+- `core/rate_limit.py`（新增）：进程内失败次数限流器。
+- `core/exceptions.py`：新增 `RateLimitExceededError`（429）；文件过大提示去硬编码。
+- `services/auth_service.py`：登录/邀请码接入限流，邀请码改用 `secrets`。
+- `schemas/auth.py`：注册用户名至少 2 位、注册密码至少 6 位，
+  密码统一限制在 72 字节内（登录兼容历史短用户名/密码）。
+- `main.py`：CORS 读取配置；参数校验错误返回首个字段提示。
+- `db/session.py`：`init_db()` 非开发环境直接返回。
+- `storage/local_storage.py`：超限提示使用当前配置值。
+- `docker-compose.yml`、`.env.example`、`README.md`：补充生产模式与配置说明。
+- 前端 `Login.vue`：注册时校验密码至少 6 位。
+- SDD 同步：`auth_service.md`、`container_deployment.md`、`docs/schemas/auth.json`。
+- 新增测试：`test_config.py`、`test_rate_limit.py`、`test_auth_schemas.py`、
+  `test_auth_limiter.py`、`test_storage.py`，并在 `test_api.py` 增加短密码用例。
+
+### 验证
+- 后端全量 `pytest`：196 项通过（含新增 18 项）。
+- 前端 `vitest`：13 项通过；`npm run build` 成功。
+- `alembic check`：无 schema 漂移。
+
+---
+
 ## [2026-11-26] 修复 BM25 缓存签名缺陷；检索配置项接通生产代码
 
 ### 决策

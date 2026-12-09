@@ -2,12 +2,13 @@
 依据：docs/module-sdd/auth_service.md
 """
 import asyncio
-import random
+import secrets
 import string
 
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core.config import settings
 from app.core.exceptions import (
     AlreadyInTeamError,
     CannotLeaveTeamError,
@@ -20,6 +21,7 @@ from app.core.exceptions import (
     UserNotFoundError,
     UsernameAlreadyExistsError,
 )
+from app.core.rate_limit import FailureRateLimiter
 from app.core.security import create_access_token, hash_password, verify_password
 from app.models.user import Team, TeamInvitation, TeamMember, User
 from app.schemas.auth import (
@@ -29,8 +31,18 @@ from app.schemas.auth import (
 
 
 def _gen_invite_code(length: int = 6) -> str:
-    """生成 N 位大写字母+数字邀请码"""
-    return "".join(random.choices(string.ascii_uppercase + string.digits, k=length))
+    """生成 N 位大写字母+数字邀请码（密码学安全随机，避免被猜测）"""
+    alphabet = string.ascii_uppercase + string.digits
+    return "".join(secrets.choice(alphabet) for _ in range(length))
+
+
+# 登录失败与邀请码失败限流（进程内；成功后清零）
+_login_limiter = FailureRateLimiter(
+    settings.AUTH_MAX_FAILURES, settings.AUTH_FAILURE_WINDOW_S
+)
+_join_limiter = FailureRateLimiter(
+    settings.AUTH_MAX_FAILURES, settings.AUTH_FAILURE_WINDOW_S
+)
 
 
 class AuthService:
@@ -38,6 +50,9 @@ class AuthService:
     @staticmethod
     async def login_or_register(data: LoginRequest, db: AsyncSession) -> Token:
         """兼容旧调用：已有账号登录，新账号注册。新 API 使用明确的 login/register。"""
+        limiter_key = data.username.strip().lower()
+        await _login_limiter.ensure_allowed(limiter_key)
+
         stmt = select(User).where(User.username == data.username)
         user = (await db.execute(stmt)).scalar_one_or_none()
 
@@ -53,7 +68,9 @@ class AuthService:
             await db.flush()
         else:
             if not await asyncio.to_thread(verify_password, data.password, user.password_hash):
+                await _login_limiter.record_failure(limiter_key)
                 raise InvalidCredentialsError()
+        await _login_limiter.reset(limiter_key)
 
         # 查询团队信息
         member, team = await AuthService._team_membership(user.id, db)
@@ -70,7 +87,10 @@ class AuthService:
 
     @staticmethod
     async def login(data: LoginRequest, db: AsyncSession) -> Token:
-        """校验已有账号并返回 Token，不存在时拒绝登录。"""
+        """校验已有账号并返回 Token，不存在或密码错误时拒绝登录。"""
+        limiter_key = data.username.strip().lower()
+        await _login_limiter.ensure_allowed(limiter_key)
+
         user = (await db.execute(
             select(User).where(User.username == data.username)
         )).scalar_one_or_none()
@@ -79,7 +99,9 @@ class AuthService:
             and await asyncio.to_thread(verify_password, data.password, user.password_hash)
         )
         if not ok:
+            await _login_limiter.record_failure(limiter_key)
             raise InvalidCredentialsError()
+        await _login_limiter.reset(limiter_key)
         return await AuthService._token_for_user(user, db)
 
     @staticmethod
@@ -195,6 +217,9 @@ class AuthService:
     @staticmethod
     async def join_team(user_id: int, data: TeamJoin, db: AsyncSession) -> Token:
         """校验邀请码，将用户加入团队（角色 member），返回含 team_id 的新 Token"""
+        limiter_key = f"user:{user_id}"
+        await _join_limiter.ensure_allowed(limiter_key)
+
         existing = (await db.execute(
             select(TeamMember).where(TeamMember.user_id == user_id)
         )).scalar_one_or_none()
@@ -205,11 +230,13 @@ class AuthService:
             select(Team).where(Team.invite_code == data.invite_code.upper())
         )).scalar_one_or_none()
         if team is None:
+            await _join_limiter.record_failure(limiter_key)
             raise InvalidInviteCodeError()
 
         member = TeamMember(team_id=team.id, user_id=user_id, role="member")
         db.add(member)
         await db.flush()
+        await _join_limiter.reset(limiter_key)
 
         user = await db.get(User, user_id)
         token = create_access_token({

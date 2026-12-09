@@ -157,7 +157,12 @@ class WeightSumError(AppError):
 
 class FileTooLargeError(AppError):
     status_code = status.HTTP_413_REQUEST_ENTITY_TOO_LARGE
-    message = "文件过大，请压缩或拆分后上传（最大 5MB）"
+    message = "文件过大，请压缩或拆分后上传"
+
+
+class RateLimitExceededError(AppError):
+    status_code = status.HTTP_429_TOO_MANY_REQUESTS
+    message = "操作过于频繁，请稍后再试"
 
 
 class UnsupportedFormatError(AppError):

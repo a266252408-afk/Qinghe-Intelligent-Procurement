@@ -27,6 +27,7 @@ services:
     build: ./backend
     env_file: ./backend/.env        # 可选；缺失时使用默认配置
     environment:
+      APP_ENV: ${APP_ENV:-production} # 默认生产模式，关闭 SQL echo 与开发 CORS
       DATABASE_URL: sqlite+aiosqlite:////app/data/app.db
       UPLOAD_DIR: /app/data/uploads
       CHROMA_DIR: /app/chroma
@@ -71,11 +72,12 @@ services:
 
 | 场景 | 处理 |
 |:---- |:---- |
-| `backend/.env` 不存在 | 使用代码默认值启动；JWT 为弱默认密钥，AI 功能不可用，文档要求先复制配置 |
+| `backend/.env` 不存在 | 使用代码默认值启动；JWT 为弱默认密钥时生产模式会拒绝启动，AI 功能不可用，文档要求先复制配置 |
 | 端口被占用 | 通过 `APP_PORT` 覆盖前端宿主端口 |
 | 迁移失败 | 容器启动失败并记录日志；`docker compose logs backend` 查看原因 |
 | 数据目录权限 | 使用命名卷，镜像内预建目录并交给非 root 用户，避免宿主权限差异 |
 | 多 worker 写冲突 | 默认 `UVICORN_WORKERS=1`；需要扩容时应改用 PostgreSQL 与独立 Chroma |
 | SSE 被代理缓冲 | Nginx 关闭 `proxy_buffering`/`proxy_cache` 并放宽超时 |
 | 上传 413 | `client_max_body_size` 已高于应用上限；超过应用上限时由后端返回 400 |
+| 前后端分离部署 | 在 `backend/.env` 设置 `CORS_ORIGINS`（逗号分隔）；留空时生产环境仅允许同源 |
 | arm64 依赖缺 wheel | 使用 `--platform linux/amd64` 构建 |

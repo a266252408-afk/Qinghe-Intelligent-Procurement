@@ -71,7 +71,9 @@ class LocalStorage(StorageInterface):
                 while chunk := await file.read(1024 * 1024):  # 1MB 分块
                     size_bytes += len(chunk)
                     if size_bytes > self._max_bytes:
-                        raise FileTooLargeError()
+                        raise FileTooLargeError(
+                            f"文件过大，请压缩或拆分后上传（最大 {settings.MAX_FILE_SIZE_MB}MB）"
+                        )
                     await f.write(chunk)
         except Exception:
             await aiofiles.os.remove(abs_path)

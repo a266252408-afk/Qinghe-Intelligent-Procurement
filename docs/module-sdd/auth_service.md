@@ -11,7 +11,9 @@
 生成 / 校验 JWT Token（载荷含 `user_id / team_id / role / exp`）。
 支持团队创建（创建者即主管 owner）、管理员按用户名邀请采购员、采购员接受/拒绝邀请；保留邀请码加入接口用于兼容旧客户端。
 支持成员退出团队；管理员退出时必须有成员接管权限。
-密码使用 bcrypt 哈希存储，不存明文。
+密码使用 bcrypt 哈希存储，不存明文；注册密码至少 6 位，登录保留历史短密码兼容。
+登录密码与邀请码连续失败会按滑动窗口限流（默认 10 次 / 300 秒，可通过
+`AUTH_MAX_FAILURES`、`AUTH_FAILURE_WINDOW_S` 调整，0 表示关闭），超限返回 429。
 
 ---
 
@@ -66,12 +68,13 @@ class AuthService:
 
 ```python
 class LoginRequest(BaseModel):
-    username: str    # 用户名
-    password: str    # 明文密码（传输层走 HTTPS）
+    username: str    # 用户名，1-50 个字符（登录兼容历史短用户名）
+    password: str    # 明文密码（传输层走 HTTPS），登录兼容历史短密码，最多 72 字节
 
 class RegisterRequest(LoginRequest):
     account_type: str = "admin"      # admin / purchaser；旧客户端未传时兼容管理员流程
     team_name: str | None = None      # 管理员注册时创建的团队名称
+    # username 额外校验：至少 2 位；password 额外校验：至少 6 位
 
 class Token(BaseModel):
     access_token: str   # JWT 字符串
@@ -129,6 +132,7 @@ class TeamInvitationOut(BaseModel):
 | 异常类 | 触发条件 | HTTP 状态码 |
 |:------- |:-------- |:----------- |
 | `InvalidCredentialsError` | 密码不匹配 | 401 |
+| `RateLimitExceededError` | 登录或邀请码失败次数超过窗口上限 | 429 |
 | `TokenExpiredError` | JWT exp 已过期 | 401 |
 | `InvalidTokenError` | JWT 签名无效或格式错误 | 401 |
 | `InvalidInviteCodeError` | 邀请码不存在或已失效 | 400 |

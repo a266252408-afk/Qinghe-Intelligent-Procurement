@@ -1,18 +1,43 @@
 """认证相关 Pydantic Schema"""
 from datetime import datetime
 from typing import Literal
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 
 
 class LoginRequest(BaseModel):
-    username: str
-    password: str
+    # 登录沿用历史账号，允许较短用户名与密码；注册时再强制最低长度
+    username: str = Field(min_length=1, max_length=50)
+    password: str = Field(min_length=1, max_length=128)
+
+    @field_validator("password")
+    @classmethod
+    def _validate_password_bytes(cls, value: str) -> str:
+        """bcrypt 只接受不超过 72 字节的密码，超长直接拒绝而不是抛 500。"""
+        if len(value.encode("utf-8")) > 72:
+            raise ValueError("密码不能超过 72 字节")
+        return value
 
 
 class RegisterRequest(LoginRequest):
     """注册类型：管理员创建团队，采购员等待团队邀请。"""
     account_type: Literal["admin", "purchaser"] = "admin"
     team_name: str | None = Field(default=None, max_length=100)
+
+    @field_validator("username")
+    @classmethod
+    def _validate_username_length(cls, value: str) -> str:
+        """注册用户名至少 2 位。"""
+        if len(value) < 2:
+            raise ValueError("用户名至少需要 2 位")
+        return value
+
+    @field_validator("password")
+    @classmethod
+    def _validate_password_strength(cls, value: str) -> str:
+        """注册密码至少 6 位，避免空口令或极短口令。"""
+        if len(value) < 6:
+            raise ValueError("密码至少需要 6 位")
+        return value
 
 
 class Token(BaseModel):

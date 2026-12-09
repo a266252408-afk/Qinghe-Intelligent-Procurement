@@ -47,7 +47,7 @@ async def client(override_db):
 
 # ── 辅助函数 ──────────────────────────────────────────────────────────────
 
-async def _login(client: AsyncClient, username: str = "testuser", password: str = "pass") -> str:
+async def _login(client: AsyncClient, username: str = "testuser", password: str = "pass123") -> str:
     resp = await client.post("/api/auth/login", json={"username": username, "password": password})
     if resp.status_code == 401:
         resp = await client.post("/api/auth/register", json={"username": username, "password": password})
@@ -101,6 +101,14 @@ async def test_register_existing_user_rejected(client):
     second = await client.post("/api/auth/register", json={"username": "repeat", "password": "secret"})
     assert first.status_code == 200
     assert second.status_code == 409
+
+
+async def test_register_rejects_short_password(client):
+    resp = await client.post(
+        "/api/auth/register", json={"username": "shortpwd", "password": "12345"}
+    )
+    assert resp.status_code == 422
+    assert "密码" in resp.json()["msg"]
 
 
 async def test_me_returns_user_info(client):

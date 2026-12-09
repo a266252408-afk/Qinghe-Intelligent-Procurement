@@ -126,6 +126,10 @@ async function handleRegister() {
     ElMessage.warning('管理员注册必须填写团队名称')
     return
   }
+  if (loginForm.password.length < 6) {
+    ElMessage.warning('密码至少需要 6 位')
+    return
+  }
   loading.value = true
   try {
     await authStore.register(

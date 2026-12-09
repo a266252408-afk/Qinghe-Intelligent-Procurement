@@ -9,6 +9,8 @@ services:
       - path: ./backend/.env
         required: false
     environment:
+      # 容器部署固定生产模式；本地调试可 `APP_ENV=development docker compose up`
+      APP_ENV: "${APP_ENV:-production}"
       # 容器内固定绝对路径，覆盖 .env 中的相对路径；CHROMA_HTTP_HOST 置空使用嵌入式 Chroma
       DATABASE_URL: sqlite+aiosqlite:////app/data/app.db
       UPLOAD_DIR: /app/data/uploads

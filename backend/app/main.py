@@ -34,10 +34,10 @@ app = FastAPI(
     openapi_url="/api/openapi.json",
 )
 
-# CORS — 开发环境允许所有来源，生产环境收紧
+# CORS — 来源由 CORS_ORIGINS 控制；开发环境默认放开，生产环境默认仅同源
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"] if settings.APP_ENV == "development" else ["https://your-domain.com"],
+    allow_origins=settings.cors_origins,
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
@@ -57,11 +57,25 @@ async def app_error_handler(request: Request, exc: AppError) -> JSONResponse:
 
 @app.exception_handler(RequestValidationError)
 async def validation_error_handler(request: Request, exc: RequestValidationError) -> JSONResponse:
-    """将请求参数校验错误转换为统一响应格式"""
+    """将请求参数校验错误转换为统一响应格式，并保留首个字段错误提示"""
     return JSONResponse(
         status_code=422,
-        content=APIResponse.error(422, "请求参数校验失败").model_dump(),
+        content=APIResponse.error(422, _validation_error_message(exc)).model_dump(),
     )
+
+
+def _validation_error_message(exc: RequestValidationError) -> str:
+    """提取首个校验错误的中文提示；无详情时返回通用文案。"""
+    errors = exc.errors()
+    if not errors:
+        return "请求参数校验失败"
+    first = errors[0]
+    message = str(first.get("msg") or "请求参数校验失败")
+    message = message.removeprefix("Value error, ")
+    location = ".".join(
+        str(part) for part in first.get("loc", ()) if part != "body"
+    )
+    return f"{location}: {message}" if location else message
 
 
 @app.exception_handler(HTTPException)

@@ -60,6 +60,8 @@ async def get_db() -> AsyncGenerator[AsyncSession, None]:
 
 
 async def init_db() -> None:
-    """应用启动时创建所有表（开发环境用；生产环境用 alembic upgrade head）"""
+    """开发环境启动时自动建表；生产环境由 Alembic 管理，避免绕过迁移。"""
+    if settings.APP_ENV != "development":
+        return
     async with engine.begin() as conn:
         await conn.run_sync(Base.metadata.create_all)

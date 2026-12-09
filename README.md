@@ -65,7 +65,10 @@ Linux/macOS 对应激活命令为 `source .venv/bin/activate`，复制配置使�
 
 ```sh
 cp .env.example backend/.env
-# 至少修改 JWT_SECRET；模型 Key 不填时注册登录等基础功能可用，AI 功能不可用
+# Docker Compose 默认以 APP_ENV=production 运行：
+# JWT_SECRET 必须改为至少 32 位随机值，否则服务会拒绝启动；
+# 模型 Key 不填时注册登录等基础功能可用，AI 功能不可用。
+# 前后端分离部署时，用 CORS_ORIGINS 填写允许的前端来源（逗号分隔）。
 ```
 
 构建并启动：

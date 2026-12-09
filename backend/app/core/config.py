@@ -1,5 +1,14 @@
 """应用配置，从环境变量加载，依据 .env.example"""
+from pydantic import model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
+
+# 生产环境禁止使用示例或过短的 JWT 密钥
+_WEAK_JWT_SECRETS = {
+    "",
+    "change-me-in-production",
+    "your-secret-key",
+    "your-secret-key-change-in-production",
+}
 
 
 class Settings(BaseSettings):
@@ -57,6 +66,11 @@ class Settings(BaseSettings):
     JWT_ALGORITHM: str = "HS256"
     JWT_EXPIRE_MINUTES: int = 1440
 
+    # 登录与邀请码失败限流：同一用户名/用户在窗口内失败达到上限后暂时拒绝
+    # 0 表示关闭限流（仅建议本地调试使用）
+    AUTH_MAX_FAILURES: int = 10
+    AUTH_FAILURE_WINDOW_S: int = 300
+
     # 文件存储
     UPLOAD_DIR: str = "./data/uploads"
     MAX_FILE_SIZE_MB: int = 5
@@ -70,6 +84,8 @@ class Settings(BaseSettings):
     # 应用
     APP_ENV: str = "development"
     LOG_LEVEL: str = "INFO"
+    # 允许的前端来源，逗号分隔；留空时开发环境放开全部、生产环境仅允许同源
+    CORS_ORIGINS: str = ""
 
     # 知识库检索权重与返回条数（调参记录第 8 轮定版：0.5/0.5 召回最优）
     BM25_WEIGHT: float = 0.5
@@ -111,6 +127,29 @@ class Settings(BaseSettings):
     def jev_api_key(self) -> str:
         """JEV Key：优先 JEV_API_KEY，兼容 MAKERS_MODELS_KEY。"""
         return self.JEV_API_KEY or self.MAKERS_MODELS_KEY
+
+    @property
+    def cors_origins(self) -> list[str]:
+        """解析允许的跨域来源列表。
+
+        CORS_ORIGINS 非空时按逗号拆分；留空时开发环境返回 ["*"]，
+        生产环境返回空列表，仅允许同源访问（由 Nginx 反向代理托管前端）。
+        """
+        raw = self.CORS_ORIGINS.strip()
+        if raw:
+            return [origin.strip() for origin in raw.split(",") if origin.strip()]
+        return ["*"] if self.APP_ENV == "development" else []
+
+    @model_validator(mode="after")
+    def _validate_production_security(self) -> "Settings":
+        """生产环境启动前校验 JWT 密钥，避免带着示例密钥上线。"""
+        if self.APP_ENV == "production":
+            if self.JWT_SECRET in _WEAK_JWT_SECRETS or len(self.JWT_SECRET) < 32:
+                raise ValueError(
+                    "生产环境必须配置至少 32 位的随机 JWT_SECRET，"
+                    "不能使用示例值或空值"
+                )
+        return self
 
 
 settings = Settings()

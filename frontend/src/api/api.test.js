@@ -164,12 +164,6 @@ describe('business apis', () => {
     expect(http.get).toHaveBeenLastCalledWith('/knowledge/history', { params: { page: 1 } })
     knowledgeApi.listIndustryDocs()
     expect(http.get).toHaveBeenLastCalledWith('/knowledge/industry/documents')
-    knowledgeApi.extract('文本')
-    expect(http.post).toHaveBeenLastCalledWith('/knowledge/extract', null, {
-      params: { text: '文本' },
-    })
-    knowledgeApi.save({ text: '文本' })
-    expect(http.post).toHaveBeenLastCalledWith('/knowledge/save', { text: '文本' })
     knowledgeApi.createSession(1, '新对话')
     expect(http.post).toHaveBeenLastCalledWith('/knowledge/sessions', {
       project_id: 1,

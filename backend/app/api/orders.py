@@ -1,6 +1,6 @@
 """采购单路由：CRUD + 状态机操作 + 询价单生成 + 比价"""
 from fastapi import APIRouter, Depends
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, StreamingResponse
 from pathlib import Path
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -106,10 +106,15 @@ async def download_supplier_order(
     item_id: int | None = None,
     team_id: int = Depends(get_team_id),
     db: AsyncSession = Depends(get_db),
-):
+) -> StreamingResponse:
     """下载整张下单表或指定下单项。"""
-    return await SupplierOrderService.export(
+    export = await SupplierOrderService.export(
         supplier_order_id, team_id, file_format, db, item_id
+    )
+    return StreamingResponse(
+        iter([export.content]),
+        media_type=export.media_type,
+        headers={"Content-Disposition": f'attachment; filename="{export.filename}"'},
     )
 
 

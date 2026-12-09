@@ -13,19 +13,3 @@ class KnowledgeQueryResult(BaseModel):
     sources: list[str] = []
     results: list[SearchResult] = []
     trend_chart_option: dict | None = None
-
-
-class KnowledgeRecordExtract(BaseModel):
-    needs_clarification: bool
-    clarification_text: str | None = None
-    extracted: dict | None = None
-
-
-class KnowledgeSaveInput(BaseModel):
-    record_type: str               # "purchase" / "quote"
-    data: dict
-
-
-class KnowledgeSaveResult(BaseModel):
-    success: bool
-    message: str

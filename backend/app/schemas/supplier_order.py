@@ -4,6 +4,14 @@ from datetime import datetime
 from pydantic import BaseModel
 
 
+class ExportFile(BaseModel):
+    """服务层导出的文件内容，由 API 层包装为下载响应。"""
+
+    content: bytes
+    media_type: str
+    filename: str
+
+
 class SupplierOrderItemOut(BaseModel):
     item_id: int
     supplier_order_id: int

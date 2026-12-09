@@ -2,8 +2,9 @@
 import pytest
 
 from app.services.auth_service import AuthService
+from tests.helpers import create_user
 from app.services.project_service import ProjectService
-from app.schemas.auth import LoginRequest, TeamCreate
+from app.schemas.auth import TeamCreate
 from app.schemas.project import ProjectCreate, ProjectUpdate
 from app.core.exceptions import ProjectNotFoundError, DuplicateProjectNameError
 from app.core.security import decode_token
@@ -14,7 +15,7 @@ pytestmark = pytest.mark.asyncio
 
 async def _setup_user_team(db):
     """创建用户并建立团队，返回 (user_id, team_id)"""
-    token = await AuthService.login_or_register(LoginRequest(username="pm_user", password="p"), db)
+    token = await create_user(db, "pm_user")
     uid = decode_token(token.access_token)["user_id"]
     team = await AuthService.create_team(uid, TeamCreate(name="PM Team"), db)
     return uid, team.team_id

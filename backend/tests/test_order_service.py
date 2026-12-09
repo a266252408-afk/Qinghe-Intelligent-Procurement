@@ -3,9 +3,10 @@ import pytest
 from sqlalchemy import select
 
 from app.services.auth_service import AuthService
+from tests.helpers import create_user
 from app.services.project_service import ProjectService
 from app.services.order_service import PurchaseOrderService
-from app.schemas.auth import LoginRequest, TeamCreate
+from app.schemas.auth import TeamCreate
 from app.schemas.order import OrderCreate, OrderItemCreate, OrderUpdate
 from app.schemas.project import ProjectCreate
 from app.core.exceptions import (
@@ -26,7 +27,7 @@ pytestmark = pytest.mark.asyncio
 
 
 async def _setup(db):
-    token = await AuthService.login_or_register(LoginRequest(username="order_user", password="p"), db)
+    token = await create_user(db, "order_user")
     uid = decode_token(token.access_token)["user_id"]
     team = await AuthService.create_team(uid, TeamCreate(name="OT"), db)
     project = await ProjectService.create_project(ProjectCreate(name="绿化项目"), uid, team.team_id, db)

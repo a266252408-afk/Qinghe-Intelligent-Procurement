@@ -4,6 +4,40 @@
 > **更新规则**：每完成一个模块，必须更新本文件（CLAUDE.md §5.1 强制要求）。
 > **格式来源**：tech-stack.md §10.2。
 
+## [2026-12-09] 文档与卫生 P2 清理
+
+### 决策
+- `tech-stack.md` 的重量档示例改为 OpenAI 兼容的 `deepseek-reasoner`，
+  与 `.env.example`“必须 OpenAI 兼容”的约束一致。
+- 删除已停用的知识录入接口、Agent 方法与 Schema（`/knowledge/extract`、`/save`），
+  前端同步移除对应 API；长期记忆只保留报价确认入库路径。
+- 删除仅测试使用的 `AuthService.login_or_register`；测试统一改用
+  `register` / `login` 与 `tests/helpers.create_user`。
+- `交接文档.md` 与 `jev路由测试/` 加入 `.gitignore`（后者含本地 `.env`）；
+  `数据清理说明.md` 移入 `docs/data-cleanup.md` 并去掉本机绝对路径。
+- ECharts 改为按需引入，Element Plus 只全局注册模板实际使用的图标，
+  并在 Vite 中拆分 vendor chunk。
+- `SupplierOrderService.export` 返回 `ExportFile`，由 API 层构造下载响应，
+  Service 不再依赖 FastAPI `StreamingResponse`。
+- 清理根目录遗留的 `data/`、`chroma/` 空目录。
+
+### 主要改动
+- `docs/module-sdd/knowledge_agent.md`、`auth_service.md`、`supplier_order_service.md`、
+  `system-design.md`、`tech-stack.md` 同步接口与配置说明。
+- 前端 `CompareChart.vue` 按需注册 `BarChart`、`Grid`、`Tooltip`、`Legend` 等；
+  `main.js` 从全量图标改为 14 个在用图标。
+- 前端 `CompareChart` 页面 chunk 由约 1,035KB 降至 5KB；
+  ECharts vendor chunk 由约 1,035KB 降至 470KB（gzip 158KB）。
+- 新增 `ExportFile` Schema，下载端点改为在 `api/orders.py` 包装响应。
+- 删除根目录 0 字节数据库与空目录，避免与 `backend/data`、`backend/chroma` 混淆。
+
+### 验证
+- 后端全量 `pytest`：208 项通过，覆盖率 81.59%。
+- 前端 `vitest`：61 项通过；`lint`、`format:check`、`build` 全部通过。
+- 构建产物：`element-plus` vendor 约 810KB（gzip 263KB），已拆分为独立 chunk。
+
+---
+
 ## [2026-12-09] 质量门禁 P1 修复：lint、覆盖率与函数拆分
 
 ### 决策

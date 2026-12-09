@@ -409,8 +409,8 @@ LLM_MEDIUM_BASE_URL=https://api.openai.com/v1
 LLM_MEDIUM_API_KEY=sk-xxx
 
 # 重量档（复杂推理）
-LLM_HEAVY_MODEL=claude-3-5-sonnet
-LLM_HEAVY_BASE_URL=https://api.anthropic.com/v1
+LLM_HEAVY_MODEL=deepseek-reasoner
+LLM_HEAVY_BASE_URL=https://api.deepseek.com/v1
 LLM_HEAVY_API_KEY=sk-xxx
 
 # 嵌入档
@@ -688,8 +688,8 @@ LLM_MEDIUM_MODEL=gpt-4o
 LLM_MEDIUM_BASE_URL=https://api.openai.com/v1
 LLM_MEDIUM_API_KEY=sk-xxx
 
-LLM_HEAVY_MODEL=claude-3-5-sonnet
-LLM_HEAVY_BASE_URL=https://api.anthropic.com/v1
+LLM_HEAVY_MODEL=deepseek-reasoner
+LLM_HEAVY_BASE_URL=https://api.deepseek.com/v1
 LLM_HEAVY_API_KEY=sk-xxx
 
 EMBEDDING_MODEL=text-embedding-3-small

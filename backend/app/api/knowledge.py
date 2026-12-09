@@ -1,4 +1,4 @@
-"""知识库路由：行业文档上传、行业知识检索、知识录入、会话管理"""
+"""知识库路由：行业文档上传、行业知识检索、会话管理"""
 from fastapi import APIRouter, Depends, UploadFile, File
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -6,7 +6,7 @@ from app.api.deps import get_current_user, get_db, get_team_id
 from app.core.response import APIResponse
 from app.schemas.auth import UserInfo
 from app.schemas.knowledge import SessionCreate
-from app.schemas.knowledge_agent import KnowledgeQueryInput, KnowledgeRecordExtract, KnowledgeSaveInput, KnowledgeSaveResult
+from app.schemas.knowledge_agent import KnowledgeQueryInput
 from app.schemas.material_history import MaterialHistoryFilter
 from app.services.material_history import MaterialHistoryService
 from app.services.knowledge_base import KnowledgeBaseManager
@@ -79,35 +79,6 @@ async def search(
         KnowledgeQueryInput(question=q, session_id=""),
         team_id=team_id,
         db=db,
-    )
-    return APIResponse.ok(result.model_dump())
-
-
-# ── 知识录入（两步流） ────────────────────────────────────────────────────
-
-@router.post("/extract", summary="第一步：从自然语言提取采购记录")
-async def extract_record(
-    text: str,
-    current_user: UserInfo = Depends(get_current_user),
-    team_id: int = Depends(get_team_id),
-    db: AsyncSession = Depends(get_db),
-) -> APIResponse:
-    result = KnowledgeRecordExtract(
-        needs_clarification=True,
-        clarification_text="长期材料记忆目前仅支持上传供应商报价单，确认后自动保存。",
-    )
-    return APIResponse.ok(result.model_dump())
-
-
-@router.post("/save", summary="第二步：保存确认后的记录到知识库")
-async def save_record(
-    data: KnowledgeSaveInput,
-    current_user: UserInfo = Depends(get_current_user),
-    team_id: int = Depends(get_team_id),
-) -> APIResponse:
-    result = KnowledgeSaveResult(
-        success=False,
-        message="长期材料记忆目前仅支持供应商报价单确认后录入。",
     )
     return APIResponse.ok(result.model_dump())
 

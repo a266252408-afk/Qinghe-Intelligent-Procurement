@@ -18,6 +18,29 @@ export default defineConfig({
       },
     },
   },
+  build: {
+    // Element Plus 作为单个 vendor 库压缩后约 810KB（gzip 263KB），
+    // 按需引入需额外插件，先用 900KB 阈值避免噪音警告。
+    chunkSizeWarningLimit: 900,
+    rollupOptions: {
+      output: {
+        // 拆出体积较大的第三方库，避免单个 chunk 过大并提升缓存命中
+        manualChunks(id) {
+          if (!id.includes('node_modules')) return
+          if (id.includes('echarts') || id.includes('zrender')) return 'echarts'
+          if (id.includes('element-plus')) return 'element-plus'
+          if (
+            id.includes('vue-router') ||
+            id.includes('pinia') ||
+            id.includes('@vue/') ||
+            id.includes('/vue/')
+          ) {
+            return 'vue'
+          }
+        },
+      },
+    },
+  },
   test: {
     environment: 'jsdom',
     globals: true,

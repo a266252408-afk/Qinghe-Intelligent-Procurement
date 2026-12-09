@@ -9,12 +9,14 @@
 
 - `PurchaseOrderService.list_supplier_options(order_id, team_id, db)`：返回采购项对应的团队供应商报价。
 - `PurchaseOrderService.create_supplier_order(order_id, team_id, db)`：审批通过后创建幂等下单记录。
-- `SupplierOrderService.export(supplier_order_id, team_id, file_format, db, item_id)`：导出整单或明细 CSV/Excel。
+- `SupplierOrderService.export(supplier_order_id, team_id, file_format, db, item_id)`：
+  导出整单或明细 CSV/Excel，返回 `ExportFile`（内容 + media_type + 文件名），
+  由 API 层包装为下载响应。
 - `SupplierOrderService.delete(supplier_order_id, team_id, db)`：删除下单记录及关联收货单。
 
 ## 外部依赖
 
-SQLAlchemy、openpyxl、采购单/报价服务和团队权限校验。
+SQLAlchemy、openpyxl、采购单/报价服务和团队权限校验。服务层不依赖 FastAPI 响应对象。
 
 ## 异常处理
 

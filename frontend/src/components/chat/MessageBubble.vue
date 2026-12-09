@@ -9,13 +9,13 @@
         </div>
         <div v-if="message.content">{{ message.content }}</div>
       </div>
-      <el-avatar :size="28" icon="UserFilled" class="avatar" />
+      <el-avatar :size="28" :icon="UserFilled" class="avatar" />
     </template>
 
     <!-- AI 消息 -->
     <template v-else>
       <el-avatar :size="28" class="avatar bot-avatar">
-        <el-icon><Tree /></el-icon>
+        <el-icon><Cherry /></el-icon>
       </el-avatar>
       <div class="bubble assistant-bubble">
         <!-- markdown-it 渲染，流式时显示光标 -->
@@ -29,6 +29,7 @@
 <script setup>
 import { computed } from 'vue'
 import MarkdownIt from 'markdown-it'
+import { UserFilled } from '@element-plus/icons-vue'
 
 const md = new MarkdownIt({ breaks: true, linkify: true })
 

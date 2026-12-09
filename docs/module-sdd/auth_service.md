@@ -21,24 +21,25 @@
 
 ```python
 from app.schemas.auth import (
-    LoginRequest, Token, UserInfo,
+    LoginRequest, RegisterRequest, Token, UserInfo,
     TeamCreate, TeamCreateResult, TeamJoin
 )
 
 class AuthService:
 
     @staticmethod
-    async def login_or_register(
+    async def login(
         data: LoginRequest,       # 包含 username / password
         db: AsyncSession,         # 数据库会话
     ) -> Token:
-        """首次调用自动注册并返回 Token；已有账号校验密码后返回 Token。"""
+        """校验已有账号密码并返回 Token；失败次数过多返回 429。"""
 
     @staticmethod
-    async def verify_token(
-        token: str,               # Bearer Token 原始字符串
-    ) -> UserInfo:
-        """校验 JWT 签名与有效期，返回用户信息；无效或过期则抛出异常。"""
+    async def register(
+        data: RegisterRequest,    # 包含 username / password / account_type / team_name
+        db: AsyncSession,
+    ) -> Token | TeamCreateToken:
+        """创建新账号；管理员可按需创建团队并返回邀请码。"""
 
     @staticmethod
     async def create_team(
@@ -53,8 +54,8 @@ class AuthService:
         user_id: int,             # 加入者用户 ID
         data: TeamJoin,           # 包含 invite_code
         db: AsyncSession,
-    ) -> UserInfo:
-        """校验邀请码，将用户加入团队（角色 member）；返回更新后的 UserInfo。"""
+    ) -> Token:
+        """校验邀请码，将用户加入团队（角色 member）；返回新 Token。"""
 
     @staticmethod
     async def get_current_user(

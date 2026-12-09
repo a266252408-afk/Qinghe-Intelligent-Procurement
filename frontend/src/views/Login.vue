@@ -2,7 +2,7 @@
   <div class="login-page">
     <div class="login-card">
       <div class="logo">
-        <el-icon size="36" color="#409eff"><Tree /></el-icon>
+        <el-icon size="36" color="#409eff"><Cherry /></el-icon>
         <h1>园林采购助手</h1>
       </div>
 

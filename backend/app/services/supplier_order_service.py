@@ -4,7 +4,6 @@ import csv
 from io import BytesIO, StringIO
 
 import openpyxl
-from fastapi.responses import StreamingResponse
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import delete, select
 from datetime import datetime, timezone
@@ -15,6 +14,7 @@ from app.models.supplier_order import SupplierOrder
 from app.models.receipt import Receipt, ReceiptItem
 from app.models.order import PurchaseOrder
 from app.models.project import Project
+from app.schemas.supplier_order import ExportFile
 from app.services.order_service import PurchaseOrderService
 
 
@@ -54,8 +54,8 @@ class SupplierOrderService:
         file_format: str,
         db: AsyncSession,
         item_id: int | None = None,
-    ) -> StreamingResponse:
-        """导出整单或单个下单项为 CSV/Excel。"""
+    ) -> ExportFile:
+        """导出整单或单个下单项为 CSV/Excel（只返回内容，HTTP 响应由 API 层构造）。"""
         order = await PurchaseOrderService.get_supplier_order(supplier_order_id, team_id, db)
         if file_format not in {"csv", "xlsx"}:
             raise UnsupportedFormatError("仅支持 csv 或 xlsx 格式")
@@ -66,9 +66,9 @@ class SupplierOrderService:
         if item_id is not None:
             filename += f"_item_{item_id}"
         if file_format == "csv":
-            return _csv_response(items, f"{filename}.csv")
+            return _build_csv_file(items, f"{filename}.csv")
         # openpyxl 生成 Excel 是同步 CPU 操作，放线程池避免阻塞事件循环
-        return await asyncio.to_thread(_xlsx_response, items, f"{filename}.xlsx")
+        return await asyncio.to_thread(_build_xlsx_file, items, f"{filename}.xlsx")
 
 
 def _headers() -> list[str]:
@@ -88,22 +88,22 @@ def _values(item: SupplierOrderItem) -> list[object]:
     ]
 
 
-def _csv_response(items: list, filename: str) -> StreamingResponse:
-    """构造 UTF-8 BOM CSV 下载响应。"""
+def _build_csv_file(items: list, filename: str) -> ExportFile:
+    """生成 UTF-8 BOM CSV 文件内容。"""
     buffer = StringIO()
     writer = csv.writer(buffer)
     writer.writerow(_headers())
     for item in items:
         writer.writerow(_values(item))
-    return StreamingResponse(
-        iter([buffer.getvalue().encode("utf-8-sig")]),
+    return ExportFile(
+        content=buffer.getvalue().encode("utf-8-sig"),
         media_type="text/csv; charset=utf-8",
-        headers={"Content-Disposition": f'attachment; filename="{filename}"'},
+        filename=filename,
     )
 
 
-def _xlsx_response(items: list, filename: str) -> StreamingResponse:
-    """构造 Excel 下载响应。"""
+def _build_xlsx_file(items: list, filename: str) -> ExportFile:
+    """生成 Excel 文件内容。"""
     workbook = openpyxl.Workbook()
     sheet = workbook.active
     sheet.title = "下单表"
@@ -112,9 +112,8 @@ def _xlsx_response(items: list, filename: str) -> StreamingResponse:
         sheet.append(_values(item))
     buffer = BytesIO()
     workbook.save(buffer)
-    buffer.seek(0)
-    return StreamingResponse(
-        buffer,
+    return ExportFile(
+        content=buffer.getvalue(),
         media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-        headers={"Content-Disposition": f'attachment; filename="{filename}"'},
+        filename=filename,
     )

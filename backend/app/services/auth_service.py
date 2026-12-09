@@ -48,44 +48,6 @@ _join_limiter = FailureRateLimiter(
 class AuthService:
 
     @staticmethod
-    async def login_or_register(data: LoginRequest, db: AsyncSession) -> Token:
-        """兼容旧调用：已有账号登录，新账号注册。新 API 使用明确的 login/register。"""
-        limiter_key = data.username.strip().lower()
-        await _login_limiter.ensure_allowed(limiter_key)
-
-        stmt = select(User).where(User.username == data.username)
-        user = (await db.execute(stmt)).scalar_one_or_none()
-
-        if user is None:
-            # 首次：自动注册（bcrypt 是 CPU 密集操作，放线程池避免阻塞事件循环）
-            user = User(
-                username=data.username,
-                password_hash=await asyncio.to_thread(hash_password, data.password),
-                display_name=data.username,
-                account_type="admin",
-            )
-            db.add(user)
-            await db.flush()
-        else:
-            if not await asyncio.to_thread(verify_password, data.password, user.password_hash):
-                await _login_limiter.record_failure(limiter_key)
-                raise InvalidCredentialsError()
-        await _login_limiter.reset(limiter_key)
-
-        # 查询团队信息
-        member, team = await AuthService._team_membership(user.id, db)
-
-        token = create_access_token({
-            "user_id": user.id,
-            "username": user.username,
-            "display_name": user.display_name,
-            "team_id": member.team_id if member else None,
-            "role": member.role if member else None,
-            "team_name": team.name if team else None,
-        })
-        return Token(access_token=token)
-
-    @staticmethod
     async def login(data: LoginRequest, db: AsyncSession) -> Token:
         """校验已有账号并返回 Token，不存在或密码错误时拒绝登录。"""
         limiter_key = data.username.strip().lower()

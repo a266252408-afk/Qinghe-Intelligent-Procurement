@@ -8,11 +8,12 @@ from openpyxl.utils import get_column_letter
 from app.agents.inquiry import InquiryAgent
 from app.core.config import settings
 from app.core.security import decode_token
-from app.schemas.auth import LoginRequest, TeamCreate
+from app.schemas.auth import TeamCreate
 from app.schemas.inquiry import InquiryGenerateInput
 from app.schemas.order import OrderCreate, OrderItemCreate
 from app.schemas.project import ProjectCreate
 from app.services.auth_service import AuthService
+from tests.helpers import create_user
 from app.services.order_service import PurchaseOrderService
 from app.services.project_service import ProjectService
 
@@ -21,9 +22,7 @@ pytestmark = pytest.mark.asyncio
 
 async def _setup_order(db, project_name: str = "金科丽苑") -> tuple[int, int]:
     """创建团队/项目/采购单并写入采购项，返回 (team_id, order_id)"""
-    token = await AuthService.login_or_register(
-        LoginRequest(username="inquiry_user", password="p"), db
-    )
+    token = await create_user(db, "inquiry_user")
     uid = decode_token(token.access_token)["user_id"]
     team = await AuthService.create_team(uid, TeamCreate(name="询价团队"), db)
     project = await ProjectService.create_project(

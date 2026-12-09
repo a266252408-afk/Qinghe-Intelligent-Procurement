@@ -4,10 +4,10 @@
   "definitions": {
     "KnowledgeQueryInput": {
       "type": "object",
-      "required": ["question", "session_id"],
+      "required": ["question"],
       "properties": {
         "question": { "type": "string", "description": "用户问题" },
-        "session_id": { "type": "string" }
+        "session_id": { "type": "string", "default": "" }
       },
       "python_class": "app.schemas.knowledge_agent.KnowledgeQueryInput"
     },
@@ -17,19 +17,10 @@
       "properties": {
         "answer": { "type": "string" },
         "sources": { "type": "array", "items": { "type": "string" } },
+        "results": { "type": "array", "items": { "type": "object" } },
         "trend_chart_option": { "type": ["object", "null"], "description": "ECharts 折线图，无趋势查询时为 null" }
       },
       "python_class": "app.schemas.knowledge_agent.KnowledgeQueryResult"
-    },
-    "KnowledgeRecordExtract": {
-      "type": "object",
-      "required": ["needs_clarification"],
-      "properties": {
-        "needs_clarification": { "type": "boolean" },
-        "clarification_text": { "type": ["string", "null"] },
-        "extracted": { "type": ["object", "null"], "description": "提取的候选信息" }
-      },
-      "python_class": "app.schemas.knowledge_agent.KnowledgeRecordExtract"
     },
     "ChatInput": {
       "type": "object",

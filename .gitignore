@@ -91,3 +91,7 @@ backend/alembic/versions/__pycache__/
 .venv-release/
 evaluation/
 loadtest/
+jev路由测试/
+
+# 本地交接笔记（可能含本地账号与密钥路径，不入库）
+交接文档.md

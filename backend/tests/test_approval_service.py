@@ -3,10 +3,11 @@ import pytest
 from sqlalchemy import select
 
 from app.services.auth_service import AuthService
+from tests.helpers import create_user
 from app.services.project_service import ProjectService
 from app.services.order_service import PurchaseOrderService
 from app.services.approval_service import ApprovalService
-from app.schemas.auth import LoginRequest, TeamCreate
+from app.schemas.auth import TeamCreate
 from app.schemas.order import OrderCreate, OrderItemCreate
 from app.schemas.project import ProjectCreate
 from app.core.exceptions import MissingRejectReasonError, PermissionDeniedError
@@ -19,7 +20,7 @@ pytestmark = pytest.mark.asyncio
 
 async def _make_pending_order(db):
     """创建一个处于 pending_approval 状态的采购单，返回 (uid, team_id, order_id)"""
-    token = await AuthService.login_or_register(LoginRequest(username="approver_user", password="p"), db)
+    token = await create_user(db, "approver_user")
     uid = decode_token(token.access_token)["user_id"]
     team = await AuthService.create_team(uid, TeamCreate(name="AT"), db)
     project = await ProjectService.create_project(ProjectCreate(name="P"), uid, team.team_id, db)

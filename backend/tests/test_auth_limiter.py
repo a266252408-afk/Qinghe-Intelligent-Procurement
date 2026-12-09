@@ -7,6 +7,7 @@ from app.core.security import decode_token
 from app.schemas.auth import LoginRequest, TeamJoin
 from app.services import auth_service
 from app.services.auth_service import AuthService
+from tests.helpers import create_user
 
 pytestmark = pytest.mark.asyncio
 
@@ -16,9 +17,7 @@ async def test_login_blocks_after_repeated_failures(db, monkeypatch):
     limiter = FailureRateLimiter(max_failures=2, window_s=60)
     monkeypatch.setattr(auth_service, "_login_limiter", limiter)
 
-    await AuthService.login_or_register(
-        LoginRequest(username="limiter_user", password="secret"), db
-    )
+    await create_user(db, "limiter_user", "secret")
     for _ in range(2):
         with pytest.raises(InvalidCredentialsError):
             await AuthService.login(
@@ -35,9 +34,7 @@ async def test_join_team_blocks_after_repeated_invalid_codes(db, monkeypatch):
     limiter = FailureRateLimiter(max_failures=2, window_s=60)
     monkeypatch.setattr(auth_service, "_join_limiter", limiter)
 
-    token = await AuthService.login_or_register(
-        LoginRequest(username="join_limiter_user", password="secret"), db
-    )
+    token = await create_user(db, "join_limiter_user", "secret")
     user_id = decode_token(token.access_token)["user_id"]
     for _ in range(2):
         with pytest.raises(InvalidInviteCodeError):

@@ -7,11 +7,12 @@ from sqlalchemy import select
 from app.models.material_history import MaterialHistoryRecord
 from app.models.quote import Quote, QuoteItem
 from app.services.auth_service import AuthService
+from tests.helpers import create_user
 from app.services.material_history import MaterialHistoryService
 from app.services.order_service import PurchaseOrderService
 from app.services.project_service import ProjectService
 from app.services.quote_service import QuoteService
-from app.schemas.auth import LoginRequest, TeamCreate
+from app.schemas.auth import TeamCreate
 from app.schemas.order import OrderCreate, OrderItemCreate
 from app.schemas.project import ProjectCreate
 from app.schemas.quote import QuoteCreateInput, QuoteItemInput
@@ -23,9 +24,7 @@ pytestmark = pytest.mark.asyncio
 
 async def _setup_order(db, username: str) -> tuple[int, int, int]:
     """创建测试用户、团队、项目和草稿采购单。"""
-    token = await AuthService.login_or_register(
-        LoginRequest(username=username, password="p"), db
-    )
+    token = await create_user(db, username)
     user_id = decode_token(token.access_token)["user_id"]
     team = await AuthService.create_team(user_id, TeamCreate(name=f"团队-{username}"), db)
     project = await ProjectService.create_project(

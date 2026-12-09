@@ -13,10 +13,11 @@ from app.models.material_history import MaterialHistoryRecord
 from app.models.receipt import Receipt
 from app.services.approval_service import ApprovalService
 from app.services.auth_service import AuthService
+from tests.helpers import create_user
 from app.services.order_service import PurchaseOrderService
 from app.services.project_service import ProjectService
 from app.services.receipt_service import ReceiptService
-from app.schemas.auth import LoginRequest, TeamCreate
+from app.schemas.auth import TeamCreate
 from app.schemas.order import OrderCreate, OrderItemCreate
 from app.schemas.project import ProjectCreate
 from app.schemas.receipt import ReceiptItemUpdate, ReceiptUpdate
@@ -25,7 +26,7 @@ pytestmark = pytest.mark.asyncio
 
 
 async def _setup_approved(db):
-    token = await AuthService.login_or_register(LoginRequest(username="receipt_user", password="p"), db)
+    token = await create_user(db, "receipt_user")
     user_id = decode_token(token.access_token)["user_id"]
     team = await AuthService.create_team(user_id, TeamCreate(name="收货团队"), db)
     project = await ProjectService.create_project(ProjectCreate(name="收货项目"), user_id, team.team_id, db)

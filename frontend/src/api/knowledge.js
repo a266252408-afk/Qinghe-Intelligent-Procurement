@@ -8,10 +8,6 @@ export const knowledgeApi = {
   uploadIndustry: (formData, onUploadProgress) => uploadIndustryFile(formData, onUploadProgress),
   listIndustryDocs: () => http.get('/knowledge/industry/documents'),
 
-  extract: (text) => http.post('/knowledge/extract', null, { params: { text } }),
-
-  save: (data) => http.post('/knowledge/save', data),
-
   createSession: (project_id, title) => http.post('/knowledge/sessions', { project_id, title }),
 
   getMessages: (session_id) => http.get(`/knowledge/sessions/${session_id}/messages`),

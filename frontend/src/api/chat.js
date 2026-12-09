@@ -33,7 +33,7 @@ export async function streamChat(payload, onChunk, onError) {
 
   try {
     let receivedDone = false
-    while (true) {
+    for (;;) {
       const { done, value } = await reader.read()
       if (done) {
         if (!receivedDone) onError(new Error('对话连接意外结束'))

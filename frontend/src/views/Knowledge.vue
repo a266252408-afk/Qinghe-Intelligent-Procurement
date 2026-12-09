@@ -1,7 +1,10 @@
 <template>
   <div class="page-layout">
     <div class="page-header">
-      <div class="header-title"><el-button text :icon="ArrowLeft" title="返回上一页" @click="$router.back()" /><h2>知识库</h2></div>
+      <div class="header-title">
+        <el-button text :icon="ArrowLeft" title="返回上一页" @click="$router.back()" />
+        <h2>知识库</h2>
+      </div>
     </div>
 
     <el-tabs v-model="activeTab">
@@ -16,7 +19,9 @@
             clearable
             @keyup.enter="handleSearch"
           />
-          <el-button type="primary" size="large" @click="handleSearch" :loading="searching">搜索</el-button>
+          <el-button type="primary" size="large" @click="handleSearch" :loading="searching"
+            >搜索</el-button
+          >
         </div>
 
         <el-card v-if="searched && answer" class="answer-card" shadow="never">
@@ -29,12 +34,7 @@
 
         <div v-if="results.length > 0" class="evidence-title">检索依据</div>
         <div v-if="results.length > 0" class="result-list">
-          <el-card
-            v-for="(r, idx) in results"
-            :key="idx"
-            class="result-card"
-            shadow="hover"
-          >
+          <el-card v-for="(r, idx) in results" :key="idx" class="result-card" shadow="hover">
             <div class="result-header">
               <el-tag size="small" type="primary">行业知识</el-tag>
               <div class="result-meta">
@@ -71,13 +71,25 @@
             <el-card v-for="task in uploadTasks" :key="task.id" class="upload-task" shadow="never">
               <div class="task-header">
                 <span class="task-name">{{ task.name }}</span>
-                <el-tag v-if="task.status === 'success'" type="success" size="small">上传成功</el-tag>
-                <el-tag v-else-if="task.status === 'error'" type="danger" size="small">上传失败</el-tag>
-                <el-tag v-else type="warning" size="small">{{ task.status === 'processing' ? '处理中' : '上传中' }}</el-tag>
+                <el-tag v-if="task.status === 'success'" type="success" size="small"
+                  >上传成功</el-tag
+                >
+                <el-tag v-else-if="task.status === 'error'" type="danger" size="small"
+                  >上传失败</el-tag
+                >
+                <el-tag v-else type="warning" size="small">{{
+                  task.status === 'processing' ? '处理中' : '上传中'
+                }}</el-tag>
               </div>
               <el-progress
                 :percentage="task.progress"
-                :status="task.status === 'success' ? 'success' : task.status === 'error' ? 'exception' : undefined"
+                :status="
+                  task.status === 'success'
+                    ? 'success'
+                    : task.status === 'error'
+                      ? 'exception'
+                      : undefined
+                "
                 :indeterminate="task.status === 'processing' || !task.progressKnown"
                 :duration="2"
               />
@@ -97,10 +109,19 @@
             </template>
             <el-table :data="industryDocs" border size="small">
               <el-table-column type="index" label="序号" width="70" />
-              <el-table-column prop="source_file" label="文件名" min-width="280" show-overflow-tooltip />
+              <el-table-column
+                prop="source_file"
+                label="文件名"
+                min-width="280"
+                show-overflow-tooltip
+              />
               <el-table-column prop="chunks" label="知识分块数" width="120" align="center" />
             </el-table>
-            <el-empty v-if="!docsLoading && industryDocs.length === 0" description="暂无已上传的行业文档" :image-size="72" />
+            <el-empty
+              v-if="!docsLoading && industryDocs.length === 0"
+              description="暂无已上传的行业文档"
+              :image-size="72"
+            />
           </el-card>
         </div>
       </el-tab-pane>
@@ -137,7 +158,11 @@ onMounted(() => {
 
 async function loadIndustryDocs() {
   docsLoading.value = true
-  try { industryDocs.value = await knowledgeApi.listIndustryDocs() } finally { docsLoading.value = false }
+  try {
+    industryDocs.value = await knowledgeApi.listIndustryDocs()
+  } finally {
+    docsLoading.value = false
+  }
 }
 
 async function handleSearch() {
@@ -178,7 +203,10 @@ async function handleUpload(file) {
       const percent = Math.round((event.loaded / event.total) * 100)
       task.progress = Math.min(99, percent)
       task.status = percent >= 100 ? 'processing' : 'uploading'
-      task.message = percent >= 100 ? '文件已上传，正在解析、清洗并写入向量库...' : `文件上传中（${task.progress}%）...`
+      task.message =
+        percent >= 100
+          ? '文件已上传，正在解析、清洗并写入向量库...'
+          : `文件上传中（${task.progress}%）...`
     })
     task.progress = 100
     task.status = 'success'
@@ -193,7 +221,12 @@ async function handleUpload(file) {
 }
 
 function getUploadError(error) {
-  return error.response?.data?.msg || error.response?.data?.detail || error.message || '上传失败，请查看后端日志。'
+  return (
+    error.response?.data?.msg ||
+    error.response?.data?.detail ||
+    error.message ||
+    '上传失败，请查看后端日志。'
+  )
 }
 </script>
 
@@ -220,7 +253,11 @@ function getUploadError(error) {
   margin-bottom: 8px;
 }
 
-.header-title { display: flex; align-items: center; gap: 4px; }
+.header-title {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
 
 .search-area {
   display: flex;
@@ -259,9 +296,14 @@ function getUploadError(error) {
   line-height: 1.8;
 }
 
-.answer-content :deep(p) { margin: 0 0 8px; }
+.answer-content :deep(p) {
+  margin: 0 0 8px;
+}
 .answer-content :deep(ul),
-.answer-content :deep(ol) { margin: 0 0 8px; padding-left: 22px; }
+.answer-content :deep(ol) {
+  margin: 0 0 8px;
+  padding-left: 22px;
+}
 
 .evidence-title {
   margin: 4px 0 10px;
@@ -318,18 +360,51 @@ function getUploadError(error) {
   gap: 12px;
 }
 
-.upload-task { border: 1px solid #ebeef5; }
-.task-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-.task-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #303133; }
-.task-message { margin-top: 6px; color: #909399; font-size: 12px; }
-.task-error { color: #f56c6c; }
+.upload-task {
+  border: 1px solid #ebeef5;
+}
+.task-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.task-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: #303133;
+}
+.task-message {
+  margin-top: 6px;
+  color: #909399;
+  font-size: 12px;
+}
+.task-error {
+  color: #f56c6c;
+}
 
-.doc-list-card { border: 1px solid #ebeef5; }
-.doc-list-header { display: flex; align-items: center; justify-content: space-between; font-weight: 600; color: #303133; }
+.doc-list-card {
+  border: 1px solid #ebeef5;
+}
+.doc-list-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-weight: 600;
+  color: #303133;
+}
 
-.upload-text p { margin: 4px 0; }
-.upload-text em { color: #409eff; }
-.upload-hint { font-size: 12px; color: #c0c4cc; }
+.upload-text p {
+  margin: 4px 0;
+}
+.upload-text em {
+  color: #409eff;
+}
+.upload-hint {
+  font-size: 12px;
+  color: #c0c4cc;
+}
 
 .empty-hint {
   text-align: center;

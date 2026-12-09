@@ -15,10 +15,11 @@ export const ordersApi = {
 
   removeSupplierOrder: (id) => http.delete(`/orders/supplier-orders/${id}`),
 
-  supplierOrderDownload: (id, fileFormat, itemId) => http.get(
-    `/orders/supplier-orders/${id}/download`,
-    { params: { file_format: fileFormat, item_id: itemId }, responseType: 'blob' },
-  ),
+  supplierOrderDownload: (id, fileFormat, itemId) =>
+    http.get(`/orders/supplier-orders/${id}/download`, {
+      params: { file_format: fileFormat, item_id: itemId },
+      responseType: 'blob',
+    }),
 
   remove: (id) => http.delete(`/orders/${id}`),
 
@@ -33,9 +34,7 @@ export const ordersApi = {
   generateInquiry: (id, template_id) =>
     http.post(`/orders/${id}/inquiry`, { order_id: id, template_id }),
 
-  downloadInquiry: (id) =>
-    http.get(`/orders/${id}/inquiry/download`, { responseType: 'blob' }),
+  downloadInquiry: (id) => http.get(`/orders/${id}/inquiry/download`, { responseType: 'blob' }),
 
-  compare: (id, quotes) =>
-    http.post(`/orders/${id}/compare`, { order_id: id, quotes }),
+  compare: (id, quotes) => http.post(`/orders/${id}/compare`, { order_id: id, quotes }),
 }

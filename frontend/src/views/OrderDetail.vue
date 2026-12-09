@@ -16,14 +16,17 @@
         <el-button v-if="isDraft" type="primary" @click="handleSaveItems">保存</el-button>
         <el-button v-if="isDraft" type="warning" @click="handleSubmit">提交下单申请</el-button>
         <el-dropdown v-if="canGenerateInquiry" @command="handleInquiry">
-          <el-button>生成询价单<el-icon class="el-icon--right"><ArrowDown /></el-icon></el-button>
+          <el-button
+            >生成询价单<el-icon class="el-icon--right"><ArrowDown /></el-icon
+          ></el-button>
           <template #dropdown>
             <el-dropdown-menu>
               <el-dropdown-item
                 v-for="t in templates"
                 :key="t.template_id"
                 :command="t.template_id"
-              >{{ t.name }}</el-dropdown-item>
+                >{{ t.name }}</el-dropdown-item
+              >
             </el-dropdown-menu>
           </template>
         </el-dropdown>
@@ -33,7 +36,12 @@
     <el-card v-if="isDraft" class="order-settings">
       <el-form :inline="true">
         <el-form-item label="采购单名称">
-          <el-input v-model="orderForm.name" maxlength="120" show-word-limit placeholder="自定义名称" />
+          <el-input
+            v-model="orderForm.name"
+            maxlength="120"
+            show-word-limit
+            placeholder="自定义名称"
+          />
         </el-form-item>
         <el-form-item label="备注">
           <el-input v-model="orderForm.remark" placeholder="可选" />
@@ -51,7 +59,12 @@
         </span>
       </template>
       <div v-if="isDraft && supplierOptions.length" class="supplier-toolbar">
-        <el-select v-model="bulkSupplierId" placeholder="一键选择同一家供应商" clearable style="width:240px">
+        <el-select
+          v-model="bulkSupplierId"
+          placeholder="一键选择同一家供应商"
+          clearable
+          style="width: 240px"
+        >
           <el-option
             v-for="option in bulkSupplierOptions"
             :key="option.supplier_name"
@@ -63,7 +76,11 @@
           应用到可匹配材料
         </el-button>
       </div>
-      <OrderItems :items="editableItems" :editable="isDraft" :supplier-options="supplierOptions" />
+      <OrderItems
+        v-model:items="editableItems"
+        :editable="isDraft"
+        :supplier-options="supplierOptions"
+      />
     </el-card>
 
     <!-- 备注 -->
@@ -72,12 +89,7 @@
       {{ order.remark }}
     </el-card>
 
-    <el-dialog
-      v-model="inquiryDialogVisible"
-      title="询价单已生成"
-      width="720px"
-      destroy-on-close
-    >
+    <el-dialog v-model="inquiryDialogVisible" title="询价单已生成" width="720px" destroy-on-close>
       <template v-if="inquiryResult">
         <div class="inquiry-summary">
           <div><span>模板</span>{{ inquiryResult.template_name }}</div>
@@ -104,7 +116,7 @@
 
 <script setup>
 import { ref, computed, onMounted, reactive } from 'vue'
-import { useRoute, useRouter } from 'vue-router'
+import { useRoute } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { ArrowLeft, ArrowDown } from '@element-plus/icons-vue'
 import { useOrderStore } from '@/stores/order'
@@ -112,7 +124,6 @@ import { ordersApi } from '@/api/orders'
 import OrderItems from '@/components/order/OrderItems.vue'
 
 const route = useRoute()
-const router = useRouter()
 const orderStore = useOrderStore()
 const loading = ref(false)
 const templates = ref([])
@@ -193,7 +204,8 @@ const bulkSupplierOptions = computed(() => {
 
 function applyBulkSupplier() {
   editableItems.value.forEach((row) => {
-    const options = supplierOptions.value.find((item) => item.item_id === row.item_id)?.suppliers ?? []
+    const options =
+      supplierOptions.value.find((item) => item.item_id === row.item_id)?.suppliers ?? []
     const option = options.find((item) => item.supplier_name === bulkSupplierId.value)
     if (option) {
       row.supplier_quote_item_id = option.quote_item_id
@@ -201,9 +213,8 @@ function applyBulkSupplier() {
       row.supplier_quote_price = option.unit_price
       row.final_price = option.unit_price
       // 小计与手动选择供应商保持同一口径：数量 × 成交价
-      row.total_price = row.quantity && option.unit_price
-        ? Number(row.quantity) * Number(option.unit_price)
-        : null
+      row.total_price =
+        row.quantity && option.unit_price ? Number(row.quantity) * Number(option.unit_price) : null
     }
   })
   ElMessage.success('已为可匹配材料选择供应商并带入成交价')
@@ -295,9 +306,17 @@ async function handleDownloadInquiry() {
   color: #303133;
 }
 
-.order-title { display: flex; align-items: baseline; gap: 8px; }
-.order-number { color: #909399; }
-.order-settings :deep(.el-form-item) { margin-bottom: 0; }
+.order-title {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+.order-number {
+  color: #909399;
+}
+.order-settings :deep(.el-form-item) {
+  margin-bottom: 0;
+}
 
 .header-actions {
   display: flex;

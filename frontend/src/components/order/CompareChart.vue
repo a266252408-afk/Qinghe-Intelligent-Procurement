@@ -64,7 +64,16 @@ let materialChart = null
 let dimensionChart = null
 
 // 与前端柱状图配色保持一致的供应商色板（图例与表格上方图对应）
-const SUPPLIER_COLORS = ['#5470c6', '#91cc75', '#fac858', '#ee6666', '#73c0de', '#3ba272', '#fc8452', '#9a60b4']
+const SUPPLIER_COLORS = [
+  '#5470c6',
+  '#91cc75',
+  '#fac858',
+  '#ee6666',
+  '#73c0de',
+  '#3ba272',
+  '#fc8452',
+  '#9a60b4',
+]
 
 const materialSuppliers = computed(() => [
   ...new Set(
@@ -139,7 +148,8 @@ function renderMaterialPrices(data) {
         type: 'bar',
         barMaxWidth: 14,
         data: comparisons.map(
-          (item) => item.suppliers.find((supplier) => supplier.supplier_name === name)?.unit_price ?? null,
+          (item) =>
+            item.suppliers.find((supplier) => supplier.supplier_name === name)?.unit_price ?? null,
         ),
         label: { show: true, position: 'right', fontSize: 11 },
       })),
@@ -190,11 +200,14 @@ onMounted(() => {
   window.addEventListener('resize', resizeCharts)
 })
 
-watch(() => props.data, (newData) => {
-  renderBar(newData)
-  renderMaterialPrices(newData)
-  renderDimensions(newData)
-})
+watch(
+  () => props.data,
+  (newData) => {
+    renderBar(newData)
+    renderMaterialPrices(newData)
+    renderDimensions(newData)
+  },
+)
 
 watch(materialChartHeight, () => {
   // 行数变化引起高度变化后重排画布
@@ -221,8 +234,18 @@ onUnmounted(() => {
   height: 220px;
 }
 
-.chart-section { margin-bottom: 8px; }
-.chart-section + .chart-section { margin-top: 20px; }
-.section-title { margin: 0 0 10px; color: #303133; font-weight: 600; }
-.chart + .el-table { margin-top: 8px; }
+.chart-section {
+  margin-bottom: 8px;
+}
+.chart-section + .chart-section {
+  margin-top: 20px;
+}
+.section-title {
+  margin: 0 0 10px;
+  color: #303133;
+  font-weight: 600;
+}
+.chart + .el-table {
+  margin-top: 8px;
+}
 </style>

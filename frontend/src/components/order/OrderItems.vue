@@ -2,67 +2,89 @@
   <div class="items-table-scroll">
     <el-table
       :data="items"
-      style="width:100%;min-width:980px"
+      style="width: 100%; min-width: 980px"
       :row-class-name="() => 'item-row'"
     >
-    <el-table-column label="品种" prop="species" min-width="120">
-      <template #default="{ row, $index }">
-        <el-input v-if="editable" v-model="row.species" size="small" />
-        <span v-else>{{ row.species }}</span>
-      </template>
-    </el-table-column>
-    <el-table-column label="规格" prop="spec" min-width="120">
-      <template #default="{ row }">
-        <el-input v-if="editable" v-model="row.spec" size="small" placeholder="如：胸径15cm" />
-        <span v-else>{{ row.spec || '-' }}</span>
-      </template>
-    </el-table-column>
-    <el-table-column label="数量" prop="quantity" width="90">
-      <template #default="{ row }">
-        <el-input-number v-if="editable" v-model="row.quantity" :min="0.01" size="small" controls-position="right" />
-        <span v-else>{{ row.quantity }}</span>
-      </template>
-    </el-table-column>
-    <el-table-column label="单位" prop="unit" width="80">
-      <template #default="{ row }">
-        <el-input v-if="editable" v-model="row.unit" size="small" placeholder="株" />
-        <span v-else>{{ row.unit }}</span>
-      </template>
-    </el-table-column>
-    <el-table-column label="单价(元)" prop="unit_price" width="110">
-      <template #default="{ row }">
-        <el-input-number v-if="editable" v-model="row.unit_price" :min="0" size="small" controls-position="right" :precision="2" />
-        <span v-else>{{ row.unit_price ?? '-' }}</span>
-      </template>
-    </el-table-column>
-    <el-table-column label="小计(元)" width="100">
-      <template #default="{ row }">
-        <el-input-number v-if="editable" v-model="row.total_price" :min="0" :precision="2" size="small" controls-position="right" />
-        <span v-else>{{ row.total_price ?? (row.unit_price ? (row.quantity * row.unit_price).toFixed(2) : '-') }}</span>
-      </template>
-    </el-table-column>
-    <template v-if="supplierOptions.length">
-      <el-table-column label="供应商" min-width="170">
+      <el-table-column label="品种" prop="species" min-width="120">
         <template #default="{ row }">
-          <el-select
-            v-if="editable && optionsFor(row).length"
-            v-model="row.supplier_quote_item_id"
-            size="small"
-            placeholder="选择供应商"
-            @change="selectSupplier(row, $event)"
-          >
-            <el-option
-              v-for="option in optionsFor(row)"
-              :key="option.quote_item_id"
-              :label="option.supplier_name"
-              :value="option.quote_item_id"
-            />
-          </el-select>
-          <span v-else>{{ row.supplier_name || '-' }}</span>
+          <el-input v-if="editable" v-model="row.species" size="small" />
+          <span v-else>{{ row.species }}</span>
         </template>
       </el-table-column>
-    </template>
-    <el-table-column label="成交价(元)" width="130">
+      <el-table-column label="规格" prop="spec" min-width="120">
+        <template #default="{ row }">
+          <el-input v-if="editable" v-model="row.spec" size="small" placeholder="如：胸径15cm" />
+          <span v-else>{{ row.spec || '-' }}</span>
+        </template>
+      </el-table-column>
+      <el-table-column label="数量" prop="quantity" width="90">
+        <template #default="{ row }">
+          <el-input-number
+            v-if="editable"
+            v-model="row.quantity"
+            :min="0.01"
+            size="small"
+            controls-position="right"
+          />
+          <span v-else>{{ row.quantity }}</span>
+        </template>
+      </el-table-column>
+      <el-table-column label="单位" prop="unit" width="80">
+        <template #default="{ row }">
+          <el-input v-if="editable" v-model="row.unit" size="small" placeholder="株" />
+          <span v-else>{{ row.unit }}</span>
+        </template>
+      </el-table-column>
+      <el-table-column label="单价(元)" prop="unit_price" width="110">
+        <template #default="{ row }">
+          <el-input-number
+            v-if="editable"
+            v-model="row.unit_price"
+            :min="0"
+            size="small"
+            controls-position="right"
+            :precision="2"
+          />
+          <span v-else>{{ row.unit_price ?? '-' }}</span>
+        </template>
+      </el-table-column>
+      <el-table-column label="小计(元)" width="100">
+        <template #default="{ row }">
+          <el-input-number
+            v-if="editable"
+            v-model="row.total_price"
+            :min="0"
+            :precision="2"
+            size="small"
+            controls-position="right"
+          />
+          <span v-else>{{
+            row.total_price ?? (row.unit_price ? (row.quantity * row.unit_price).toFixed(2) : '-')
+          }}</span>
+        </template>
+      </el-table-column>
+      <template v-if="supplierOptions.length">
+        <el-table-column label="供应商" min-width="170">
+          <template #default="{ row }">
+            <el-select
+              v-if="editable && optionsFor(row).length"
+              v-model="row.supplier_quote_item_id"
+              size="small"
+              placeholder="选择供应商"
+              @change="selectSupplier(row, $event)"
+            >
+              <el-option
+                v-for="option in optionsFor(row)"
+                :key="option.quote_item_id"
+                :label="option.supplier_name"
+                :value="option.quote_item_id"
+              />
+            </el-select>
+            <span v-else>{{ row.supplier_name || '-' }}</span>
+          </template>
+        </el-table-column>
+      </template>
+      <el-table-column label="成交价(元)" width="130">
         <template #default="{ row }">
           <el-input-number
             v-if="editable"
@@ -74,22 +96,29 @@
           />
           <span v-else>{{ row.final_price ?? '-' }}</span>
         </template>
-    </el-table-column>
-    <el-table-column label="供应商报价(元)" width="140">
+      </el-table-column>
+      <el-table-column label="供应商报价(元)" width="140">
         <template #default="{ row }">
-          <el-input-number v-if="editable" v-model="row.supplier_quote_price" :min="0" :precision="2" size="small" controls-position="right" />
+          <el-input-number
+            v-if="editable"
+            v-model="row.supplier_quote_price"
+            :min="0"
+            :precision="2"
+            size="small"
+            controls-position="right"
+          />
           <span v-else>{{ row.supplier_quote_price ?? '-' }}</span>
         </template>
-    </el-table-column>
-    <el-table-column v-if="editable" label="" width="50" fixed="right">
-      <template #default="{ $index }">
-        <el-button text type="danger" :icon="Delete" size="small" @click="removeRow($index)" />
-      </template>
-    </el-table-column>
+      </el-table-column>
+      <el-table-column v-if="editable" label="" width="50" fixed="right">
+        <template #default="{ $index }">
+          <el-button text type="danger" :icon="Delete" size="small" @click="removeRow($index)" />
+        </template>
+      </el-table-column>
     </el-table>
   </div>
 
-  <div v-if="editable" style="margin-top:8px">
+  <div v-if="editable" style="margin-top: 8px">
     <el-button text type="primary" :icon="Plus" size="small" @click="addRow">添加一行</el-button>
   </div>
 </template>
@@ -106,14 +135,27 @@ const props = defineProps({
 const emit = defineEmits(['update:items'])
 
 function addRow() {
-  props.items.push({
-    species: '', spec: '', quantity: 1, unit: '株', unit_price: null,
-    total_price: null, supplier_name: null, supplier_quote_price: null, final_price: null,
-  })
+  emit('update:items', [
+    ...props.items,
+    {
+      species: '',
+      spec: '',
+      quantity: 1,
+      unit: '株',
+      unit_price: null,
+      total_price: null,
+      supplier_name: null,
+      supplier_quote_price: null,
+      final_price: null,
+    },
+  ])
 }
 
 function removeRow(idx) {
-  props.items.splice(idx, 1)
+  emit(
+    'update:items',
+    props.items.filter((_, index) => index !== idx),
+  )
 }
 
 function optionsFor(row) {
@@ -126,9 +168,8 @@ function selectSupplier(row, quoteItemId) {
   row.supplier_name = option.supplier_name
   row.supplier_quote_price = option.unit_price
   row.final_price = option.unit_price
-  row.total_price = row.quantity && option.unit_price
-    ? Number(row.quantity) * Number(option.unit_price)
-    : null
+  row.total_price =
+    row.quantity && option.unit_price ? Number(row.quantity) * Number(option.unit_price) : null
 }
 </script>
 

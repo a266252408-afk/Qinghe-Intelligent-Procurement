@@ -21,7 +21,7 @@
                 @keyup.enter="handleLogin"
               />
             </el-form-item>
-            <el-button type="primary" :loading="loading" style="width:100%" @click="handleLogin">
+            <el-button type="primary" :loading="loading" style="width: 100%" @click="handleLogin">
               登录
             </el-button>
           </el-form>
@@ -33,7 +33,12 @@
               <el-input v-model="loginForm.username" placeholder="设置用户名" />
             </el-form-item>
             <el-form-item label="密码">
-              <el-input v-model="loginForm.password" type="password" placeholder="设置密码" show-password />
+              <el-input
+                v-model="loginForm.password"
+                type="password"
+                placeholder="设置密码"
+                show-password
+              />
             </el-form-item>
             <el-form-item label="账号类型">
               <el-radio-group v-model="loginForm.accountType">
@@ -44,7 +49,12 @@
             <el-form-item v-if="loginForm.accountType === 'admin'" label="团队名称">
               <el-input v-model="loginForm.teamName" placeholder="管理员注册时创建团队" />
             </el-form-item>
-            <el-button type="primary" :loading="loading" style="width:100%" @click="handleRegister">
+            <el-button
+              type="primary"
+              :loading="loading"
+              style="width: 100%"
+              @click="handleRegister"
+            >
               注册
             </el-button>
           </el-form>
@@ -52,12 +62,22 @@
       </el-tabs>
 
       <div v-if="loggedInNoTeam" class="pending-panel">
-        <el-alert title="当前账号还未加入团队，请等待管理员发来邀请。" type="info" :closable="false" />
+        <el-alert
+          title="当前账号还未加入团队，请等待管理员发来邀请。"
+          type="info"
+          :closable="false"
+        />
         <div v-if="authStore.invitations.length" class="invitation-list">
-          <div v-for="item in authStore.invitations" :key="item.invitation_id" class="invitation-item">
+          <div
+            v-for="item in authStore.invitations"
+            :key="item.invitation_id"
+            class="invitation-item"
+          >
             <span>{{ item.inviter_username }} 邀请你加入「{{ item.team_name }}」</span>
             <span class="invitation-actions">
-              <el-button type="primary" size="small" @click="acceptInvitation(item)">同意</el-button>
+              <el-button type="primary" size="small" @click="acceptInvitation(item)"
+                >同意</el-button
+              >
               <el-button size="small" @click="rejectInvitation(item)">拒绝</el-button>
             </span>
           </div>
@@ -79,7 +99,7 @@ const authStore = useAuthStore()
 
 const activeTab = ref('login')
 const loading = ref(false)
-const loggedInNoTeam = ref(false)  // 已登录但未绑定团队
+const loggedInNoTeam = ref(false) // 已登录但未绑定团队
 
 const loginForm = reactive({ username: '', password: '', accountType: 'purchaser', teamName: '' })
 
@@ -92,7 +112,9 @@ onMounted(async () => {
       loggedInNoTeam.value = true
       await authStore.fetchInvitations()
     }
-  } catch {}
+  } catch {
+    // 未登录或刷新失败时停留在登录页
+  }
 })
 
 async function handleLogin() {
@@ -193,7 +215,7 @@ async function rejectInvitation(item) {
   background: white;
   border-radius: 12px;
   padding: 32px;
-  box-shadow: 0 4px 24px rgba(0,0,0,0.1);
+  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.1);
 }
 
 .logo {

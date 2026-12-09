@@ -98,8 +98,11 @@ docker compose down -v     # 同时删除数据卷（数据库、上传文件、
 
 ```sh
 cd backend
+ruff check app tests
 python -m pytest tests/ -v --cov=app --cov-report=term-missing
 cd ../frontend
+npm run lint
+npm run format:check
 npm test
 npm run build
 ```

@@ -4,6 +4,41 @@
 > **更新规则**：每完成一个模块，必须更新本文件（CLAUDE.md §5.1 强制要求）。
 > **格式来源**：tech-stack.md §10.2。
 
+## [2026-12-09] 质量门禁 P1 修复：lint、覆盖率与函数拆分
+
+### 决策
+- 后端接入 `ruff`（0.17.6），`pyproject.toml` 统一行宽 120；CI 增加 `ruff check`。
+- 前端接入 ESLint 8 + Prettier 3，新增 `lint` / `format` / `format:check` 脚本，
+  CI 在构建前执行检查。
+- 后端覆盖率写入覆盖率门槛 `fail_under = 80`，当前 81.22%。
+- 前端覆盖率门禁聚焦可单元测试的逻辑层（`api/stores/utils`），门槛 85%，
+  当前语句覆盖率 91.4%；页面与组件由组件测试 + 构建验证。
+- 13 个超过 50 行的函数全部拆分，行为保持不变。
+
+### 主要改动
+- `backend/pyproject.toml`（新增）：ruff 与 coverage 配置。
+- `backend/requirements.txt`：新增 `ruff==0.17.6`。
+- 清理 19 处未使用导入/变量（ruff 自动修复 + 手工处理 F841）。
+- `frontend/.eslintrc.cjs`、`.prettierrc.json`、`.prettierignore`（新增）。
+- `frontend/package.json`：新增 ESLint/Prettier/jsdom 依赖与检查脚本；
+  `vite.config.js` 增加 jsdom 测试环境与逻辑层覆盖率门槛。
+- 新增前端测试 11 个文件 61 项：API 层、auth/order/approval store、
+  MessageBubble/OrderItems/ChatInput 组件。
+- 新增后端测试：`test_rerank_client.py`、`test_llm_factory.py`，
+  补充 `test_llm_logger.py` 的汇总与异常路径。
+- 拆分：`ChatAgent`（路由准备、确认帧、知识/清单/报价/普通对话流）、
+  材料历史工具、比价、清单解析、轻量路由、SSE 端点、比价评分、
+  知识库上传与混合检索。
+- CI：后端增加 ruff，前端增加 lint 与格式检查；README 与开发流程同步命令。
+
+### 验证
+- 后端全量 `pytest`：208 项通过，覆盖率 81.22%（`fail_under=80` 生效）。
+- 前端 `vitest`：61 项通过；逻辑层覆盖率 91.4%（门槛 85%）。
+- `ruff check`、`npm run lint`、`npm run format:check` 全部通过；`npm run build` 成功。
+- 超长函数扫描：`app/` 下已无超过 50 行的函数。
+
+---
+
 ## [2026-12-09] 安全与生产配置 P0 修复
 
 ### 决策

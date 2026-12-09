@@ -2,13 +2,22 @@
   <div class="page-layout">
     <!-- 页面头 -->
     <div class="page-header">
-      <div class="header-title"><el-button text :icon="ArrowLeft" title="返回上一页" @click="router.back()" /><h2>采购单</h2></div>
+      <div class="header-title">
+        <el-button text :icon="ArrowLeft" title="返回上一页" @click="router.back()" />
+        <h2>采购单</h2>
+      </div>
       <el-button type="primary" :icon="Plus" @click="showCreate = true">新建采购单</el-button>
     </div>
 
     <!-- 筛选栏 -->
     <div class="filter-bar">
-      <el-select v-model="filterProject" placeholder="全部项目" clearable style="width:160px" @change="load">
+      <el-select
+        v-model="filterProject"
+        placeholder="全部项目"
+        clearable
+        style="width: 160px"
+        @change="load"
+      >
         <el-option
           v-for="p in projects"
           :key="p.project_id"
@@ -16,7 +25,13 @@
           :value="p.project_id"
         />
       </el-select>
-      <el-select v-model="filterStatus" placeholder="全部状态" clearable style="width:140px" @change="load">
+      <el-select
+        v-model="filterStatus"
+        placeholder="全部状态"
+        clearable
+        style="width: 140px"
+        @change="load"
+      >
         <el-option label="草稿" value="draft" />
         <el-option label="待审批下单" value="pending_approval" />
         <el-option label="已下单" value="ordered" />
@@ -28,7 +43,7 @@
     </div>
 
     <!-- 表格 -->
-    <el-table :data="orderStore.orders" style="width:100%" v-loading="loading">
+    <el-table :data="orderStore.orders" style="width: 100%" v-loading="loading">
       <el-table-column label="采购单" min-width="180">
         <template #default="{ row }">
           <div>{{ row.name || `采购单 #${row.order_id}` }}</div>
@@ -52,7 +67,9 @@
       </el-table-column>
       <el-table-column label="操作" width="160" fixed="right">
         <template #default="{ row }">
-          <el-button text type="primary" size="small" @click="goDetail(row.order_id)">详情</el-button>
+          <el-button text type="primary" size="small" @click="goDetail(row.order_id)"
+            >详情</el-button
+          >
           <el-button
             v-if="isOwner"
             text
@@ -71,10 +88,15 @@
   <el-dialog v-model="showCreate" title="新建采购单" width="380px">
     <el-form label-position="top">
       <el-form-item label="采购单名称">
-        <el-input v-model="newForm.name" maxlength="120" show-word-limit placeholder="例如：滨河景观苗木采购" />
+        <el-input
+          v-model="newForm.name"
+          maxlength="120"
+          show-word-limit
+          placeholder="例如：滨河景观苗木采购"
+        />
       </el-form-item>
       <el-form-item label="所属项目" required>
-        <el-select v-model="newForm.project_id" placeholder="选择项目" style="width:100%">
+        <el-select v-model="newForm.project_id" placeholder="选择项目" style="width: 100%">
           <el-option
             v-for="p in projects"
             :key="p.project_id"
@@ -158,7 +180,11 @@ function goDetail(id) {
 
 async function removeOrder(row) {
   try {
-    await ElMessageBox.confirm(`确认删除采购单 #${row.order_id}？关联报价管理记录也会删除，但长期材料历史会保留。`, '删除确认', { type: 'warning' })
+    await ElMessageBox.confirm(
+      `确认删除采购单 #${row.order_id}？关联报价管理记录也会删除，但长期材料历史会保留。`,
+      '删除确认',
+      { type: 'warning' },
+    )
     await ordersApi.remove(row.order_id)
     ElMessage.success('采购单已删除')
     await load()
@@ -177,12 +203,16 @@ async function handleCreate() {
     ElMessage.success('采购单已创建')
     showCreate.value = false
     router.push(`/orders/${data.order_id}`)
-  } catch {}
+  } catch {
+    // 创建失败由 axios 拦截器统一提示
+  }
 }
 </script>
 
 <style scoped>
-.page-layout > * { flex-shrink: 0; }
+.page-layout > * {
+  flex-shrink: 0;
+}
 .page-layout {
   padding: 24px;
   height: 100vh;
@@ -200,7 +230,11 @@ async function handleCreate() {
   align-items: center;
 }
 
-.header-title { display: flex; align-items: center; gap: 4px; }
+.header-title {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
 
 .page-header h2 {
   font-size: 20px;
@@ -213,5 +247,7 @@ async function handleCreate() {
   gap: 12px;
 }
 
-.order-number { color: #909399; }
+.order-number {
+  color: #909399;
+}
 </style>

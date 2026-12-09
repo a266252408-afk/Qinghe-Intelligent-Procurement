@@ -24,7 +24,13 @@ const pendingPayload = {
   jev_intent: 'chat',
   options: [
     { intent: 'chat', label: '普通对话', probability: 0.42, executable: true, note: null },
-    { intent: 'parse_list', label: '解析清单', probability: 0.24, executable: false, note: '需要先上传采购清单文件' },
+    {
+      intent: 'parse_list',
+      label: '解析清单',
+      probability: 0.24,
+      executable: false,
+      note: '需要先上传采购清单文件',
+    },
   ],
   created_at: new Date().toISOString(),
   ttl_minutes: 30,
@@ -44,7 +50,13 @@ beforeEach(() => {
 describe('chat store route confirmation', () => {
   it('route_confirm 帧进入待确认状态，不写结构化结果', async () => {
     streamChat.mockImplementation((payload, onChunk) => {
-      onChunk({ delta: '请确认', done: false, session_id: 1, type: 'route_confirm', data: pendingPayload })
+      onChunk({
+        delta: '请确认',
+        done: false,
+        session_id: 1,
+        type: 'route_confirm',
+        data: pendingPayload,
+      })
       onChunk({ delta: '', done: true, session_id: 1 })
     })
     const store = useChatStore()
@@ -145,10 +157,18 @@ describe('chat store route confirmation', () => {
   it('knowledge 帧写入结构化来源，答案进入 assistant 消息', async () => {
     const frame = {
       sources: ['industry'],
-      results: [{ source: 'industry', source_file: '养护手册.pdf', content: '香樟养护要点', score: 0.9 }],
+      results: [
+        { source: 'industry', source_file: '养护手册.pdf', content: '香樟养护要点', score: 0.9 },
+      ],
     }
     streamChat.mockImplementation((payload, onChunk) => {
-      onChunk({ delta: '香樟养护应保持土壤湿润。', done: false, session_id: 1, type: 'knowledge', data: frame })
+      onChunk({
+        delta: '香樟养护应保持土壤湿润。',
+        done: false,
+        session_id: 1,
+        type: 'knowledge',
+        data: frame,
+      })
       onChunk({ delta: '', done: true, session_id: 1 })
     })
     const store = useChatStore()

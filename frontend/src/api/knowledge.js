@@ -12,17 +12,13 @@ export const knowledgeApi = {
 
   save: (data) => http.post('/knowledge/save', data),
 
-  createSession: (project_id, title) =>
-    http.post('/knowledge/sessions', { project_id, title }),
+  createSession: (project_id, title) => http.post('/knowledge/sessions', { project_id, title }),
 
-  getMessages: (session_id) =>
-    http.get(`/knowledge/sessions/${session_id}/messages`),
+  getMessages: (session_id) => http.get(`/knowledge/sessions/${session_id}/messages`),
 
-  listSessions: (project_id) =>
-    http.get('/knowledge/sessions', { params: { project_id } }),
+  listSessions: (project_id) => http.get('/knowledge/sessions', { params: { project_id } }),
 
-  deleteSession: (session_id) =>
-    http.delete(`/knowledge/sessions/${session_id}`),
+  deleteSession: (session_id) => http.delete(`/knowledge/sessions/${session_id}`),
 }
 
 function uploadIndustryFile(formData, onUploadProgress) {

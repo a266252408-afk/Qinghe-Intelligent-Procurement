@@ -18,15 +18,15 @@
         <template #default>
           <div class="summary-line">消息：{{ pending.message }}</div>
           <div class="summary-line">
-            {{ sourceLabel }} 判断：{{ topLabel }} · 置信度 {{ percent(pending.confidence) }} ·
-            阈值 {{ percent(pending.threshold) }} · Top1-Top2 差距 {{ gapText }}
+            {{ sourceLabel }} 判断：{{ topLabel }} · 置信度 {{ percent(pending.confidence) }} · 阈值
+            {{ percent(pending.threshold) }} · Top1-Top2 差距 {{ gapText }}
           </div>
         </template>
       </el-alert>
 
       <el-radio-group v-model="selected" class="option-list">
         <label
-          v-for="(option, index) in pending.options"
+          v-for="option in pending.options"
           :key="option.intent"
           class="option-card"
           :class="{ 'is-selected': selected === option.intent }"
@@ -37,11 +37,7 @@
               <el-tag v-if="option.intent === pending.jev_intent" type="primary" size="small">
                 {{ isJevSource ? 'JEV 首选' : '模型首选' }}
               </el-tag>
-              <el-tag
-                :type="option.executable ? 'success' : 'info'"
-                size="small"
-                effect="plain"
-              >
+              <el-tag :type="option.executable ? 'success' : 'info'" size="small" effect="plain">
                 {{ option.executable ? '可直接执行' : '会转提示/普通对话' }}
               </el-tag>
             </div>
@@ -62,9 +58,7 @@
     </div>
 
     <template #footer>
-      <el-button :disabled="submitting" @click="handleCancel">
-        取消（按普通对话继续）
-      </el-button>
+      <el-button :disabled="submitting" @click="handleCancel"> 取消（按普通对话继续） </el-button>
       <el-button
         type="primary"
         :disabled="!selected || submitting"
@@ -96,9 +90,7 @@ const visible = computed({
 })
 
 // 旧待确认 payload 没有 source 字段，按 JEV 展示
-const isJevSource = computed(() => (
-  !pending.value?.source || pending.value.source === 'jev'
-))
+const isJevSource = computed(() => !pending.value?.source || pending.value.source === 'jev')
 
 const sourceLabel = computed(() => (isJevSource.value ? 'JEV' : '备用模型'))
 
@@ -187,7 +179,10 @@ async function handleCancel() {
   border: 1px solid #e4e7ed;
   border-radius: 10px;
   cursor: pointer;
-  transition: border-color 0.15s, background-color 0.15s, box-shadow 0.15s;
+  transition:
+    border-color 0.15s,
+    background-color 0.15s,
+    box-shadow 0.15s;
 }
 
 .option-card:hover {

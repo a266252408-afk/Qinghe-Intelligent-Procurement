@@ -156,7 +156,6 @@ class RouterAgent:
         """调用 JEV 做意图分类，并把置信度、概率分布写入 RouteResult。"""
         from app.services.llm_factory import LLMFactory
         from app.services.llm_gate import LLMGate
-        from app.services.llm_logger import LLMCallLogger
 
         state = {
             "user_message": data.message,
@@ -290,58 +289,80 @@ class RouterAgent:
         db: AsyncSession,
     ) -> RouteResult:
         """调用轻量 LLM 进行意图分类（JEV 故障时的最后一道降级）。"""
+        chain, llm = self._build_route_chain()
+        t0 = time.monotonic()
+        result, failed = await self._invoke_route_chain(chain, data)
+        await self._log_route_call(db, data, llm, t0)
+        if not failed:
+            _normalize_route_result(result)
+        return result
+
+    @staticmethod
+    def _build_route_chain():
+        """构造轻量档分类链，返回链与模型实例（实例供日志记录）。"""
         from langchain.prompts import ChatPromptTemplate
         from langchain_core.output_parsers import PydanticOutputParser
+
         from app.services.llm_factory import LLMFactory
-        from app.services.llm_logger import LLMCallLogger
 
         parser = PydanticOutputParser(pydantic_object=RouteResult)
         prompt = ChatPromptTemplate.from_messages([
             ("system", _SYSTEM_PROMPT),
             ("human", "{message}"),
         ]).partial(format_instructions=parser.get_format_instructions())
-
         llm = LLMFactory.get_light()
-        chain = prompt | llm | parser
+        return prompt | llm | parser, llm
 
-        t0 = time.monotonic()
-        failed = False
+    @staticmethod
+    async def _invoke_route_chain(chain, data: RouterInput) -> tuple[RouteResult, bool]:
+        """执行分类链；失败时返回可人工确认的 chat 兜底。"""
         try:
             from app.services.llm_gate import LLMGate
+
             result: RouteResult = await LLMGate.run(
                 "light", lambda: chain.ainvoke({"message": data.message})
             )
+            return result, False
         except Exception as exc:
             logger.warning("RouterAgent LLM 失败，降级为 chat：%s", exc)
-            failed = True
-            result = RouteResult(
+            return RouteResult(
                 intent="chat", target_agent="ChatAgent",
                 confidence=0.5, source="light_llm_fallback",
                 needs_confirmation=True,
-            )
+            ), True
 
-        latency_ms = int((time.monotonic() - t0) * 1000)
+    @staticmethod
+    async def _log_route_call(
+        db: AsyncSession,
+        data: RouterInput,
+        llm,
+        started_at: float,
+    ) -> None:
+        """记录轻量档路由调用日志。"""
+        from app.services.llm_logger import LLMCallLogger
+
         await LLMCallLogger.log(
             agent_name="RouterAgent",
-            model=LLMFactory.get_light().model_name,  # type: ignore[attr-defined]
+            model=llm.model_name,  # type: ignore[attr-defined]
             input_tokens=0,
             output_tokens=0,
             cost=0.0,
-            latency_ms=latency_ms,
+            latency_ms=int((time.monotonic() - started_at) * 1000),
             cache_hit=False,
             session_id=data.session_id,
             db=db,
         )
 
-        if not failed:
-            result.source = "light_llm"
-            result.target_agent = _AGENT_MAP.get(result.intent, "ChatAgent")
-            result.probabilities = {}
-            result.confidence = max(0.0, min(1.0, float(result.confidence)))
-            result.needs_confirmation = (
-                result.confidence < settings.JEV_LOW_CONFIDENCE_THRESHOLD
-            )
-        return result
+
+def _normalize_route_result(result: RouteResult) -> None:
+    """规范化轻量模型输出：来源、目标 Agent、概率与人工确认阈值。"""
+    result.source = "light_llm"
+    result.target_agent = _AGENT_MAP.get(result.intent, "ChatAgent")
+    result.probabilities = {}
+    result.confidence = max(0.0, min(1.0, float(result.confidence)))
+    result.needs_confirmation = (
+        result.confidence < settings.JEV_LOW_CONFIDENCE_THRESHOLD
+    )
 
 
 def agent_for_intent(intent: str) -> str:

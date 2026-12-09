@@ -30,8 +30,8 @@ SDD 是代码的"施工图纸"，没有图纸不许施工。SDD 必须包含四�
 ### 1.3 测试先行（Source: CLAUDE.md §5.1, §8）
 
 **每实现一个模块，立即跑对应测试**：
-- 后端：`pytest tests/test_<module>.py -v`
-- 前端：`cd frontend && npm test -- components/<xxx>.test.ts`
+- 后端：`ruff check app tests && pytest tests/test_<module>.py -v`
+- 前端：`cd frontend && npm run lint && npm test -- components/<xxx>.test.ts`
 - 覆盖率：核心模块（agents/services）100%，整体 ≥ 80%
 - 大模型 Mock：测试中不调用真实 LLM API，用 Mock 对象返回预定义 Pydantic 模型实例
 
@@ -87,7 +87,10 @@ SDD 是代码的"施工图纸"，没有图纸不许施工。SDD 必须包含四�
 - 每个 Service 必须有 `tests/test_<service>.py`
 - 每个 Agent 必须有 `tests/test_<agent>.py`
 - Mock 大模型返回预定义的 Pydantic 模型实例
-- 命令：`pytest tests/ -v --cov=app --cov-report=term-missing`
+- 后端命令：`ruff check app tests && pytest tests/ -v --cov=app --cov-report=term-missing`
+  （`pyproject.toml` 设置 `fail_under = 80`）
+- 前端命令：`cd frontend && npm run lint && npm run format:check && npm test`
+  （逻辑层 api/stores/utils 覆盖率门槛 85%）
 
 ### 2.5 对照 SDD 验收（Source: CLAUDE.md §5.1）
 

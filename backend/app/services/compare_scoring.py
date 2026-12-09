@@ -13,68 +13,95 @@ from app.schemas.compare import (
 )
 
 if TYPE_CHECKING:
-    from app.models.quote import Quote
+    pass
 
 
 def calc_scores(quotes: list, weights: CompareWeights) -> list[SupplierScore]:
     """多维度评分：价格（越低越好）/ 历史评级 / 交期（越短越好）/ 付款条件"""
-    supplier_prices: dict[str, list[float]] = defaultdict(list)
-    supplier_meta: dict[str, dict] = {}
-
-    for q in quotes:
-        name = q.supplier_name or f"supplier_{q.id}"
-        for item in q.items:
-            if item.unit_price is not None:
-                supplier_prices[name].append(float(item.unit_price))
-        if name not in supplier_meta:
-            first_item = q.items[0] if q.items else None
-            supplier_meta[name] = {
-                "unit_price": float(q.items[0].unit_price) if q.items and q.items[0].unit_price else None,
-                "delivery_days": first_item.delivery_days if first_item else None,
-                "payment_terms": first_item.payment_terms if first_item else None,
-            }
-
+    supplier_prices, supplier_meta = _collect_supplier_stats(quotes)
     if not supplier_prices:
         return []
 
     avg_prices = {k: sum(v) / len(v) for k, v in supplier_prices.items()}
-    min_p, max_p = min(avg_prices.values()), max(avg_prices.values())
+    price_bounds = (min(avg_prices.values()), max(avg_prices.values()))
+    delivery_bounds = _delivery_bounds(supplier_meta)
 
-    all_delivery = [m["delivery_days"] for m in supplier_meta.values() if m["delivery_days"] is not None]
-    min_d = min(all_delivery) if all_delivery else None
-    max_d = max(all_delivery) if all_delivery else None
-
-    scores: list[SupplierScore] = []
-    for name, avg_p in avg_prices.items():
-        meta = supplier_meta[name]
-        price_score = normalize_inv(avg_p, min_p, max_p)
-        delivery_score = (
-            normalize_inv(meta["delivery_days"], min_d, max_d)
-            if meta["delivery_days"] is not None and min_d is not None
-            else 0.5
-        )
-        payment_score = payment_to_score(meta["payment_terms"])
-        history_score = 0.5  # 无历史评级时默认中等
-
-        total = (
-            weights.price * price_score
-            + weights.history * history_score
-            + weights.delivery * delivery_score
-            + weights.payment * payment_score
-        )
-        scores.append(SupplierScore(
-            supplier_name=name,
-            price_score=round(price_score, 4),
-            history_score=round(history_score, 4),
-            delivery_score=round(delivery_score, 4),
-            payment_score=round(payment_score, 4),
-            total_score=round(total, 4),
-            unit_price=meta["unit_price"],
-            delivery_days=meta["delivery_days"],
-            payment_terms=meta["payment_terms"],
-        ))
-
+    scores = [
+        _score_supplier(name, avg_p, supplier_meta[name], price_bounds, delivery_bounds, weights)
+        for name, avg_p in avg_prices.items()
+    ]
     return sorted(scores, key=lambda s: s.total_score, reverse=True)
+
+
+def _collect_supplier_stats(quotes: list) -> tuple[dict[str, list[float]], dict[str, dict]]:
+    """汇总各供应商的单价列表与首项元数据（交期/付款条件）。"""
+    supplier_prices: dict[str, list[float]] = defaultdict(list)
+    supplier_meta: dict[str, dict] = {}
+    for quote in quotes:
+        name = quote.supplier_name or f"supplier_{quote.id}"
+        for item in quote.items:
+            if item.unit_price is not None:
+                supplier_prices[name].append(float(item.unit_price))
+        if name not in supplier_meta:
+            first_item = quote.items[0] if quote.items else None
+            supplier_meta[name] = {
+                "unit_price": (
+                    float(quote.items[0].unit_price)
+                    if quote.items and quote.items[0].unit_price
+                    else None
+                ),
+                "delivery_days": first_item.delivery_days if first_item else None,
+                "payment_terms": first_item.payment_terms if first_item else None,
+            }
+    return supplier_prices, supplier_meta
+
+
+def _delivery_bounds(supplier_meta: dict[str, dict]) -> tuple[float | None, float | None]:
+    """供应商交期的归一化上下界。"""
+    values = [
+        meta["delivery_days"]
+        for meta in supplier_meta.values()
+        if meta["delivery_days"] is not None
+    ]
+    return (min(values), max(values)) if values else (None, None)
+
+
+def _score_supplier(
+    name: str,
+    avg_price: float,
+    meta: dict,
+    price_bounds: tuple[float, float],
+    delivery_bounds: tuple[float | None, float | None],
+    weights: CompareWeights,
+) -> SupplierScore:
+    """计算单个供应商的四维得分与总分。"""
+    min_price, max_price = price_bounds
+    min_delivery, max_delivery = delivery_bounds
+    price_score = normalize_inv(avg_price, min_price, max_price)
+    delivery_score = (
+        normalize_inv(meta["delivery_days"], min_delivery, max_delivery)
+        if meta["delivery_days"] is not None and min_delivery is not None
+        else 0.5
+    )
+    payment_score = payment_to_score(meta["payment_terms"])
+    history_score = 0.5  # 无历史评级时默认中等
+    total = (
+        weights.price * price_score
+        + weights.history * history_score
+        + weights.delivery * delivery_score
+        + weights.payment * payment_score
+    )
+    return SupplierScore(
+        supplier_name=name,
+        price_score=round(price_score, 4),
+        history_score=round(history_score, 4),
+        delivery_score=round(delivery_score, 4),
+        payment_score=round(payment_score, 4),
+        total_score=round(total, 4),
+        unit_price=meta["unit_price"],
+        delivery_days=meta["delivery_days"],
+        payment_terms=meta["payment_terms"],
+    )
 
 
 def build_material_price_comparisons(quotes: list) -> list[MaterialPriceComparison]:

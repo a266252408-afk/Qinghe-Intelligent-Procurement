@@ -9,7 +9,9 @@
   padding: 0;
 }
 
-html, body, #app {
+html,
+body,
+#app {
   height: 100%;
   font-family: 'PingFang SC', 'Microsoft YaHei', sans-serif;
 }

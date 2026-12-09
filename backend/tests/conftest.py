@@ -1,5 +1,4 @@
 """测试夹具：内存 SQLite + 测试会话"""
-import pytest
 import pytest_asyncio
 from sqlalchemy.ext.asyncio import AsyncSession, create_async_engine, async_sessionmaker
 

@@ -54,10 +54,13 @@ const drawerVisible = ref(false)
 const structuredResult = ref(null)
 
 // 有新结构化结果时自动打开抽屉
-watch(() => chatStore.structuredResult, (val) => {
-  structuredResult.value = val
-  if (val) drawerVisible.value = true
-})
+watch(
+  () => chatStore.structuredResult,
+  (val) => {
+    structuredResult.value = val
+    if (val) drawerVisible.value = true
+  },
+)
 </script>
 
 <style scoped>

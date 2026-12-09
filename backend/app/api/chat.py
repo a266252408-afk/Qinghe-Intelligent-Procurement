@@ -36,6 +36,47 @@ async def upload_chat_file(
     return APIResponse.ok(result)
 
 
+async def _finalize_db(db: AsyncSession) -> None:
+    """提交并关闭 SSE 自管会话，确保连接归还连接池。"""
+    try:
+        await db.commit()
+    except Exception:
+        await db.rollback()
+    await db.close()
+
+
+async def _validate_pending_token(data: ChatInput, user_id: int, db: AsyncSession) -> None:
+    """SSE 开始前校验待确认 token；失败时释放会话并上抛统一异常。"""
+    if not data.pending_token:
+        return
+    from app.services.route_decision import RouteDecisionService
+    try:
+        await RouteDecisionService.get_pending(
+            data.session_id, user_id, data.pending_token, db
+        )
+    except Exception:
+        await db.rollback()
+        await db.close()
+        raise
+    await db.rollback()  # 释放读快照，ChatAgent 续跑时会重新读取
+
+
+async def _event_stream(
+    data: ChatInput,
+    user_id: int,
+    team_id: int,
+    db: AsyncSession,
+):
+    """把 ChatAgent 输出编码为 SSE 帧，结束后收尾会话。"""
+    from app.agents.chat import ChatAgent
+    try:
+        async for chunk in ChatAgent().chat_stream(data, user_id, team_id, db):
+            payload = json.dumps(chunk.model_dump(mode="json"), ensure_ascii=False)
+            yield f"data: {payload}\n\n"
+    finally:
+        await asyncio.shield(_finalize_db(db))
+
+
 @router.post("", summary="发送消息（SSE 流式回复）")
 async def chat(
     data: ChatInput,
@@ -50,43 +91,13 @@ async def chat(
     因此把"提交 + 关闭"打包为 shield 任务——外层立即取消，内层任务仍完整
     执行并把连接归还连接池。
     """
-    from app.agents.chat import ChatAgent
     from app.db.session import AsyncSessionLocal
 
     db = AsyncSessionLocal()
-
-    async def _finalize() -> None:
-        """提交本次请求的落库结果并关闭会话（归还连接）"""
-        try:
-            await db.commit()
-        except Exception:
-            await db.rollback()
-        await db.close()
-
-    # 续跑前先校验待确认 token（归属/状态/过期）；失败走全局 AppError → 统一 JSON。
-    # SSE 一旦开始就无法改状态码，因此必须在返回 StreamingResponse 之前完成校验。
-    if data.pending_token:
-        from app.services.route_decision import RouteDecisionService
-        try:
-            await RouteDecisionService.get_pending(
-                data.session_id, current_user.user_id, data.pending_token, db
-            )
-        except Exception:
-            await db.rollback()
-            await db.close()
-            raise
-        await db.rollback()  # 释放读快照，ChatAgent 续跑时会重新读取
-
-    async def event_generator():
-        try:
-            async for chunk in ChatAgent().chat_stream(data, current_user.user_id, team_id, db):
-                payload = json.dumps(chunk.model_dump(mode="json"), ensure_ascii=False)
-                yield f"data: {payload}\n\n"
-        finally:
-            await asyncio.shield(_finalize())
+    await _validate_pending_token(data, current_user.user_id, db)
 
     return StreamingResponse(
-        event_generator(),
+        _event_stream(data, current_user.user_id, team_id, db),
         media_type="text/event-stream",
         headers={
             "Cache-Control": "no-cache",

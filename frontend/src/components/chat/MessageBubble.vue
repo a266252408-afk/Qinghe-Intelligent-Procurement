@@ -19,10 +19,7 @@
       </el-avatar>
       <div class="bubble assistant-bubble">
         <!-- markdown-it 渲染，流式时显示光标 -->
-        <div
-          class="md-content"
-          v-html="renderedContent"
-        />
+        <div class="md-content" v-html="renderedContent" />
         <span v-if="message.streaming" class="cursor">▍</span>
       </div>
     </template>
@@ -106,9 +103,16 @@ const renderedContent = computed(() => {
   overflow-wrap: anywhere;
 }
 
-.md-content :deep(p) { margin: 0 0 6px; }
-.md-content :deep(p:last-child) { margin-bottom: 0; }
-.md-content :deep(ul), .md-content :deep(ol) { padding-left: 20px; }
+.md-content :deep(p) {
+  margin: 0 0 6px;
+}
+.md-content :deep(p:last-child) {
+  margin-bottom: 0;
+}
+.md-content :deep(ul),
+.md-content :deep(ol) {
+  padding-left: 20px;
+}
 .md-content :deep(code) {
   background: #e4e7ed;
   padding: 1px 4px;
@@ -130,7 +134,12 @@ const renderedContent = computed(() => {
 }
 
 @keyframes blink {
-  0%, 100% { opacity: 1; }
-  50% { opacity: 0; }
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0;
+  }
 }
 </style>

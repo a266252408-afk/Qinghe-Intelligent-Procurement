@@ -1,8 +1,7 @@
 import http from './index'
 
 export const authApi = {
-  login: (username, password) =>
-    http.post('/auth/login', { username, password }),
+  login: (username, password) => http.post('/auth/login', { username, password }),
 
   register: (username, password, account_type, team_name) =>
     http.post('/auth/register', { username, password, account_type, team_name }),

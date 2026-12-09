@@ -1,5 +1,4 @@
 """比价结果缓存测试（无需数据库与 LLM）。"""
-import time
 
 from app.schemas.compare import CompareWeights
 from app.services import compare_cache

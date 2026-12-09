@@ -46,7 +46,15 @@ export const useOrderStore = defineStore('order', () => {
   }
 
   return {
-    orders, currentOrder, total,
-    fetchOrders, fetchOrder, createOrder, updateOrder, saveItems, submitOrder, reset,
+    orders,
+    currentOrder,
+    total,
+    fetchOrders,
+    fetchOrder,
+    createOrder,
+    updateOrder,
+    saveItems,
+    submitOrder,
+    reset,
   }
 })

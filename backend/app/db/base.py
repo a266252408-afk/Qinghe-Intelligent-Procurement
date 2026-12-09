@@ -1,7 +1,7 @@
 """SQLAlchemy 声明基类，所有 ORM 模型继承此类"""
 from datetime import datetime, timezone
 
-from sqlalchemy import DateTime, event
+from sqlalchemy import DateTime
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
 
 

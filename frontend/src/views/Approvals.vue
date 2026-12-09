@@ -1,11 +1,19 @@
 <template>
   <div class="page-layout">
     <div class="page-header">
-      <div class="header-title"><el-button text :icon="ArrowLeft" title="返回上一页" @click="$router.back()" /><h2>待审批下单申请</h2></div>
+      <div class="header-title">
+        <el-button text :icon="ArrowLeft" title="返回上一页" @click="$router.back()" />
+        <h2>待审批下单申请</h2>
+      </div>
       <el-button text :icon="Refresh" @click="load">刷新</el-button>
     </div>
 
-    <el-table v-if="canApprove" :data="approvalStore.pendingList" v-loading="loading" style="width:100%">
+    <el-table
+      v-if="canApprove"
+      :data="approvalStore.pendingList"
+      v-loading="loading"
+      style="width: 100%"
+    >
       <el-table-column label="采购单" min-width="180">
         <template #default="{ row }">
           <div>{{ row.name || `采购单 #${row.order_id}` }}</div>
@@ -24,8 +32,12 @@
       <el-table-column label="备注" prop="remark" show-overflow-tooltip />
       <el-table-column label="操作" width="160" fixed="right">
         <template #default="{ row }">
-          <el-button size="small" type="success" @click="handleApprove(row.order_id)">通过下单</el-button>
-          <el-button size="small" type="danger" @click="openRejectDialog(row.order_id)">驳回下单</el-button>
+          <el-button size="small" type="success" @click="handleApprove(row.order_id)"
+            >通过下单</el-button
+          >
+          <el-button size="small" type="danger" @click="openRejectDialog(row.order_id)"
+            >驳回下单</el-button
+          >
         </template>
       </el-table-column>
     </el-table>
@@ -50,7 +62,7 @@
     />
     <template #footer>
       <el-button @click="rejectDialogVisible = false">取消</el-button>
-    <el-button type="danger" @click="handleReject">确认驳回下单</el-button>
+      <el-button type="danger" @click="handleReject">确认驳回下单</el-button>
     </template>
   </el-dialog>
 </template>
@@ -140,7 +152,9 @@ async function handleReject() {
   overflow-y: auto;
 }
 
-.order-number { color: #909399; }
+.order-number {
+  color: #909399;
+}
 
 .page-header {
   display: flex;
@@ -148,7 +162,11 @@ async function handleReject() {
   align-items: center;
 }
 
-.header-title { display: flex; align-items: center; gap: 4px; }
+.header-title {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
 
 .page-header h2 {
   font-size: 20px;

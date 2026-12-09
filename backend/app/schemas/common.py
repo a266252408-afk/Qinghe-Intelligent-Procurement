@@ -1,5 +1,4 @@
 """通用 Pydantic Schema"""
-from typing import Any
 from pydantic import BaseModel
 
 

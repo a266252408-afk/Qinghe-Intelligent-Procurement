@@ -8,7 +8,7 @@ from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models.llm_log import LLMCallLog
-from app.schemas.llm_logger import LLMCallLogCreate, LLMCallSummary
+from app.schemas.llm_logger import LLMCallSummary
 
 logger = logging.getLogger(__name__)
 

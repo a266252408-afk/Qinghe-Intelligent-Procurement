@@ -5,9 +5,9 @@ import { streamChat } from '@/api/chat'
 import { getToken, parseToken } from '@/utils/session'
 
 export const useChatStore = defineStore('chat', () => {
-  const sessions = ref([])          // { session_id, title, project_id }
+  const sessions = ref([]) // { session_id, title, project_id }
   const currentSessionId = ref(null)
-  const messages = ref([])          // { role, content, type?, data? }
+  const messages = ref([]) // { role, content, type?, data? }
   const isStreaming = ref(false)
   const structuredResult = ref(null) // 最新结构化结果（表格/图表数据）
   const pendingRouteConfirm = ref(null) // 低置信度路由待人工确认的 payload
@@ -58,10 +58,12 @@ export const useChatStore = defineStore('chat', () => {
     const msgs = await knowledgeApi.getMessages(sessionId)
     messages.value = msgs
     // route_confirm 是弹窗状态，不是结果抽屉内容，必须排除
-    const structured = [...msgs].reverse().find(
-      (item) => item.metadata?.structured_type
-        && item.metadata.structured_type !== 'route_confirm'
-    )
+    const structured = [...msgs]
+      .reverse()
+      .find(
+        (item) =>
+          item.metadata?.structured_type && item.metadata.structured_type !== 'route_confirm',
+      )
     const restored = structured
       ? { type: structured.metadata.structured_type, data: structured.metadata.structured_data }
       : null
@@ -70,13 +72,11 @@ export const useChatStore = defineStore('chat', () => {
 
     const pendingConfirm = [...msgs].reverse().find((item) => {
       const meta = item.metadata || {}
-      return meta.structured_type === 'route_confirm'
-        && meta.structured_data?.status === 'pending'
+      return meta.structured_type === 'route_confirm' && meta.structured_data?.status === 'pending'
     })
     const confirmData = pendingConfirm?.metadata?.structured_data || null
-    pendingRouteConfirm.value = confirmData && !isRouteConfirmExpired(confirmData)
-      ? confirmData
-      : null
+    pendingRouteConfirm.value =
+      confirmData && !isRouteConfirmExpired(confirmData) ? confirmData : null
 
     const session = sessions.value.find((item) => item.session_id === sessionId)
     saveSelection(session?.project_id, sessionId)
@@ -144,9 +144,7 @@ export const useChatStore = defineStore('chat', () => {
     messages.value.push({
       role: 'user',
       content,
-      metadata: fileInfo
-        ? { file_name: fileInfo.file_name, file_type: fileInfo.file_type }
-        : null,
+      metadata: fileInfo ? { file_name: fileInfo.file_name, file_type: fileInfo.file_type } : null,
     })
 
     // 追加 assistant 占位消息（流式追加），用 reactive 确保 Vue 追踪属性变化
@@ -229,9 +227,23 @@ export const useChatStore = defineStore('chat', () => {
   }
 
   return {
-    sessions, currentSessionId, messages, storageKey, saveSelection, clearSelection,
-    isStreaming, structuredResult, pendingRouteConfirm,
-    createSession, loadMessages, loadSessions, deleteSession, resetConversation, reset,
-    sendMessage, resolveRouteChoice, clearResult,
+    sessions,
+    currentSessionId,
+    messages,
+    storageKey,
+    saveSelection,
+    clearSelection,
+    isStreaming,
+    structuredResult,
+    pendingRouteConfirm,
+    createSession,
+    loadMessages,
+    loadSessions,
+    deleteSession,
+    resetConversation,
+    reset,
+    sendMessage,
+    resolveRouteChoice,
+    clearResult,
   }
 })

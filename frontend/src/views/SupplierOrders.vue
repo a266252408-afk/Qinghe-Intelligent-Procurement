@@ -3,7 +3,10 @@
     <div class="page-header">
       <div class="header-title">
         <el-button text :icon="ArrowLeft" title="返回上一页" @click="$router.back()" />
-        <div><h2>下单管理</h2><p>查看管理员审批通过后的供应商下单记录</p></div>
+        <div>
+          <h2>下单管理</h2>
+          <p>查看管理员审批通过后的供应商下单记录</p>
+        </div>
       </div>
       <el-button text :icon="Refresh" :loading="loading" @click="loadOrders">刷新</el-button>
     </div>
@@ -11,7 +14,12 @@
     <el-table :data="supplierOrders" border stripe v-loading="loading" @row-click="openDetail">
       <el-table-column label="项目" prop="project_name" min-width="160" />
       <el-table-column label="采购单" min-width="180">
-        <template #default="{ row }"><div>{{ row.purchase_order_name || `采购单 #${row.purchase_order_id}` }}</div><small v-if="row.purchase_order_name" class="order-number">#{{ row.purchase_order_id }}</small></template>
+        <template #default="{ row }"
+          ><div>{{ row.purchase_order_name || `采购单 #${row.purchase_order_id}` }}</div>
+          <small v-if="row.purchase_order_name" class="order-number"
+            >#{{ row.purchase_order_id }}</small
+          ></template
+        >
       </el-table-column>
       <el-table-column label="下单项" width="100">
         <template #default="{ row }">{{ row.items.length }} 项</template>
@@ -21,18 +29,37 @@
       </el-table-column>
       <el-table-column label="操作" width="230" fixed="right">
         <template #default="{ row }">
-          <el-button size="small" type="primary" @click.stop="download(row, 'xlsx')">下载 Excel</el-button>
+          <el-button size="small" type="primary" @click.stop="download(row, 'xlsx')"
+            >下载 Excel</el-button
+          >
           <el-button text :icon="View" title="预览下单明细" @click.stop="openDetail(row)" />
-          <el-button v-if="isOwner" text type="danger" :icon="Delete" title="删除下单记录" @click.stop="removeOrder(row)" />
+          <el-button
+            v-if="isOwner"
+            text
+            type="danger"
+            :icon="Delete"
+            title="删除下单记录"
+            @click.stop="removeOrder(row)"
+          />
         </template>
       </el-table-column>
     </el-table>
     <el-empty v-if="!loading && supplierOrders.length === 0" description="暂无已审批下单记录" />
 
-    <el-dialog v-model="detailVisible" title="下单明细预览" width="min(1100px, 95vw)" destroy-on-close>
+    <el-dialog
+      v-model="detailVisible"
+      title="下单明细预览"
+      width="min(1100px, 95vw)"
+      destroy-on-close
+    >
       <template v-if="selectedOrder">
         <div class="detail-summary">
-          <span>{{ selectedOrder.project_name }} / {{ selectedOrder.purchase_order_name || `采购单 #${selectedOrder.purchase_order_id}` }}</span>
+          <span
+            >{{ selectedOrder.project_name }} /
+            {{
+              selectedOrder.purchase_order_name || `采购单 #${selectedOrder.purchase_order_id}`
+            }}</span
+          >
           <span>下单时间：{{ formatDate(selectedOrder.ordered_at) }}</span>
         </div>
         <el-table :data="selectedOrder.items" border max-height="460">
@@ -46,8 +73,15 @@
           <el-table-column prop="total_price" label="总价" width="110" />
           <el-table-column label="下载" width="170" fixed="right">
             <template #default="{ row }">
-              <el-button size="small" @click="download(selectedOrder, 'csv', row.item_id)">CSV</el-button>
-              <el-button size="small" type="primary" @click="download(selectedOrder, 'xlsx', row.item_id)">Excel</el-button>
+              <el-button size="small" @click="download(selectedOrder, 'csv', row.item_id)"
+                >CSV</el-button
+              >
+              <el-button
+                size="small"
+                type="primary"
+                @click="download(selectedOrder, 'xlsx', row.item_id)"
+                >Excel</el-button
+              >
             </template>
           </el-table-column>
         </el-table>
@@ -105,12 +139,19 @@ async function download(row, fileFormat, itemId) {
 
 async function removeOrder(row) {
   try {
-    await ElMessageBox.confirm(`确认删除下单记录 #${row.supplier_order_id}？收货单也会删除，长期材料历史保留。`, '删除确认', { type: 'warning' })
+    await ElMessageBox.confirm(
+      `确认删除下单记录 #${row.supplier_order_id}？收货单也会删除，长期材料历史保留。`,
+      '删除确认',
+      { type: 'warning' },
+    )
     await ordersApi.removeSupplierOrder(row.supplier_order_id)
-    if (selectedOrder.value?.supplier_order_id === row.supplier_order_id) detailVisible.value = false
+    if (selectedOrder.value?.supplier_order_id === row.supplier_order_id)
+      detailVisible.value = false
     await loadOrders()
     ElMessage.success('下单记录已删除')
-  } catch {}
+  } catch {
+    // 取消删除或删除失败，失败信息由拦截器提示
+  }
 }
 
 function formatDate(value) {
@@ -119,12 +160,56 @@ function formatDate(value) {
 </script>
 
 <style scoped>
-.page-layout > * { flex-shrink: 0; }
-.page-layout { padding: 24px; display: flex; flex-direction: column; gap: 16px; height: 100vh; min-height: 0; max-height: 100vh; overflow-y: auto; }
-.page-header, .header-title { display: flex; align-items: center; }
-.page-header { justify-content: space-between; }.header-title { gap: 8px; }
-.header-title h2 { font-size: 20px; color: #303133; }.header-title p { margin-top: 4px; color: #909399; font-size: 13px; }
-.order-number { color: #909399; }
-.detail-summary { display: flex; justify-content: space-between; gap: 12px; margin-bottom: 16px; color: #606266; font-size: 13px; }
-@media (max-width: 700px) { .page-layout { padding: 12px; }.detail-summary { flex-direction: column; } }
+.page-layout > * {
+  flex-shrink: 0;
+}
+.page-layout {
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  height: 100vh;
+  min-height: 0;
+  max-height: 100vh;
+  overflow-y: auto;
+}
+.page-header,
+.header-title {
+  display: flex;
+  align-items: center;
+}
+.page-header {
+  justify-content: space-between;
+}
+.header-title {
+  gap: 8px;
+}
+.header-title h2 {
+  font-size: 20px;
+  color: #303133;
+}
+.header-title p {
+  margin-top: 4px;
+  color: #909399;
+  font-size: 13px;
+}
+.order-number {
+  color: #909399;
+}
+.detail-summary {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+  color: #606266;
+  font-size: 13px;
+}
+@media (max-width: 700px) {
+  .page-layout {
+    padding: 12px;
+  }
+  .detail-summary {
+    flex-direction: column;
+  }
+}
 </style>

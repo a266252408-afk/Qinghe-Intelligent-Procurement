@@ -115,6 +115,5 @@ def test_supplier_quote_totals_use_line_total_or_fallback():
 
 
 def test_weights_sum_must_equal_one():
-    from pydantic import ValidationError
     with pytest.raises(Exception):  # WeightSumError 或 ValidationError
         CompareWeights(price=0.5, history=0.5, delivery=0.5, payment=0.5)

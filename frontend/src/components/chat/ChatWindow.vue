@@ -6,11 +6,7 @@
       <p class="hint">支持斜杠命令：/比价、/询价、/知识、/历史</p>
     </div>
 
-    <MessageBubble
-      v-for="(msg, idx) in chatStore.messages"
-      :key="idx"
-      :message="msg"
-    />
+    <MessageBubble v-for="(msg, idx) in chatStore.messages" :key="idx" :message="msg" />
 
     <!-- 流式加载指示 -->
     <div v-if="chatStore.isStreaming" class="streaming-indicator">
@@ -30,17 +26,19 @@ const scrollEl = ref(null)
 // 新消息时自动滚到底部
 watch(
   () => chatStore.messages.length,
-  () => nextTick(() => {
-    if (scrollEl.value) scrollEl.value.scrollTop = scrollEl.value.scrollHeight
-  }),
+  () =>
+    nextTick(() => {
+      if (scrollEl.value) scrollEl.value.scrollTop = scrollEl.value.scrollHeight
+    }),
 )
 
 // 流式内容更新时也滚底
 watch(
   () => chatStore.messages[chatStore.messages.length - 1]?.content,
-  () => nextTick(() => {
-    if (scrollEl.value) scrollEl.value.scrollTop = scrollEl.value.scrollHeight
-  }),
+  () =>
+    nextTick(() => {
+      if (scrollEl.value) scrollEl.value.scrollTop = scrollEl.value.scrollHeight
+    }),
 )
 </script>
 
@@ -84,11 +82,23 @@ watch(
   animation: bounce 1.2s infinite;
 }
 
-.dot:nth-child(2) { animation-delay: 0.2s; }
-.dot:nth-child(3) { animation-delay: 0.4s; }
+.dot:nth-child(2) {
+  animation-delay: 0.2s;
+}
+.dot:nth-child(3) {
+  animation-delay: 0.4s;
+}
 
 @keyframes bounce {
-  0%, 80%, 100% { transform: scale(0.8); opacity: 0.5; }
-  40% { transform: scale(1.2); opacity: 1; }
+  0%,
+  80%,
+  100% {
+    transform: scale(0.8);
+    opacity: 0.5;
+  }
+  40% {
+    transform: scale(1.2);
+    opacity: 1;
+  }
 }
 </style>

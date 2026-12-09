@@ -197,14 +197,6 @@ async def test_history_tool_rejects_material_name_mismatch():
 async def test_normal_chat_does_not_bind_or_call_history_tool():
     """普通对话直接走流式模型，不绑定长期记忆工具。"""
     llm = FakeStreamLLM()
-    async def unused_tool(material_name: str) -> str:
-        return material_name
-
-    tool = StructuredTool.from_function(
-        coroutine=unused_tool,
-        name="query_material_history",
-        description="查询长期材料历史",
-    )
     chunks = [
         chunk async for chunk in ChatAgent()._stream_with_optional_tool(
             llm, [], None

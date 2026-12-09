@@ -5,8 +5,8 @@ import asyncio
 import json
 import logging
 import re
-import time
 from collections.abc import Callable
+from dataclasses import dataclass
 from typing import Any, AsyncGenerator
 
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -38,6 +38,16 @@ _COMPRESS_PROMPT = """\
 {history}"""
 
 
+@dataclass
+class _PreparedChat:
+    """一轮对话完成意图解析后的上下文。"""
+
+    data: ChatInput
+    route: Any
+    skip_user_save: bool
+    before_message_id: int | None = None
+
+
 class ChatAgent:
     """对话 Agent（中量档，SSE 流式输出）"""
 
@@ -49,251 +59,350 @@ class ChatAgent:
         db: AsyncSession,
     ) -> AsyncGenerator[ChatChunk, None]:
         """流式生成回复，每个 token 产生一个 ChatChunk，最后发送 done=True"""
-        from app.agents.route_hooks import (
-            RouteHookContext,
-            build_confirm_payload,
-            route_hook_registry,
-        )
-        from app.agents.router import (
-            RouterAgent,
-            _looks_like_material_history_query,
-            agent_for_intent,
-        )
-        from app.schemas.router import RouteResult, RouterInput
-        from app.services.route_decision import RouteDecisionService
-
-        full_reply = ""
-        skip_user_save = False
-        before_message_id: int | None = None
+        skip_user_save = bool(data.pending_token)
         try:
-            if data.pending_token:
-                # 原始 user 消息在第一轮已落库；后续任何异常都不能再保存一次
-                skip_user_save = True
-                pending = await RouteDecisionService.get_pending(
-                    data.session_id, user_id, data.pending_token, db
-                )
-                await RouteDecisionService.mark_resolved(
-                    pending.message_id,
-                    data.forced_intent or "chat",
-                    data.route_cancelled,
-                    user_id,
-                    db,
-                )
-                # 使用服务端保存的原始消息与附件，不信任客户端回传内容
-                data = data.model_copy(update={
-                    "message": pending.message,
-                    "file_id": pending.file_id,
-                    "file_type": pending.file_type,
-                    "file_name": pending.file_name,
-                    "upload_id": pending.upload_id,
-                })
-                route = RouteResult(
-                    intent=data.forced_intent or "chat",
-                    target_agent=agent_for_intent(data.forced_intent or "chat"),
-                    confidence=1.0,
-                    source="manual",
-                )
-                before_message_id = pending.user_message_id
-            else:
-                route = await RouterAgent().route(
-                    RouterInput(
-                        message=data.message,
-                        has_file=bool(data.file_id),
-                        file_type=data.file_type,
-                        session_id=str(data.session_id),
-                    ),
-                    team_id,
-                    db,
-                )
-                hook_ctx = RouteHookContext(
-                    message=data.message,
-                    session_id=data.session_id,
-                    user_id=user_id,
-                    team_id=team_id,
-                    route=route,
-                    has_file=bool(data.file_id),
-                    file_type=data.file_type,
-                    file_id=data.file_id,
-                    file_name=data.file_name,
-                    upload_id=data.upload_id,
-                )
-                hook_result = await route_hook_registry.dispatch(hook_ctx)
-                if hook_result.action == "confirm":
-                    reply = "这条消息的意图不够明确，请确认要执行的操作。"
-                    saved = await self._save_exchange(
-                        data, user_id, reply, db,
-                        metadata_factory=lambda uid: {
-                            "structured_type": "route_confirm",
-                            "structured_data": build_confirm_payload(hook_ctx, uid),
-                        },
-                    )
-                    payload = (
-                        (saved.metadata or {}).get("structured_data") if saved else None
-                    )
-                    yield ChatChunk(
-                        delta=reply, done=False, session_id=data.session_id,
-                        type="route_confirm", data=payload,
-                    )
-                    yield ChatChunk(delta="", done=True, session_id=data.session_id)
-                    return
-
-            save_user = not skip_user_save
-            if route.intent == "knowledge_query":
-                from app.agents.chat_knowledge import answer_knowledge_question
-                # 检索前先归还读事务，避免 SQLite/连接池被慢检索长期占用
-                await asyncio.shield(self._yield_connection(db))
-                answer = await answer_knowledge_question(
-                    question=data.message,
-                    session_id=str(data.session_id),
-                    team_id=team_id,
-                    db=db,
-                )
-                yield ChatChunk(
-                    delta=answer.answer, done=False, session_id=data.session_id,
-                    type="knowledge", data=answer.frame,
-                )
-                full_reply = answer.answer
-                await asyncio.shield(self._save_exchange(
-                    data, user_id, full_reply, db,
-                    metadata={
-                        "structured_type": "knowledge",
-                        "structured_data": answer.frame,
-                    },
-                    save_user=save_user,
-                ))
-                yield ChatChunk(delta="", done=True, session_id=data.session_id)
-                return
-            if route.intent in {"generate_inquiry", "compare"}:
-                reply = "请在采购单详情页操作：打开采购单 → 点击「生成询价单」或「对比报价」。"
-                yield ChatChunk(delta=reply, done=False, session_id=data.session_id)
-                full_reply = reply
-                await asyncio.shield(self._save_exchange(
-                    data, user_id, full_reply, db, save_user=save_user,
-                ))
-                yield ChatChunk(delta="", done=True, session_id=data.session_id)
-                return
-            if route.intent in {"parse_list", "parse_quote"}:
-                expected = "list" if route.intent == "parse_list" else "quote"
-                if not (data.file_id and data.file_type == expected):
-                    label = "采购清单" if expected == "list" else "供应商报价单"
-                    reply = f"请先上传{label}文件，再执行解析。"
-                    yield ChatChunk(delta=reply, done=False, session_id=data.session_id)
-                    full_reply = reply
-                    await asyncio.shield(self._save_exchange(
-                        data, user_id, full_reply, db, save_user=save_user,
-                    ))
-                    yield ChatChunk(delta="", done=True, session_id=data.session_id)
-                    return
-            # 意图已确定：提交读事务并归还连接，后续每步数据库操作重新借短连接，
-            # 避免慢 LLM 环节长期占用连接池（SSE 事务范围缩短）。
-            await asyncio.shield(self._yield_connection(db))
-            if data.file_id and data.file_type == "list":
-                from app.agents.list_parser import ListParserAgent
-                from app.schemas.list_parser import ParseInput
-                from app.core.config import settings
-                from pathlib import Path
-                parsed = await ListParserAgent().parse(
-                    ParseInput(file_path=str(Path(settings.UPLOAD_DIR) / data.file_id)),
-                    team_id,
-                    str(data.session_id),
-                    db,
-                )
-                yield ChatChunk(
-                    delta="已完成清单解析，请核对结构化结果。",
-                    done=False,
-                    session_id=data.session_id,
-                    type="list",
-                    data={
-                        **parsed.purchase_list.model_dump(),
-                        "needs_review": parsed.needs_review,
-                    },
-                )
-                full_reply = "已完成清单解析，请核对结构化结果。"
-                await asyncio.shield(self._save_exchange(
-                    data,
-                    user_id,
-                    full_reply,
-                    db,
-                    metadata={
-                        "structured_type": "list",
-                        "structured_data": {
-                            **parsed.purchase_list.model_dump(),
-                            "needs_review": parsed.needs_review,
-                        },
-                    },
-                    save_user=save_user,
-                ))
-                yield ChatChunk(delta="", done=True, session_id=data.session_id)
-                return
-            if data.file_id and data.file_type == "quote":
-                from app.agents.quote import parse_quote
-                from pathlib import Path
-                from app.core.config import settings
-
-                quote_items = await asyncio.to_thread(
-                    parse_quote, str(Path(settings.UPLOAD_DIR) / data.file_id)
-                )
-                quote_data = {
-                    "file_id": data.file_id,
-                    "file_name": data.file_name or Path(data.file_id).name,
-                    "upload_id": data.upload_id,
-                    "items": [item.model_dump(mode="json") for item in quote_items],
-                }
-                reply = "已完成报价单解析，请核对报价项目和供应商名称后确认保存。"
-                yield ChatChunk(delta=reply, done=False, session_id=data.session_id, type="quote", data=quote_data)
-                await asyncio.shield(self._save_exchange(
-                    data, user_id, reply, db,
-                    metadata={"structured_type": "quote", "structured_data": quote_data},
-                    save_user=save_user,
-                ))
-                yield ChatChunk(delta="", done=True, session_id=data.session_id)
-                return
-            from app.services.llm_factory import LLMFactory
-            message = data.message
-            if data.file_id:
-                message = f"{message}\n附件已上传并完成预处理：{data.file_type}"
-            lc_messages = await self._build_messages(
-                data.session_id, user_id, message, db,
-                before_message_id=before_message_id,
+            prepared, confirm_chunks = await self._prepare_route(
+                data, user_id, team_id, db
             )
-            llm = LLMFactory.get_medium()
-            tool = None
-            is_history_command = data.message.strip().lower().startswith(("/历史", "/history"))
-            if _looks_like_material_history_query(data.message) or is_history_command:
-                tool = self._build_material_history_tool(team_id, db)
-            if tool is None:
-                # 纯对话流式期间不需要数据库：归还连接，落库时再借短连接
-                await asyncio.shield(self._yield_connection(db))
-            async for delta in self._stream_with_optional_tool(
-                llm, lc_messages, tool, session_id=str(data.session_id), db=db
-            ):
-                if delta:
-                    full_reply += delta
-                    yield ChatChunk(delta=delta, done=False, session_id=data.session_id)
+            if prepared is None:
+                for chunk in confirm_chunks:
+                    yield chunk
+                return
+            async for chunk in self._stream_prepared(prepared, user_id, team_id, db):
+                yield chunk
         except (RouteDecisionExpiredError, RouteDecisionResolvedError, RouteDecisionNotFoundError) as exc:
             # 待确认选择异常：用户已有一条待确认记录，本轮不再落库
             yield ChatChunk(delta=exc.message, done=False, session_id=data.session_id)
             yield ChatChunk(delta="", done=True, session_id=data.session_id)
-            return
         except Exception as exc:
             logger.warning("ChatAgent stream 失败：%s", exc)
             fallback = "AI 服务暂时不可用，请稍后重试。"
             yield ChatChunk(delta=fallback, done=False, session_id=data.session_id)
-            full_reply = fallback
+            # 先落库再发 done：客户端收到 done 可能立即断开，done 必须是最后一帧
+            await asyncio.shield(self._save_exchange(
+                data, user_id, fallback, db, save_user=not skip_user_save,
+            ))
+            yield ChatChunk(delta="", done=True, session_id=data.session_id)
 
-        # 先落库再发 done：客户端收到 done 可能立即断开，done 必须是最后一帧
+    async def _prepare_route(
+        self,
+        data: ChatInput,
+        user_id: int,
+        team_id: int,
+        db: AsyncSession,
+    ) -> tuple[_PreparedChat | None, list[ChatChunk]]:
+        """解析本轮意图；需要人工确认时返回确认帧而不进入后续流程。"""
+        from app.agents.route_hooks import build_confirm_payload
+
+        if data.pending_token:
+            return await self._resolve_pending(data, user_id, db), []
+        route, hook_result, hook_ctx = await self._dispatch_route(
+            data, user_id, team_id, db
+        )
+        if hook_result.action == "confirm":
+            return None, await self._confirm_chunks(
+                data, user_id, db, hook_ctx, build_confirm_payload
+            )
+        return _PreparedChat(data, route, False), []
+
+    async def _resolve_pending(
+        self,
+        data: ChatInput,
+        user_id: int,
+        db: AsyncSession,
+    ) -> _PreparedChat:
+        """续跑人工确认：校验 token 并还原服务端保存的原始消息。"""
+        from app.agents.router import agent_for_intent
+        from app.schemas.router import RouteResult
+        from app.services.route_decision import RouteDecisionService
+
+        pending = await RouteDecisionService.get_pending(
+            data.session_id, user_id, data.pending_token, db
+        )
+        await RouteDecisionService.mark_resolved(
+            pending.message_id,
+            data.forced_intent or "chat",
+            data.route_cancelled,
+            user_id,
+            db,
+        )
+        # 使用服务端保存的原始消息与附件，不信任客户端回传内容
+        data = data.model_copy(update={
+            "message": pending.message,
+            "file_id": pending.file_id,
+            "file_type": pending.file_type,
+            "file_name": pending.file_name,
+            "upload_id": pending.upload_id,
+        })
+        route = RouteResult(
+            intent=data.forced_intent or "chat",
+            target_agent=agent_for_intent(data.forced_intent or "chat"),
+            confidence=1.0,
+            source="manual",
+        )
+        return _PreparedChat(data, route, True, pending.user_message_id)
+
+    async def _dispatch_route(
+        self,
+        data: ChatInput,
+        user_id: int,
+        team_id: int,
+        db: AsyncSession,
+    ) -> tuple[Any, Any, Any]:
+        """调用路由 Agent 并交给 Hook 注册表决定是否继续。"""
+        from app.agents.route_hooks import RouteHookContext, route_hook_registry
+        from app.agents.router import RouterAgent
+        from app.schemas.router import RouterInput
+
+        route = await RouterAgent().route(
+            RouterInput(
+                message=data.message,
+                has_file=bool(data.file_id),
+                file_type=data.file_type,
+                session_id=str(data.session_id),
+            ),
+            team_id,
+            db,
+        )
+        hook_ctx = RouteHookContext(
+            message=data.message,
+            session_id=data.session_id,
+            user_id=user_id,
+            team_id=team_id,
+            route=route,
+            has_file=bool(data.file_id),
+            file_type=data.file_type,
+            file_id=data.file_id,
+            file_name=data.file_name,
+            upload_id=data.upload_id,
+        )
+        hook_result = await route_hook_registry.dispatch(hook_ctx)
+        return route, hook_result, hook_ctx
+
+    async def _confirm_chunks(
+        self,
+        data: ChatInput,
+        user_id: int,
+        db: AsyncSession,
+        hook_ctx: Any,
+        build_payload: Callable[[Any, int], Any],
+    ) -> list[ChatChunk]:
+        """保存待确认消息并构造 SSE 帧。"""
+        reply = "这条消息的意图不够明确，请确认要执行的操作。"
+        saved = await self._save_exchange(
+            data, user_id, reply, db,
+            metadata_factory=lambda uid: {
+                "structured_type": "route_confirm",
+                "structured_data": build_payload(hook_ctx, uid),
+            },
+        )
+        payload = (saved.metadata or {}).get("structured_data") if saved else None
+        return [
+            ChatChunk(
+                delta=reply, done=False, session_id=data.session_id,
+                type="route_confirm", data=payload,
+            ),
+            ChatChunk(delta="", done=True, session_id=data.session_id),
+        ]
+
+    async def _stream_prepared(
+        self,
+        prepared: _PreparedChat,
+        user_id: int,
+        team_id: int,
+        db: AsyncSession,
+    ) -> AsyncGenerator[ChatChunk, None]:
+        """按意图与附件类型分流到具体处理流程。"""
+        data = prepared.data
+        route = prepared.route
+        if route.intent == "knowledge_query":
+            async for chunk in self._stream_knowledge(prepared, user_id, team_id, db):
+                yield chunk
+            return
+        if route.intent in {"generate_inquiry", "compare"}:
+            reply = "请在采购单详情页操作：打开采购单 → 点击「生成询价单」或「对比报价」。"
+            async for chunk in self._stream_static_reply(prepared, user_id, reply, db):
+                yield chunk
+            return
+        if route.intent in {"parse_list", "parse_quote"}:
+            expected = "list" if route.intent == "parse_list" else "quote"
+            if not (data.file_id and data.file_type == expected):
+                label = "采购清单" if expected == "list" else "供应商报价单"
+                reply = f"请先上传{label}文件，再执行解析。"
+                async for chunk in self._stream_static_reply(prepared, user_id, reply, db):
+                    yield chunk
+                return
+        # 意图已确定：提交读事务并归还连接，后续每步数据库操作重新借短连接，
+        # 避免慢 LLM 环节长期占用连接池（SSE 事务范围缩短）。
+        await asyncio.shield(self._yield_connection(db))
+        if data.file_id and data.file_type == "list":
+            async for chunk in self._stream_parse_list(prepared, user_id, team_id, db):
+                yield chunk
+            return
+        if data.file_id and data.file_type == "quote":
+            async for chunk in self._stream_parse_quote(prepared, user_id, db):
+                yield chunk
+            return
+        async for chunk in self._stream_chat(prepared, user_id, team_id, db):
+            yield chunk
+
+    async def _stream_static_reply(
+        self,
+        prepared: _PreparedChat,
+        user_id: int,
+        reply: str,
+        db: AsyncSession,
+    ) -> AsyncGenerator[ChatChunk, None]:
+        """输出固定提示语并落库。"""
+        data = prepared.data
+        yield ChatChunk(delta=reply, done=False, session_id=data.session_id)
         await asyncio.shield(self._save_exchange(
-            data, user_id, full_reply, db, save_user=not skip_user_save,
+            data, user_id, reply, db, save_user=not prepared.skip_user_save,
+        ))
+        yield ChatChunk(delta="", done=True, session_id=data.session_id)
+
+    async def _stream_knowledge(
+        self,
+        prepared: _PreparedChat,
+        user_id: int,
+        team_id: int,
+        db: AsyncSession,
+    ) -> AsyncGenerator[ChatChunk, None]:
+        """知识库问答：慢检索前先归还连接，回答与来源分开推送。"""
+        from app.agents.chat_knowledge import answer_knowledge_question
+
+        data = prepared.data
+        await asyncio.shield(self._yield_connection(db))
+        answer = await answer_knowledge_question(
+            question=data.message,
+            session_id=str(data.session_id),
+            team_id=team_id,
+            db=db,
+        )
+        yield ChatChunk(
+            delta=answer.answer, done=False, session_id=data.session_id,
+            type="knowledge", data=answer.frame,
+        )
+        await asyncio.shield(self._save_exchange(
+            data, user_id, answer.answer, db,
+            metadata={"structured_type": "knowledge", "structured_data": answer.frame},
+            save_user=not prepared.skip_user_save,
+        ))
+        yield ChatChunk(delta="", done=True, session_id=data.session_id)
+
+    async def _stream_parse_list(
+        self,
+        prepared: _PreparedChat,
+        user_id: int,
+        team_id: int,
+        db: AsyncSession,
+    ) -> AsyncGenerator[ChatChunk, None]:
+        """解析采购清单并按结构化结果推送。"""
+        from pathlib import Path
+
+        from app.agents.list_parser import ListParserAgent
+        from app.core.config import settings
+        from app.schemas.list_parser import ParseInput
+
+        data = prepared.data
+        parsed = await ListParserAgent().parse(
+            ParseInput(file_path=str(Path(settings.UPLOAD_DIR) / data.file_id)),
+            team_id,
+            str(data.session_id),
+            db,
+        )
+        reply = "已完成清单解析，请核对结构化结果。"
+        payload = {
+            **parsed.purchase_list.model_dump(),
+            "needs_review": parsed.needs_review,
+        }
+        yield ChatChunk(
+            delta=reply, done=False, session_id=data.session_id,
+            type="list", data=payload,
+        )
+        await asyncio.shield(self._save_exchange(
+            data, user_id, reply, db,
+            metadata={"structured_type": "list", "structured_data": payload},
+            save_user=not prepared.skip_user_save,
+        ))
+        yield ChatChunk(delta="", done=True, session_id=data.session_id)
+
+    async def _stream_parse_quote(
+        self,
+        prepared: _PreparedChat,
+        user_id: int,
+        db: AsyncSession,
+    ) -> AsyncGenerator[ChatChunk, None]:
+        """解析供应商报价并以待确认结构推送。"""
+        from pathlib import Path
+
+        from app.agents.quote import parse_quote
+        from app.core.config import settings
+
+        data = prepared.data
+        quote_items = await asyncio.to_thread(
+            parse_quote, str(Path(settings.UPLOAD_DIR) / data.file_id)
+        )
+        quote_data = {
+            "file_id": data.file_id,
+            "file_name": data.file_name or Path(data.file_id).name,
+            "upload_id": data.upload_id,
+            "items": [item.model_dump(mode="json") for item in quote_items],
+        }
+        reply = "已完成报价单解析，请核对报价项目和供应商名称后确认保存。"
+        yield ChatChunk(
+            delta=reply, done=False, session_id=data.session_id,
+            type="quote", data=quote_data,
+        )
+        await asyncio.shield(self._save_exchange(
+            data, user_id, reply, db,
+            metadata={"structured_type": "quote", "structured_data": quote_data},
+            save_user=not prepared.skip_user_save,
+        ))
+        yield ChatChunk(delta="", done=True, session_id=data.session_id)
+
+    async def _stream_chat(
+        self,
+        prepared: _PreparedChat,
+        user_id: int,
+        team_id: int,
+        db: AsyncSession,
+    ) -> AsyncGenerator[ChatChunk, None]:
+        """普通对话流式输出；按需绑定长期材料查询工具。"""
+        from app.agents.router import _looks_like_material_history_query
+        from app.services.llm_factory import LLMFactory
+
+        data = prepared.data
+        message = data.message
+        if data.file_id:
+            message = f"{message}\n附件已上传并完成预处理：{data.file_type}"
+        lc_messages = await self._build_messages(
+            data.session_id, user_id, message, db,
+            before_message_id=prepared.before_message_id,
+        )
+        llm = LLMFactory.get_medium()
+        tool = None
+        is_history_command = data.message.strip().lower().startswith(("/历史", "/history"))
+        if _looks_like_material_history_query(data.message) or is_history_command:
+            tool = self._build_material_history_tool(team_id, db)
+        if tool is None:
+            # 纯对话流式期间不需要数据库：归还连接，落库时再借短连接
+            await asyncio.shield(self._yield_connection(db))
+        full_reply = ""
+        async for delta in self._stream_with_optional_tool(
+            llm, lc_messages, tool, session_id=str(data.session_id), db=db
+        ):
+            if delta:
+                full_reply += delta
+                yield ChatChunk(delta=delta, done=False, session_id=data.session_id)
+        await asyncio.shield(self._save_exchange(
+            data, user_id, full_reply, db, save_user=not prepared.skip_user_save,
         ))
         yield ChatChunk(delta="", done=True, session_id=data.session_id)
 
     def _build_material_history_tool(self, team_id: int, db: AsyncSession):
         """创建绑定当前团队上下文的长期材料查询工具，筛选条件由模型按 schema 决定。"""
-        from datetime import date as date_type
-
         from langchain_core.tools import StructuredTool
-        from app.schemas.material_history import MaterialHistoryFilter
-        from app.services.material_history import MaterialHistoryService
 
         async def query_material_history(
             material_name: str | None = None,
@@ -301,50 +410,18 @@ class ChatAgent:
             date_from: str | None = None,
             date_to: str | None = None,
         ) -> str:
-            filters: dict[str, Any] = {}
-            for key, raw in (("date_from", date_from), ("date_to", date_to)):
-                if raw and str(raw).strip():
-                    try:
-                        filters[key] = date_type.fromisoformat(str(raw).strip())
-                    except ValueError:
-                        # 返回可自纠的错误 JSON 而非抛异常，模型可在下一轮修正参数重查
-                        return json.dumps(
-                            {"error": f"日期格式应为 YYYY-MM-DD，收到：{raw}"},
-                            ensure_ascii=False,
-                        )
-            if material_name and material_name.strip():
-                filters["material_name"] = material_name.strip()
-            if supplier_name and supplier_name.strip():
-                filters["supplier_name"] = supplier_name.strip()
-            records = await MaterialHistoryService.list_records(
-                MaterialHistoryFilter(**filters), team_id, db
+            filters, error = self._parse_history_filters(
+                material_name, supplier_name, date_from, date_to
             )
+            if error:
+                return error
+            records = await self._query_history_records(filters, team_id, db)
             if records:
                 return json.dumps(
                     [record.model_dump(mode="json") for record in records],
                     ensure_ascii=False,
                 )
-            # 空结果必须携带可执行的下一步指引：把"换字段"建议放到模型决策点上，
-            # 而不是依赖模型记住 system prompt（真实案例：qwen3.7-flash 拿到 []
-            # 后自己猜到"可能是供应商"却不会换 supplier_name 重查）
-            hint: dict[str, Any] = {"results": [], "hint": "按当前条件未查询到长期材料记录。"}
-            if filters.get("material_name"):
-                matched = await MaterialHistoryService.suggest_suppliers(
-                    filters["material_name"], team_id, db
-                )
-                if matched:
-                    hint["supplier_match"] = matched
-                    hint["hint"] = (
-                        f"材料名“{filters['material_name']}”未查到记录，"
-                        f"但该关键词匹配到供应商：{'、'.join(matched)}。"
-                        "请改用 supplier_name 查询这些供应商的历史报价和成交价。"
-                    )
-                else:
-                    hint["hint"] = (
-                        f"材料名“{filters['material_name']}”未查到记录。"
-                        "可尝试更短关键词、改用 supplier_name（公司/苗圃名）"
-                        "或放宽日期条件后重查。"
-                    )
+            hint = await self._material_history_hint(filters, team_id, db)
             return json.dumps(hint, ensure_ascii=False)
 
         return StructuredTool.from_function(
@@ -359,6 +436,78 @@ class ChatAgent:
             ),
             args_schema=MaterialHistoryToolInput,
         )
+
+    @staticmethod
+    def _parse_history_filters(
+        material_name: str | None,
+        supplier_name: str | None,
+        date_from: str | None,
+        date_to: str | None,
+    ) -> tuple[dict[str, Any], str | None]:
+        """解析工具参数；日期格式错误时返回可自纠的错误 JSON。"""
+        from datetime import date as date_type
+
+        filters: dict[str, Any] = {}
+        for key, raw in (("date_from", date_from), ("date_to", date_to)):
+            if raw and str(raw).strip():
+                try:
+                    filters[key] = date_type.fromisoformat(str(raw).strip())
+                except ValueError:
+                    # 返回可自纠的错误 JSON 而非抛异常，模型可在下一轮修正参数重查
+                    error = json.dumps(
+                        {"error": f"日期格式应为 YYYY-MM-DD，收到：{raw}"},
+                        ensure_ascii=False,
+                    )
+                    return {}, error
+        if material_name and material_name.strip():
+            filters["material_name"] = material_name.strip()
+        if supplier_name and supplier_name.strip():
+            filters["supplier_name"] = supplier_name.strip()
+        return filters, None
+
+    @staticmethod
+    async def _query_history_records(
+        filters: dict[str, Any],
+        team_id: int,
+        db: AsyncSession,
+    ) -> list:
+        """按解析后的筛选条件查询当前团队长期材料记录。"""
+        from app.schemas.material_history import MaterialHistoryFilter
+        from app.services.material_history import MaterialHistoryService
+
+        return await MaterialHistoryService.list_records(
+            MaterialHistoryFilter(**filters), team_id, db
+        )
+
+    @staticmethod
+    async def _material_history_hint(
+        filters: dict[str, Any],
+        team_id: int,
+        db: AsyncSession,
+    ) -> dict[str, Any]:
+        """空结果时给出可执行的换字段指引。"""
+        from app.services.material_history import MaterialHistoryService
+
+        hint: dict[str, Any] = {"results": [], "hint": "按当前条件未查询到长期材料记录。"}
+        if not filters.get("material_name"):
+            return hint
+        matched = await MaterialHistoryService.suggest_suppliers(
+            filters["material_name"], team_id, db
+        )
+        if matched:
+            hint["supplier_match"] = matched
+            hint["hint"] = (
+                f"材料名“{filters['material_name']}”未查到记录，"
+                f"但该关键词匹配到供应商：{'、'.join(matched)}。"
+                "请改用 supplier_name 查询这些供应商的历史报价和成交价。"
+            )
+        else:
+            hint["hint"] = (
+                f"材料名“{filters['material_name']}”未查到记录。"
+                "可尝试更短关键词、改用 supplier_name（公司/苗圃名）"
+                "或放宽日期条件后重查。"
+            )
+        return hint
 
     async def _stream_with_optional_tool(
         self,
@@ -377,31 +526,23 @@ class ChatAgent:
         （线上复测的真实故障模式：弱模型拿到换字段指引后仍直接放弃）。
         """
         if tool is None:
-            from app.services.llm_gate import LLMGate
-            async with LLMGate.acquire("medium"):
-                async for text in self._astream_with_retry(llm, messages):
-                    yield text
+            async for text in self._stream_plain(llm, messages):
+                yield text
             return
 
         from app.agents.tool_loop import OpenAIToolLoop
 
         loop = OpenAIToolLoop(llm, [tool], session_id, db)
-        collected: list[str] = []
-        try:
-            async for delta in loop.stream(
-                messages,
-                required_tool=tool.name,
-                expected_tool_args=tool_args,
-            ):
-                collected.append(delta)
-        except Exception as exc:
-            logger.warning("长期材料记录整理模型失败，改用确定性回答：%s", exc)
+        collected, error = await self._collect_tool_deltas(
+            loop, messages, tool, tool_args
+        )
+        if error is not None:
+            logger.warning("长期材料记录整理模型失败，改用确定性回答：%s", error)
             result = loop.last_results.get(tool.name)
             if result:
                 yield _format_material_history_result(result)
-            else:
-                raise
-            return
+                return
+            raise error
 
         # 放行门槛：至少一次工具查询返回了非空记录，模型的整理结果才可信
         if any(not _empty_records(value) for value in loop.last_results.values()):
@@ -409,6 +550,16 @@ class ChatAgent:
                 yield delta
             return
 
+        async for text in self._fallback_history_reply(collected, messages, tool):
+            yield text
+
+    async def _fallback_history_reply(
+        self,
+        collected: list[str],
+        messages: list,
+        tool,
+    ) -> AsyncGenerator[str, None]:
+        """工具结果为空时按关键词走确定性回答或原样放行。"""
         question = str(getattr(messages[-1], "content", "")) if messages else ""
         keyword = _extract_material_name(question)
         if not keyword:
@@ -421,6 +572,34 @@ class ChatAgent:
             return
         logger.warning("历史问题工具结果为空或未调用工具，走确定性双字段降级")
         yield await _deterministic_history_answer(keyword, tool)
+
+    async def _stream_plain(self, llm, messages: list) -> AsyncGenerator[str, None]:
+        """不绑定工具时的流式中继。"""
+        from app.services.llm_gate import LLMGate
+
+        async with LLMGate.acquire("medium"):
+            async for text in self._astream_with_retry(llm, messages):
+                yield text
+
+    @staticmethod
+    async def _collect_tool_deltas(
+        loop,
+        messages: list,
+        tool,
+        tool_args: dict | None,
+    ) -> tuple[list[str], Exception | None]:
+        """收集工具闭环输出；异常返回给调用方决定确定性降级。"""
+        collected: list[str] = []
+        try:
+            async for delta in loop.stream(
+                messages,
+                required_tool=tool.name,
+                expected_tool_args=tool_args,
+            ):
+                collected.append(delta)
+        except Exception as exc:
+            return collected, exc
+        return collected, None
 
     @staticmethod
     async def _astream_with_retry(llm, messages: list, attempts: int = 2) -> AsyncGenerator[str, None]:

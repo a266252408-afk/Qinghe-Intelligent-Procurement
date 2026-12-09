@@ -105,7 +105,7 @@ async def test_rerank_failure_falls_back_to_original_order(db, monkeypatch):
 
 async def test_rerank_candidates_pool_smaller_than_topk_is_bumped(db, monkeypatch):
     """候选池小于 top_k 时自动抬升到 top_k，保证可返回足量条数。"""
-    contents = _seed_docs(db)
+    _seed_docs(db)
     calls = _stub_rerank(monkeypatch, [0, 1, 2])
     await KnowledgeBaseManager.search_industry(
         "灌溉", team_id=3, db=db, top_k=3,

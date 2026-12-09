@@ -106,7 +106,7 @@ function insertCommand(cmd) {
 
 function handleFileSelect(file) {
   attachedFile.value = file
-  return false  // 阻止 el-upload 自动上传
+  return false // 阻止 el-upload 自动上传
 }
 
 async function handleSend() {
@@ -126,7 +126,12 @@ async function handleSend() {
   try {
     if (attachedFile.value) {
       const stored = await uploadChatFile(attachedFile.value, fileType.value)
-      fileInfo = { file_id: stored.path, file_type: fileType.value, file_name: stored.original_name, upload_id: stored.upload_id }
+      fileInfo = {
+        file_id: stored.path,
+        file_type: fileType.value,
+        file_name: stored.original_name,
+        upload_id: stored.upload_id,
+      }
     }
     await chatStore.sendMessage(text, fileInfo)
   } catch (error) {
@@ -153,7 +158,7 @@ async function handleSend() {
   background: white;
   border: 1px solid #e4e7ed;
   border-radius: 8px;
-  box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
   overflow: hidden;
   z-index: 100;
 }

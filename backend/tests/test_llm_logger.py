@@ -59,3 +59,13 @@ async def test_summary_after_log(db):
     await db.flush()
     result = await LLMCallLogger.summary_by_model(7, db)
     assert any(r.key == "gpt-4o" for r in result)
+
+    agent_result = await LLMCallLogger.summary_by_agent(7, db)
+    assert any(r.key == "SummaryTest" for r in agent_result)
+
+
+async def test_summary_returns_empty_on_db_error(db):
+    """汇总查询失败时返回空列表，不向上抛异常。"""
+    await db.close()
+    assert await LLMCallLogger.summary_by_model(7, db) == []
+    assert await LLMCallLogger.summary_by_agent(7, db) == []

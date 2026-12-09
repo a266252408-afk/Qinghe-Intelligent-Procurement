@@ -25,6 +25,9 @@ jobs:
       - name: 安装依赖
         run: pip install -r requirements.txt
 
+      - name: 代码检查
+        run: ruff check app tests
+
       - name: 创建 .env（CI 专用，不含真实 Key）
         run: |
           cp ../.env.example .env
@@ -51,6 +54,9 @@ jobs:
 
       - name: 安装依赖
         run: npm ci
+
+      - name: 代码检查
+        run: npm run lint && npm run format:check
 
       - name: 构建
         run: npm run build

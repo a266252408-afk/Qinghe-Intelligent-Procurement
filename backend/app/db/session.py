@@ -1,7 +1,7 @@
 """数据库异步引擎与会话工厂"""
 from collections.abc import AsyncGenerator
 
-from sqlalchemy import event, text
+from sqlalchemy import event
 from sqlalchemy.pool import AsyncAdaptedQueuePool
 from sqlalchemy.ext.asyncio import (
     AsyncEngine,

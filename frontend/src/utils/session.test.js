@@ -27,8 +27,7 @@ describe('标签页认证会话', () => {
     expect(parseToken()).toEqual(claims)
   })
 
-  it.each(['', 'invalid', 'a.!.c', 'a.bm90LWpzb24.c'])(
-    '损坏的 Token 返回空值：%s',
-    (token) => expect(parseToken(token)).toBeNull(),
+  it.each(['', 'invalid', 'a.!.c', 'a.bm90LWpzb24.c'])('损坏的 Token 返回空值：%s', (token) =>
+    expect(parseToken(token)).toBeNull(),
   )
 })

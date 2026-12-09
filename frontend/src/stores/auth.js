@@ -19,9 +19,13 @@ export const useAuthStore = defineStore('auth', () => {
     return !!payload?.team_id
   })
   const teamId = computed(() => userInfo.value?.team_id ?? parseToken(token.value)?.team_id ?? null)
-  const teamName = computed(() => userInfo.value?.team_name || parseToken(token.value)?.team_name || '')
+  const teamName = computed(
+    () => userInfo.value?.team_name || parseToken(token.value)?.team_name || '',
+  )
   const userId = computed(() => userInfo.value?.user_id ?? parseToken(token.value)?.user_id ?? null)
-  const username = computed(() => userInfo.value?.username ?? parseToken(token.value)?.username ?? '')
+  const username = computed(
+    () => userInfo.value?.username ?? parseToken(token.value)?.username ?? '',
+  )
   const role = computed(() => userInfo.value?.role ?? parseToken(token.value)?.role ?? null)
 
   function setToken(newToken) {
@@ -118,9 +122,27 @@ export const useAuthStore = defineStore('auth', () => {
   }
 
   return {
-    token, userInfo, invitations,
-    isLoggedIn, hasTeam, teamId, teamName, userId, username, role,
-    setToken, logout, login, register, refresh, fetchInvitations,
-    sendInvitation, acceptInvitation, rejectInvitation, createTeam, joinTeam, leaveTeam,
+    token,
+    userInfo,
+    invitations,
+    isLoggedIn,
+    hasTeam,
+    teamId,
+    teamName,
+    userId,
+    username,
+    role,
+    setToken,
+    logout,
+    login,
+    register,
+    refresh,
+    fetchInvitations,
+    sendInvitation,
+    acceptInvitation,
+    rejectInvitation,
+    createTeam,
+    joinTeam,
+    leaveTeam,
   }
 })

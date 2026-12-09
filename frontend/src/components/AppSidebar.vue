@@ -11,12 +11,19 @@
               {{ authStore.role === 'owner' ? '管理员' : '成员' }}
             </el-tag>
           </div>
-          <span v-if="authStore.teamName" class="team-name" :title="authStore.teamName">{{ authStore.teamName }}</span>
+          <span v-if="authStore.teamName" class="team-name" :title="authStore.teamName">{{
+            authStore.teamName
+          }}</span>
         </div>
       </div>
       <div class="user-actions">
         <el-tooltip v-if="authStore.role === 'owner'" content="邀请采购员" placement="bottom">
-          <el-button text :icon="UserFilled" aria-label="邀请采购员" @click="showInviteDialog = true" />
+          <el-button
+            text
+            :icon="UserFilled"
+            aria-label="邀请采购员"
+            @click="showInviteDialog = true"
+          />
         </el-tooltip>
         <el-tooltip content="退出团队" placement="bottom">
           <el-button text :icon="CircleClose" aria-label="退出团队" @click="leaveTeam" />
@@ -114,7 +121,13 @@
         >
           <el-icon><ChatLineRound /></el-icon>
           <span>{{ s.title }}</span>
-          <el-button text :icon="Delete" size="small" title="删除对话" @click.stop="removeSession(s)" />
+          <el-button
+            text
+            :icon="Delete"
+            size="small"
+            title="删除对话"
+            @click.stop="removeSession(s)"
+          />
         </div>
         <div v-if="chatStore.sessions.length === 0" class="empty-hint">点击 + 新建对话</div>
       </div>
@@ -133,13 +146,18 @@
   <el-dialog v-model="showInviteDialog" title="邀请采购员加入团队" width="420px">
     <el-form label-position="top">
       <el-form-item label="采购员用户名">
-        <el-input v-model="inviteUsername" placeholder="输入已注册的采购员用户名" @keyup.enter="sendInvite" />
+        <el-input
+          v-model="inviteUsername"
+          placeholder="输入已注册的采购员用户名"
+          @keyup.enter="sendInvite"
+        />
       </el-form-item>
     </el-form>
     <div v-if="pendingInvitations.length" class="sent-invitations">
       <div class="sent-title">已发出的邀请</div>
       <div v-for="item in pendingInvitations" :key="item.invitation_id" class="sent-item">
-        <span>{{ item.invitee_username }}</span><el-tag size="small">等待确认</el-tag>
+        <span>{{ item.invitee_username }}</span
+        ><el-tag size="small">等待确认</el-tag>
       </div>
     </div>
     <template #footer>
@@ -151,16 +169,25 @@
 
 <script setup>
 import { ref, computed, onMounted } from 'vue'
-import { useRouter, useRoute } from 'vue-router'
+import { useRouter } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
-import { SwitchButton, CircleClose, Plus, Delete, UserFilled, Tickets, Clock, ShoppingCart, Van } from '@element-plus/icons-vue'
+import {
+  SwitchButton,
+  CircleClose,
+  Plus,
+  Delete,
+  UserFilled,
+  Tickets,
+  Clock,
+  ShoppingCart,
+  Van,
+} from '@element-plus/icons-vue'
 import { useAuthStore } from '@/stores/auth'
 import { useChatStore } from '@/stores/chat'
 import { useApprovalStore } from '@/stores/approval'
 import { projectsApi } from '@/api/projects'
 
 const router = useRouter()
-const route = useRoute()
 const authStore = useAuthStore()
 const chatStore = useChatStore()
 const approvalStore = useApprovalStore()
@@ -188,7 +215,9 @@ async function loadProjects() {
   try {
     const data = await projectsApi.list()
     projects.value = data.items ?? data
-  } catch {}
+  } catch {
+    // 加载失败由 axios 拦截器统一提示
+  }
 }
 
 async function restoreProject() {
@@ -224,7 +253,9 @@ async function createProject() {
     showNewProject.value = false
     newProjectName.value = ''
     ElMessage.success('项目已创建')
-  } catch {}
+  } catch {
+    // 创建失败由 axios 拦截器统一提示
+  }
 }
 
 async function sendInvite() {
@@ -237,7 +268,9 @@ async function sendInvite() {
     await authStore.sendInvitation(username)
     inviteUsername.value = ''
     ElMessage.success('邀请已发送，等待采购员确认')
-  } catch {}
+  } catch {
+    // 发送失败由 axios 拦截器统一提示
+  }
 }
 
 async function removeProject(project) {
@@ -256,7 +289,9 @@ async function removeProject(project) {
       else chatStore.clearSelection()
     }
     ElMessage.success('项目已删除')
-  } catch {}
+  } catch {
+    // 删除失败由 axios 拦截器统一提示
+  }
 }
 
 async function removeSession(session) {
@@ -268,7 +303,9 @@ async function removeSession(session) {
   try {
     await chatStore.deleteSession(session.session_id)
     ElMessage.success('对话已删除')
-  } catch {}
+  } catch {
+    // 删除失败由 axios 拦截器统一提示
+  }
 }
 
 function handleLogout() {
@@ -278,11 +315,17 @@ function handleLogout() {
 
 async function leaveTeam() {
   try {
-    await ElMessageBox.confirm('退出团队后，当前账号需要重新接受邀请或加入其他团队。确认退出？', '退出团队', { type: 'warning' })
+    await ElMessageBox.confirm(
+      '退出团队后，当前账号需要重新接受邀请或加入其他团队。确认退出？',
+      '退出团队',
+      { type: 'warning' },
+    )
     await authStore.leaveTeam()
     ElMessage.success('已退出团队')
     router.push('/login')
-  } catch {}
+  } catch {
+    // 用户在确认框中取消，或退出失败已由拦截器提示
+  }
 }
 </script>
 

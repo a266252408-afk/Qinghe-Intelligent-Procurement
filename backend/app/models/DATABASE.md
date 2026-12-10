@@ -79,7 +79,7 @@ audit_logs, llm_call_logs, llm_cache
 | `team_id` | Integer | 否 | 外键 `teams.id` | 被邀请加入的团队 |
 | `inviter_id` | Integer | 否 | 外键 `users.id` | 发起邀请的管理员 |
 | `invitee_id` | Integer | 否 | 外键 `users.id` | 被邀请用户 |
-| `status` | String(20) | 否 | `pending` | `pending`、`accepted`、`rejected` 等邀请状态 |
+| `status` | String(20) | 否 | `pending` | `pending`、`accepted`、`rejected`；被新记录取代的历史状态标记为 `revoked` |
 
 ## 3. 项目与采购单
 
@@ -423,7 +423,7 @@ industry_knowledge ──(vector_id)── Chroma 向量库
 - `users.username` 唯一。
 - `teams.invite_code` 唯一。
 - `team_members.user_id` 唯一，当前一个账号只能加入一个团队。
-- `team_invitations(team_id, invitee_id, status)` 联合唯一。
+- `team_invitations(team_id, invitee_id, status)` 联合唯一；再次接受/拒绝前将同状态历史记录标记为 `revoked`，避免唯一约束冲突。
 - `projects(team_id, name)` 对未删除项目唯一；删除后可以重新使用项目名称。
 - `material_history_records(team_id, fingerprint)` 联合唯一，用于团队内去重。
 - `supplier_orders.purchase_order_id` 唯一，一张采购单只能生成一张下单记录。

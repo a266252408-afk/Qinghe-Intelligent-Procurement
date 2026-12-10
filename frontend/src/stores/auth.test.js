@@ -9,6 +9,7 @@ const mocks = vi.hoisted(() => {
     createTeam: vi.fn(),
     joinTeam: vi.fn(),
     leaveTeam: vi.fn(),
+    members: vi.fn(),
     invitations: vi.fn(),
     sendInvitation: vi.fn(),
     acceptInvitation: vi.fn(),
@@ -97,7 +98,8 @@ describe('auth store', () => {
     mocks.api.rejectInvitation.mockResolvedValue({})
     const store = useAuthStore()
 
-    await store.fetchInvitations()
+    await store.fetchInvitations({ silent: true })
+    expect(mocks.api.invitations).toHaveBeenCalledWith({ silent: true })
     expect(store.invitations).toHaveLength(2)
 
     await store.sendInvitation('carol')
@@ -121,15 +123,33 @@ describe('auth store', () => {
     expect(mocks.session.saved).toEqual(['team-token', 'join-token', 'leave-token'])
   })
 
+  it('fetches team members and clears them on logout', async () => {
+    mocks.session.token = 'token-1'
+    mocks.api.members.mockResolvedValue([
+      { user_id: 1, username: 'alice', role: 'owner' },
+      { user_id: 2, username: 'bob', role: 'member' },
+    ])
+    const store = useAuthStore()
+
+    await store.fetchTeamMembers()
+    expect(mocks.api.members).toHaveBeenCalled()
+    expect(store.teamMembers).toHaveLength(2)
+
+    store.logout()
+    expect(store.teamMembers).toEqual([])
+  })
+
   it('logout clears token and user state', () => {
     mocks.session.token = 'token-1'
     const store = useAuthStore()
     store.userInfo = { user_id: 1 }
     store.invitations = [{ invitation_id: 1 }]
+    store.teamMembers = [{ user_id: 1 }]
     store.logout()
     expect(store.token).toBe('')
     expect(store.userInfo).toBe(null)
     expect(store.invitations).toEqual([])
+    expect(store.teamMembers).toEqual([])
     expect(mocks.session.removed).toBe(1)
   })
 })

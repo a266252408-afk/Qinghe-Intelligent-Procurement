@@ -24,17 +24,23 @@
 
     <div class="auth-card">
       <div class="auth-title">
-        <div :class="{ on: activeTab === 'login' }">
-          <h2>欢迎回来</h2>
-          <p>登录后进入你的团队工作台</p>
-        </div>
-        <div :class="{ on: activeTab === 'register' }">
-          <h2>创建账号</h2>
-          <p>选择你的角色，开启团队采购协作</p>
+        <template v-if="!loggedInNoTeam">
+          <div :class="{ on: activeTab === 'login' }">
+            <h2>欢迎回来</h2>
+            <p>登录后进入你的团队工作台</p>
+          </div>
+          <div :class="{ on: activeTab === 'register' }">
+            <h2>创建账号</h2>
+            <p>选择你的角色，开启团队采购协作</p>
+          </div>
+        </template>
+        <div v-else class="on">
+          <h2>等待团队邀请</h2>
+          <p>当前账号已登录，接受邀请后即可进入工作台</p>
         </div>
       </div>
 
-      <div class="auth-tabs" :data-active="activeTab">
+      <div v-if="!loggedInNoTeam" class="auth-tabs" :data-active="activeTab">
         <span class="glider"></span>
         <button type="button" :class="{ on: activeTab === 'login' }" @click="switchTab('login')">
           登录
@@ -48,7 +54,7 @@
         </button>
       </div>
 
-      <div ref="stageRef" class="auth-stage">
+      <div v-if="!loggedInNoTeam" ref="stageRef" class="auth-stage">
         <form
           ref="loginFormRef"
           class="auth-form"
@@ -145,11 +151,13 @@
 
       <div v-if="loggedInNoTeam" class="invite-box">
         <div class="hd">
-          <span class="tag amber">待处理</span>
-          <span>你有 {{ authStore.invitations.length }} 条团队邀请</span>
+          <span class="tag amber">待入队</span>
+          <span>
+            当前账号：<b>{{ authStore.username || '未登录' }}</b>
+          </span>
         </div>
         <div v-if="!authStore.invitations.length" class="invite-empty">
-          暂无待处理的团队邀请，请等待管理员邀请。
+          暂无待处理的团队邀请。管理员发出邀请后会自动显示，也可手动刷新。
         </div>
         <div v-for="item in authStore.invitations" :key="item.invitation_id" class="invite-item">
           <span>
@@ -166,6 +174,12 @@
             </button>
             <button class="btn sm" type="button" @click="rejectInvitation(item)">拒绝</button>
           </span>
+        </div>
+        <div class="invite-footer">
+          <button class="btn sm" type="button" :disabled="loading" @click="refreshInvitations">
+            刷新邀请
+          </button>
+          <button class="btn sm" type="button" @click="switchAccount">退出登录</button>
         </div>
       </div>
 
@@ -206,6 +220,8 @@ function switchTab(tab) {
 watch(activeTab, () => nextTick(syncStageHeight))
 
 let resizeObserver = null
+let inviteTimer = null
+const INVITE_POLL_MS = 10000
 
 onMounted(async () => {
   if (typeof ResizeObserver !== 'undefined') {
@@ -214,6 +230,7 @@ onMounted(async () => {
     if (registerFormRef.value) resizeObserver.observe(registerFormRef.value)
   }
   nextTick(syncStageHeight)
+  document.addEventListener('visibilitychange', handleVisibilityChange)
 
   if (!authStore.token) return
   try {
@@ -222,6 +239,7 @@ onMounted(async () => {
     else {
       loggedInNoTeam.value = true
       await authStore.fetchInvitations()
+      startInvitePolling()
     }
   } catch {
     // 未登录或刷新失败时停留在登录页
@@ -230,7 +248,59 @@ onMounted(async () => {
 
 onBeforeUnmount(() => {
   resizeObserver?.disconnect()
+  document.removeEventListener('visibilitychange', handleVisibilityChange)
+  stopInvitePolling()
 })
+
+// 页面重新可见时立即补一次拉取，避免后台标签页错过邀请
+function handleVisibilityChange() {
+  if (!document.hidden && loggedInNoTeam.value) pollInvitations()
+}
+
+function startInvitePolling() {
+  stopInvitePolling()
+  inviteTimer = window.setInterval(pollInvitations, INVITE_POLL_MS)
+}
+
+function stopInvitePolling() {
+  if (inviteTimer !== null) {
+    window.clearInterval(inviteTimer)
+    inviteTimer = null
+  }
+}
+
+async function pollInvitations() {
+  if (document.hidden || !loggedInNoTeam.value || !authStore.token) return
+  const before = authStore.invitations.length
+  try {
+    await authStore.fetchInvitations({ silent: true })
+    if (authStore.invitations.length > before) ElMessage.success('收到新的团队邀请')
+  } catch {
+    // 轮询失败保持静默，用户可手动刷新
+  }
+}
+
+async function refreshInvitations() {
+  loading.value = true
+  try {
+    await loadPendingInvitations()
+  } catch {
+    // 错误已由 axios 拦截器展示
+  } finally {
+    loading.value = false
+  }
+}
+
+function switchAccount() {
+  stopInvitePolling()
+  authStore.logout()
+  loggedInNoTeam.value = false
+  loginForm.username = ''
+  loginForm.password = ''
+  loginForm.teamName = ''
+  activeTab.value = 'login'
+  ElMessage.info('已退出当前账号，可重新登录')
+}
 
 async function handleLogin() {
   if (!loginForm.username || !loginForm.password) {
@@ -245,6 +315,7 @@ async function handleLogin() {
     } else {
       loggedInNoTeam.value = true
       await loadPendingInvitations()
+      startInvitePolling()
       ElMessage.info('登录成功，请等待管理员邀请')
     }
   } catch {
@@ -281,6 +352,7 @@ async function handleRegister() {
     } else {
       loggedInNoTeam.value = true
       await loadPendingInvitations()
+      startInvitePolling()
       ElMessage.success('采购员注册成功，请等待管理员邀请')
     }
   } catch {
@@ -298,6 +370,7 @@ async function acceptInvitation(item) {
   loading.value = true
   try {
     await authStore.acceptInvitation(item.invitation_id)
+    stopInvitePolling()
     ElMessage.success(`已加入团队「${item.team_name}」`)
     router.push('/')
   } catch {
@@ -745,6 +818,14 @@ async function rejectInvitation(item) {
   padding: 8px 2px 4px;
   font-size: 12px;
   color: var(--muted-2);
+}
+
+.invite-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  padding-top: 10px;
+  border-top: 1px solid var(--line-2);
 }
 
 .auth-hint {

@@ -77,6 +77,14 @@ class TeamJoin(BaseModel):
     invite_code: str
 
 
+class TeamMemberOut(BaseModel):
+    """团队成员展示信息，供管理员侧栏成员列表使用。"""
+    user_id: int
+    username: str
+    display_name: str = ""
+    role: str                 # "owner" / "member"
+
+
 class TeamInvitationCreate(BaseModel):
     username: str = Field(min_length=2, max_length=50)
 

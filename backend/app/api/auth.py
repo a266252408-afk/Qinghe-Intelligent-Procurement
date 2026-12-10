@@ -65,6 +65,16 @@ async def leave_team(
     return APIResponse.ok(token.model_dump())
 
 
+@router.get("/team/members", summary="查看团队成员")
+async def list_team_members(
+    current_user: UserInfo = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+) -> APIResponse:
+    """管理员查看本团队已加入的成员列表。"""
+    members = await AuthService.list_team_members(current_user.user_id, db)
+    return APIResponse.ok([item.model_dump() for item in members])
+
+
 @router.get("/team/invitations", summary="查看团队邀请")
 async def list_invitations(
     current_user: UserInfo = Depends(get_current_user),

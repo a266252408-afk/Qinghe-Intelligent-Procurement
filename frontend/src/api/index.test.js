@@ -90,4 +90,17 @@ describe('http client', () => {
     ).rejects.toBeDefined()
     expect(mocks.errorMessage).toHaveBeenCalledWith('服务器错误')
   })
+
+  it('suppresses messages for silent requests', async () => {
+    await expect(
+      mocks.handlers.ok({ config: { silent: true }, data: { code: 500, msg: '业务失败' } }),
+    ).rejects.toThrow('业务失败')
+    await expect(
+      mocks.handlers.error({
+        config: { silent: true },
+        response: { status: 500, data: { msg: '服务器错误' } },
+      }),
+    ).rejects.toBeDefined()
+    expect(mocks.errorMessage).not.toHaveBeenCalled()
+  })
 })

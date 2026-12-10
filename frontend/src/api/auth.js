@@ -14,7 +14,9 @@ export const authApi = {
 
   leaveTeam: () => http.post('/auth/team/leave'),
 
-  invitations: () => http.get('/auth/team/invitations'),
+  members: () => http.get('/auth/team/members'),
+
+  invitations: (config) => http.get('/auth/team/invitations', config),
 
   sendInvitation: (username) => http.post('/auth/team/invitations', { username }),
 

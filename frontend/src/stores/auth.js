@@ -10,6 +10,7 @@ export const useAuthStore = defineStore('auth', () => {
   const token = ref(getToken())
   const userInfo = ref(null)
   const invitations = ref([])
+  const teamMembers = ref([])
 
   const isLoggedIn = computed(() => !!token.value)
   const hasTeam = computed(() => {
@@ -37,6 +38,7 @@ export const useAuthStore = defineStore('auth', () => {
     token.value = newToken
     userInfo.value = null
     invitations.value = []
+    teamMembers.value = []
     saveToken(newToken)
   }
 
@@ -45,6 +47,7 @@ export const useAuthStore = defineStore('auth', () => {
     token.value = ''
     userInfo.value = null
     invitations.value = []
+    teamMembers.value = []
     removeToken()
   }
 
@@ -72,9 +75,14 @@ export const useAuthStore = defineStore('auth', () => {
     return userInfo.value
   }
 
-  async function fetchInvitations() {
-    invitations.value = await authApi.invitations()
+  async function fetchInvitations(options = {}) {
+    invitations.value = await authApi.invitations(options)
     return invitations.value
+  }
+
+  async function fetchTeamMembers() {
+    teamMembers.value = await authApi.members()
+    return teamMembers.value
   }
 
   async function sendInvitation(username) {
@@ -125,6 +133,7 @@ export const useAuthStore = defineStore('auth', () => {
     token,
     userInfo,
     invitations,
+    teamMembers,
     isLoggedIn,
     hasTeam,
     teamId,
@@ -138,6 +147,7 @@ export const useAuthStore = defineStore('auth', () => {
     register,
     refresh,
     fetchInvitations,
+    fetchTeamMembers,
     sendInvitation,
     acceptInvitation,
     rejectInvitation,

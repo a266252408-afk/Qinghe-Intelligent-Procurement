@@ -21,7 +21,8 @@ http.interceptors.response.use(
     if (res.config.responseType === 'blob') return res.data
     const data = res.data
     if (data.code !== 0) {
-      ElMessage.error(data.msg || '请求失败')
+      // silent 用于后台轮询等场景，避免失败时反复弹提示
+      if (!res.config.silent) ElMessage.error(data.msg || '请求失败')
       return Promise.reject(new Error(data.msg))
     }
     return data.data
@@ -30,7 +31,7 @@ http.interceptors.response.use(
     if (err.response?.status === 401) {
       removeToken()
       window.location.href = '/login'
-    } else {
+    } else if (!err.config?.silent) {
       const body = err.response?.data
       ElMessage.error(body?.msg || body?.detail || err.message || '网络错误')
     }

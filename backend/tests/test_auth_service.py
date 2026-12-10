@@ -2,13 +2,16 @@
 import pytest
 
 from app.services.auth_service import AuthService
-from app.schemas.auth import LoginRequest, TeamCreate, TeamJoin
+from app.schemas.auth import (
+    LoginRequest, TeamCreate, TeamInvitationCreate, TeamJoin,
+)
 from tests.helpers import create_user
 from app.core.exceptions import (
     AlreadyInTeamError,
     CannotLeaveTeamError,
     InvalidCredentialsError,
     InvalidInviteCodeError,
+    PermissionDeniedError,
 )
 
 
@@ -132,3 +135,91 @@ async def test_owner_without_replacement_cannot_leave(db):
     await AuthService.create_team(owner_id, TeamCreate(name="Sole"), db)
     with pytest.raises(CannotLeaveTeamError):
         await AuthService.leave_team(owner_id, db)
+
+
+async def test_owner_lists_team_members(db):
+    """管理员能看到本团队全体成员，且管理员排在最前。"""
+    from app.core.security import decode_token
+
+    owner_token = await create_user(db, "list_owner")
+    owner_id = decode_token(owner_token.access_token)["user_id"]
+    team = await AuthService.create_team(owner_id, TeamCreate(name="ListTeam"), db)
+    member_token = await create_user(db, "list_member")
+    member_id = decode_token(member_token.access_token)["user_id"]
+    await AuthService.join_team(member_id, TeamJoin(invite_code=team.invite_code), db)
+
+    members = await AuthService.list_team_members(owner_id, db)
+    assert [item.username for item in members] == ["list_owner", "list_member"]
+    assert [item.role for item in members] == ["owner", "member"]
+    assert members[0].user_id == owner_id
+
+
+async def test_member_cannot_list_team_members(db):
+    """普通成员无权查看团队成员名单。"""
+    from app.core.security import decode_token
+
+    owner_token = await create_user(db, "deny_owner")
+    owner_id = decode_token(owner_token.access_token)["user_id"]
+    team = await AuthService.create_team(owner_id, TeamCreate(name="DenyTeam"), db)
+    member_token = await create_user(db, "deny_member")
+    member_id = decode_token(member_token.access_token)["user_id"]
+    await AuthService.join_team(member_id, TeamJoin(invite_code=team.invite_code), db)
+
+    with pytest.raises(PermissionDeniedError):
+        await AuthService.list_team_members(member_id, db)
+
+
+async def test_list_team_members_without_team_raises(db):
+    """未加入团队的账号不能查看成员名单。"""
+    from app.core.security import decode_token
+
+    token = await create_user(db, "no_team_user")
+    user_id = decode_token(token.access_token)["user_id"]
+    with pytest.raises(PermissionDeniedError):
+        await AuthService.list_team_members(user_id, db)
+
+
+async def test_member_can_accept_invitation_again_after_leaving(db):
+    """退出团队后再次被邀请，接受时不应被历史已接受记录阻塞。"""
+    from app.core.security import decode_token
+
+    owner_token = await create_user(db, "rejoin_owner")
+    owner_id = decode_token(owner_token.access_token)["user_id"]
+    team = await AuthService.create_team(owner_id, TeamCreate(name="Rejoin"), db)
+    member_token = await create_user(db, "rejoin_member")
+    member_id = decode_token(member_token.access_token)["user_id"]
+
+    first = await AuthService.send_invitation(
+        owner_id, TeamInvitationCreate(username="rejoin_member"), db
+    )
+    await AuthService.respond_invitation(member_id, first.invitation_id, True, db)
+    await AuthService.leave_team(member_id, db)
+
+    second = await AuthService.send_invitation(
+        owner_id, TeamInvitationCreate(username="rejoin_member"), db
+    )
+    token = await AuthService.respond_invitation(member_id, second.invitation_id, True, db)
+    assert decode_token(token.access_token)["team_id"] == team.team_id
+
+
+async def test_member_can_reject_invitation_twice(db):
+    """同一成员多次拒绝邀请时应能正常处理，不触发唯一约束冲突。"""
+    from app.core.security import decode_token
+
+    owner_token = await create_user(db, "reject_owner")
+    owner_id = decode_token(owner_token.access_token)["user_id"]
+    await AuthService.create_team(owner_id, TeamCreate(name="Reject"), db)
+    member_token = await create_user(db, "reject_member")
+    member_id = decode_token(member_token.access_token)["user_id"]
+
+    first = await AuthService.send_invitation(
+        owner_id, TeamInvitationCreate(username="reject_member"), db
+    )
+    await AuthService.respond_invitation(member_id, first.invitation_id, False, db)
+
+    second = await AuthService.send_invitation(
+        owner_id, TeamInvitationCreate(username="reject_member"), db
+    )
+    assert await AuthService.respond_invitation(
+        member_id, second.invitation_id, False, db
+    ) is None

@@ -41,6 +41,42 @@
         <button v-if="authStore.hasTeam" type="button" @click="leaveTeam">退出团队</button>
         <button type="button" @click="handleLogout">退出登录</button>
       </div>
+
+      <template v-if="isOwner && authStore.hasTeam">
+        <button
+          type="button"
+          class="side-label member-toggle"
+          :class="{ open: membersOpen }"
+          :aria-expanded="membersOpen"
+          @click="toggleMembers"
+        >
+          <span class="toggle-name">
+            <svg
+              width="10"
+              height="10"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="3"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path d="m9 18 6-6-6-6" />
+            </svg>
+            团队成员
+          </span>
+          <span class="count">{{ teamMembers.length }}</span>
+        </button>
+        <div v-if="membersOpen" class="side-list member-list">
+          <div v-for="member in teamMembers" :key="member.user_id" class="member-row">
+            <span class="member-avatar">{{ memberInitial(member) }}</span>
+            <span class="txt" :title="member.username">{{ member.username }}</span>
+            <span v-if="member.user_id === authStore.userId" class="self-tag">我</span>
+            <span class="member-role" :class="member.role">{{ memberRoleLabel(member.role) }}</span>
+          </div>
+          <div v-if="teamMembers.length === 0" class="side-empty">暂无团队成员</div>
+        </div>
+      </template>
     </div>
 
     <div class="side-scroll">
@@ -172,10 +208,12 @@ const showNewProject = ref(false)
 const newProjectName = ref('')
 const showInviteDialog = ref(false)
 const inviteUsername = ref('')
+const membersOpen = ref(false)
 
 const projects = computed(() => projectStore.projects)
 const selectedProjectId = computed(() => projectStore.selectedProjectId)
 const isOwner = computed(() => authStore.role === 'owner')
+const teamMembers = computed(() => authStore.teamMembers)
 const roleLabel = computed(() => {
   if (authStore.role === 'owner') return '管理员'
   if (authStore.role === 'member') return '成员'
@@ -226,6 +264,7 @@ function isActive(item) {
 onMounted(async () => {
   await authStore.refresh().catch(() => {})
   await authStore.fetchInvitations().catch(() => {})
+  if (isOwner.value && authStore.hasTeam) await authStore.fetchTeamMembers().catch(() => {})
   await loadProjects()
   if (projects.value.length > 0) await restoreProject()
   if (isOwner.value) await approvalStore.fetchPending().catch(() => {})
@@ -294,6 +333,24 @@ async function createProject() {
   } catch {
     // 创建失败由 axios 拦截器统一提示
   }
+}
+
+async function toggleMembers() {
+  membersOpen.value = !membersOpen.value
+  if (!membersOpen.value) return
+  try {
+    await authStore.fetchTeamMembers()
+  } catch {
+    // 加载失败由 axios 拦截器统一提示
+  }
+}
+
+function memberInitial(member) {
+  return (member.username || '?').slice(0, 1).toUpperCase()
+}
+
+function memberRoleLabel(role) {
+  return role === 'owner' ? '管理员' : '成员'
 }
 
 async function sendInvite() {
@@ -568,6 +625,122 @@ async function leaveTeam() {
   color: rgba(18, 48, 36, 0.62);
   font-size: 14px;
   padding: 0 4px;
+}
+
+.side-label.member-toggle {
+  width: 100%;
+  margin: 12px 0 4px;
+  padding: 3px 4px;
+  border-radius: 7px;
+  font-size: 11px;
+  letter-spacing: 1.5px;
+  font-weight: 600;
+  color: rgba(18, 48, 36, 0.58);
+  transition:
+    background 0.15s,
+    color 0.15s;
+}
+
+.side-label.member-toggle:hover {
+  background: rgba(255, 255, 255, 0.5);
+  color: #123024;
+}
+
+.member-toggle .toggle-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.member-toggle svg {
+  transition: transform 0.18s ease;
+}
+
+.member-toggle.open svg {
+  transform: rotate(90deg);
+}
+
+.member-toggle .count {
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: rgba(18, 48, 36, 0.1);
+  color: #1f5c42;
+  font-size: 10px;
+  display: grid;
+  place-items: center;
+}
+
+.member-list {
+  margin-bottom: 0;
+  max-height: 168px;
+  overflow-y: auto;
+}
+
+.member-list::-webkit-scrollbar {
+  width: 5px;
+}
+
+.member-list::-webkit-scrollbar-thumb {
+  background: rgba(18, 48, 36, 0.18);
+  border-radius: 9px;
+}
+
+.member-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 4px;
+  border-radius: 7px;
+  font-size: 12.5px;
+  color: rgba(18, 48, 36, 0.74);
+}
+
+.member-row:hover {
+  background: rgba(255, 255, 255, 0.4);
+}
+
+.member-avatar {
+  width: 22px;
+  height: 22px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.72);
+  border: 1px solid rgba(18, 48, 36, 0.08);
+  color: #1f5c42;
+  display: grid;
+  place-items: center;
+  font-size: 10px;
+  font-weight: 700;
+  flex: none;
+}
+
+.member-row .txt {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.self-tag {
+  font-size: 10px;
+  color: rgba(18, 48, 36, 0.5);
+  flex: none;
+}
+
+.member-role {
+  font-size: 10px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: rgba(18, 48, 36, 0.08);
+  color: rgba(18, 48, 36, 0.62);
+  font-weight: 600;
+  flex: none;
+}
+
+.member-role.owner {
+  background: rgba(44, 125, 91, 0.14);
+  color: #1f5c42;
 }
 
 .side-list {

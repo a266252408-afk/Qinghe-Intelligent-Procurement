@@ -54,7 +54,9 @@ describe('auth api', () => {
     expect(http.post).toHaveBeenLastCalledWith('/auth/team/leave')
 
     authApi.invitations()
-    expect(http.get).toHaveBeenLastCalledWith('/auth/team/invitations')
+    expect(http.get).toHaveBeenLastCalledWith('/auth/team/invitations', undefined)
+    authApi.invitations({ silent: true })
+    expect(http.get).toHaveBeenLastCalledWith('/auth/team/invitations', { silent: true })
 
     authApi.sendInvitation('bob')
     expect(http.post).toHaveBeenLastCalledWith('/auth/team/invitations', { username: 'bob' })

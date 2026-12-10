@@ -11,6 +11,9 @@
 生成 / 校验 JWT Token（载荷含 `user_id / team_id / role / exp`）。
 支持团队创建（创建者即主管 owner）、管理员按用户名邀请采购员、采购员接受/拒绝邀请；保留邀请码加入接口用于兼容旧客户端。
 支持成员退出团队；管理员退出时必须有成员接管权限。
+支持团队管理员查看本团队已加入的成员名单（侧栏可折叠面板使用）。
+支持成员退出团队后再次被邀请并接受；再次接受/拒绝时会把同状态历史记录标记为
+`revoked`，避免 `(team_id, invitee_id, status)` 唯一约束冲突。
 密码使用 bcrypt 哈希存储，不存明文；注册密码至少 6 位，登录保留历史短密码兼容。
 登录密码与邀请码连续失败会按滑动窗口限流（默认 10 次 / 300 秒，可通过
 `AUTH_MAX_FAILURES`、`AUTH_FAILURE_WINDOW_S` 调整，0 表示关闭），超限返回 429。
@@ -63,6 +66,13 @@ class AuthService:
         db: AsyncSession,
     ) -> UserInfo:
         """查询当前用户信息（含 team_id / role）。"""
+
+    @staticmethod
+    async def list_team_members(
+        user_id: int,             # 当前用户 ID（仅团队管理员可调用）
+        db: AsyncSession,
+    ) -> list[TeamMemberOut]:
+        """管理员查看本团队已加入成员；管理员排在最前，其余按入队顺序。"""
 ```
 
 ### Pydantic 模型（`backend/app/schemas/auth.py`）
@@ -103,13 +113,19 @@ class TeamJoin(BaseModel):
 class TeamInvitationCreate(BaseModel):
     username: str           # 已注册采购员用户名
 
+class TeamMemberOut(BaseModel):
+    user_id: int
+    username: str
+    display_name: str
+    role: str               # owner / member
+
 class TeamInvitationOut(BaseModel):
     invitation_id: int
     team_id: int
     team_name: str
     inviter_username: str
     invitee_username: str
-    status: str              # pending / accepted / rejected
+    status: str              # pending / accepted / rejected / revoked
 ```
 
 ---
@@ -143,5 +159,6 @@ class TeamInvitationOut(BaseModel):
 | `InvitationAlreadyExistsError` | 已存在待处理邀请 | 409 |
 | `InvitationNotFoundError` | 邀请不存在或已处理 | 404 |
 | `CannotLeaveTeamError` | 管理员退出时没有可接管成员 | 409 |
+| `PermissionDeniedError` | 非团队管理员查看成员名单，或账号尚未加入团队 | 403 |
 
 MVP 约束：一个用户只能属于一个团队；退出当前团队后才允许加入其他团队。

@@ -26,7 +26,7 @@ from app.core.security import create_access_token, hash_password, verify_passwor
 from app.models.user import Team, TeamInvitation, TeamMember, User
 from app.schemas.auth import (
     LoginRequest, RegisterRequest, TeamCreate, TeamInvitationCreate,
-    TeamInvitationOut, TeamJoin, Token, TeamCreateToken, UserInfo,
+    TeamInvitationOut, TeamJoin, TeamMemberOut, Token, TeamCreateToken, UserInfo,
 )
 
 
@@ -293,6 +293,31 @@ class AuthService:
         return [await AuthService._invitation_out(row, db) for row in rows]
 
     @staticmethod
+    async def list_team_members(user_id: int, db: AsyncSession) -> list[TeamMemberOut]:
+        """管理员查看本团队成员；管理员排在最前，其余按入队顺序。"""
+        member, team = await AuthService._team_membership(user_id, db)
+        if not member or not team:
+            raise PermissionDeniedError("当前账号尚未加入团队")
+        if member.role != "owner":
+            raise PermissionDeniedError("只有团队管理员可以查看团队成员")
+
+        rows = (await db.execute(
+            select(TeamMember, User)
+            .join(User, User.id == TeamMember.user_id)
+            .where(TeamMember.team_id == team.id)
+        )).all()
+        ordered = sorted(rows, key=lambda row: (row[0].role != "owner", row[0].id))
+        return [
+            TeamMemberOut(
+                user_id=user.id,
+                username=user.username,
+                display_name=user.display_name,
+                role=membership.role,
+            )
+            for membership, user in ordered
+        ]
+
+    @staticmethod
     async def respond_invitation(
         user_id: int, invitation_id: int, accepted: bool, db: AsyncSession
     ) -> Token | None:
@@ -306,8 +331,23 @@ class AuthService:
         )).scalar_one_or_none()
         if invitation is None:
             raise InvitationNotFoundError()
-        invitation.status = "accepted" if accepted else "rejected"
+
+        # 唯一约束覆盖 (team_id, invitee_id, status)：退出团队后再次接受、
+        # 或多次拒绝会与历史同状态记录冲突，先把旧记录置为 revoked 让位。
+        target_status = "accepted" if accepted else "rejected"
+        previous = (await db.execute(
+            select(TeamInvitation).where(
+                TeamInvitation.team_id == invitation.team_id,
+                TeamInvitation.invitee_id == user_id,
+                TeamInvitation.status == target_status,
+                TeamInvitation.id != invitation.id,
+            )
+        )).scalars().all()
+        for row in previous:
+            row.status = "revoked"
+
         if not accepted:
+            invitation.status = "rejected"
             await db.flush()
             return None
         existing = (await db.execute(
@@ -315,6 +355,7 @@ class AuthService:
         )).scalar_one_or_none()
         if existing:
             raise AlreadyInTeamError()
+        invitation.status = "accepted"
         db.add(TeamMember(team_id=invitation.team_id, user_id=user_id, role="member"))
         await db.flush()
         user = await db.get(User, user_id)

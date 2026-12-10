@@ -1,255 +1,274 @@
 <template>
-  <div class="page-layout">
-    <div class="page-header">
-      <div class="header-title">
-        <el-button text :icon="ArrowLeft" title="返回上一页" @click="$router.back()" />
-        <div>
-          <h2>长期材料记忆</h2>
-          <p>供应商报价历史</p>
-        </div>
-      </div>
-      <div class="header-actions">
-        <el-button :icon="Upload" @click="$router.push('/quotes')">去报价管理上传</el-button>
-        <el-button :icon="Refresh" @click="loadRecords">刷新</el-button>
-      </div>
+  <div class="page">
+    <PageHeader title="长期材料记忆" subtitle="历史报价与成交记录，询价与比价时自动参考">
+      <template #actions>
+        <button class="btn" type="button" @click="$router.push('/quotes')">去报价管理上传</button>
+        <button class="btn primary" type="button" :disabled="loading" @click="loadRecords">
+          刷新
+        </button>
+      </template>
+    </PageHeader>
+
+    <div class="filters">
+      <select v-model="filters.project_id" class="select">
+        <option value="">全部项目</option>
+        <option v-for="project in projects" :key="project.project_id" :value="project.project_id">
+          {{ project.name }}
+        </option>
+      </select>
+      <input v-model.trim="filters.supplier_name" class="input" placeholder="供应商名称" />
+      <input v-model.trim="filters.material_name" class="input" placeholder="材料名称" />
+      <select v-model="period" class="select period-select">
+        <option value="half">近半年</option>
+        <option value="year">近一年</option>
+        <option value="all">全部</option>
+      </select>
+      <button class="btn ghost" type="button" :disabled="!hasFilter" @click="resetFilters">
+        重置
+      </button>
     </div>
 
-    <el-card>
-      <el-form :inline="true" class="filter-form" @submit.prevent="handleSearch">
-        <el-form-item label="项目">
-          <el-select
-            v-model="filters.project_id"
-            clearable
-            placeholder="全部项目"
-            style="width: 160px"
-            @change="handleSearch"
-          >
-            <el-option
-              v-for="project in projects"
-              :key="project.project_id"
-              :label="project.name"
-              :value="project.project_id"
-            />
-          </el-select>
-        </el-form-item>
-        <el-form-item label="供应商"
-          ><el-input
-            v-model="filters.supplier_name"
-            clearable
-            placeholder="供应商名称"
-            @keyup.enter="handleSearch"
-        /></el-form-item>
-        <el-form-item label="材料"
-          ><el-input
-            v-model="filters.material_name"
-            clearable
-            placeholder="材料名称"
-            @keyup.enter="handleSearch"
-        /></el-form-item>
-        <el-form-item label="报价日期">
-          <el-date-picker
-            v-model="dateRange"
-            type="daterange"
-            value-format="YYYY-MM-DD"
-            range-separator="至"
-            start-placeholder="开始日期"
-            end-placeholder="结束日期"
-            clearable
-          />
-        </el-form-item>
-        <el-form-item>
-          <el-button type="primary" :icon="Search" :loading="loading" @click="handleSearch"
-            >查询</el-button
-          >
-          <el-button :icon="RefreshLeft" :disabled="!hasFilter" @click="resetFilters"
-            >恢复全部</el-button
-          >
-        </el-form-item>
-      </el-form>
-    </el-card>
-
-    <el-card class="table-card">
-      <template #header
-        ><div class="card-title">
-          <span>材料历史明细</span><el-tag size="small">{{ records.length }} 条</el-tag>
-        </div></template
-      >
-      <el-table v-loading="loading" :data="records" border stripe height="calc(100vh - 300px)">
-        <el-table-column prop="project_name" label="项目" min-width="120" show-overflow-tooltip>
+    <div class="card">
+      <div class="card-h">
+        <h3>材料历史明细</h3>
+        <div class="card-actions">
+          <label class="toggle">
+            <input v-model="showAllColumns" type="checkbox" />
+            显示全部字段
+          </label>
+          <span class="tag grey">{{ filteredRecords.length }} 条</span>
+        </div>
+      </div>
+      <el-table v-loading="loading" :data="filteredRecords" style="width: 100%">
+        <el-table-column label="项目" min-width="130" show-overflow-tooltip>
           <template #default="{ row }">{{ row.project_name || '-' }}</template>
         </el-table-column>
-        <el-table-column prop="supplier_name" label="供应商" min-width="140" fixed />
-        <el-table-column prop="material_name" label="材料名称" min-width="140" />
-        <el-table-column prop="spec" label="规格" min-width="140" />
-        <el-table-column prop="quantity" label="数量" width="90" />
-        <el-table-column prop="unit" label="单位" width="75" />
-        <el-table-column prop="quote_price" label="供应商报价" width="110" />
-        <el-table-column prop="total_price" label="报价总价" width="110" />
-        <el-table-column prop="final_price" label="成交价" width="100"
-          ><template #default="{ row }">{{
-            row.final_price ?? '未成交'
-          }}</template></el-table-column
-        >
-        <el-table-column prop="quote_date" label="报价日期" width="120" />
-        <el-table-column prop="ordered_at" label="下单时间" width="160"
-          ><template #default="{ row }">{{ formatDate(row.ordered_at) }}</template></el-table-column
-        >
-        <el-table-column prop="arrived_at" label="货到时间" width="160"
-          ><template #default="{ row }">{{ formatDate(row.arrived_at) }}</template></el-table-column
-        >
-        <el-table-column prop="receipt_status" label="收货状态" width="100" />
-        <el-table-column prop="valid_until" label="有效期至" width="120" />
-        <el-table-column prop="delivery_days" label="交货天数" width="100" />
-        <el-table-column
-          prop="payment_terms"
-          label="付款条件"
-          min-width="120"
-          show-overflow-tooltip
-        />
-        <el-table-column label="上传人" width="110"
-          ><template #default="{ row }">{{
-            row.uploaded_by_name || row.uploaded_by || '-'
-          }}</template></el-table-column
-        >
-        <el-table-column label="确认人" width="110"
-          ><template #default="{ row }">{{
-            row.confirmed_by_name || row.confirmed_by || '-'
-          }}</template></el-table-column
-        >
-        <el-table-column
-          prop="source_file"
-          label="来源文件"
-          min-width="220"
-          show-overflow-tooltip
-        />
+        <el-table-column label="供应商" min-width="140">
+          <template #default="{ row }">
+            <b>{{ row.supplier_name || '-' }}</b>
+          </template>
+        </el-table-column>
+        <el-table-column prop="material_name" label="材料" min-width="130" />
+        <el-table-column label="规格" min-width="140">
+          <template #default="{ row }">
+            <span class="cell-muted">{{ row.spec || '-' }}</span>
+          </template>
+        </el-table-column>
+        <el-table-column label="数量" width="110" align="right">
+          <template #default="{ row }">
+            <span class="num">{{ quantityText(row) }}</span>
+          </template>
+        </el-table-column>
+        <el-table-column label="报价" width="120" align="right">
+          <template #default="{ row }">
+            <span class="num">{{ formatCurrency(row.quote_price) }}</span>
+          </template>
+        </el-table-column>
+        <el-table-column label="成交价" width="120" align="right">
+          <template #default="{ row }">
+            <b
+              v-if="row.final_price !== null && row.final_price !== undefined"
+              class="num final-price"
+            >
+              {{ formatCurrency(row.final_price) }}
+            </b>
+            <span v-else class="cell-muted">未成交</span>
+          </template>
+        </el-table-column>
+        <el-table-column label="交货天数" width="100" align="right">
+          <template #default="{ row }">
+            <span class="num">{{
+              row.delivery_days != null ? `${row.delivery_days} 天` : '-'
+            }}</span>
+          </template>
+        </el-table-column>
+        <el-table-column label="有效期至" width="110">
+          <template #default="{ row }">
+            <span class="cell-muted">{{ formatDateOnly(row.valid_until) }}</span>
+          </template>
+        </el-table-column>
+        <el-table-column label="收货状态" width="110">
+          <template #default="{ row }">
+            <span
+              v-if="row.receipt_status"
+              class="tag"
+              :class="receiptStatusTag(row.receipt_status)"
+            >
+              {{ receiptStatusLabel(row.receipt_status) }}
+            </span>
+            <span v-else class="cell-muted">-</span>
+          </template>
+        </el-table-column>
+
+        <template v-if="showAllColumns">
+          <el-table-column prop="unit" label="单位" width="80" />
+          <el-table-column label="报价总价" width="120" align="right">
+            <template #default="{ row }">
+              <span class="num">{{ formatCurrency(row.total_price) }}</span>
+            </template>
+          </el-table-column>
+          <el-table-column label="报价日期" width="110">
+            <template #default="{ row }">
+              <span class="cell-muted">{{
+                formatDateOnly(row.quote_date, { withYear: true })
+              }}</span>
+            </template>
+          </el-table-column>
+          <el-table-column label="下单时间" width="120">
+            <template #default="{ row }">
+              <span class="cell-muted">{{ formatDate(row.ordered_at, { assumeUtc: true }) }}</span>
+            </template>
+          </el-table-column>
+          <el-table-column label="货到时间" width="120">
+            <template #default="{ row }">
+              <span class="cell-muted">{{ formatDate(row.arrived_at) }}</span>
+            </template>
+          </el-table-column>
+          <el-table-column
+            prop="payment_terms"
+            label="付款条件"
+            min-width="120"
+            show-overflow-tooltip
+          >
+            <template #default="{ row }">
+              <span class="cell-muted">{{ row.payment_terms || '-' }}</span>
+            </template>
+          </el-table-column>
+          <el-table-column label="上传人" width="110">
+            <template #default="{ row }">
+              <span class="cell-muted">{{ row.uploaded_by_name || row.uploaded_by || '-' }}</span>
+            </template>
+          </el-table-column>
+          <el-table-column label="确认人" width="110">
+            <template #default="{ row }">
+              <span class="cell-muted">{{ row.confirmed_by_name || row.confirmed_by || '-' }}</span>
+            </template>
+          </el-table-column>
+          <el-table-column
+            prop="source_file"
+            label="来源文件"
+            min-width="200"
+            show-overflow-tooltip
+          />
+        </template>
+
+        <template #empty>
+          <div class="empty">没有匹配的材料记录</div>
+        </template>
       </el-table>
-      <el-empty v-if="!loading && records.length === 0" description="暂无长期材料记录" />
-    </el-card>
+    </div>
   </div>
 </template>
 
 <script setup>
 import { computed, onMounted, reactive, ref } from 'vue'
-import { ArrowLeft, Refresh, RefreshLeft, Search, Upload } from '@element-plus/icons-vue'
 import { knowledgeApi } from '@/api/knowledge'
-import { projectsApi } from '@/api/projects'
+import { useProjectStore } from '@/stores/project'
+import { receiptStatusLabel, receiptStatusTag } from '@/constants/status'
+import { formatCurrency, formatDate, formatDateOnly, formatNumber } from '@/utils/format'
+import PageHeader from '@/components/PageHeader.vue'
 
+const projectStore = useProjectStore()
 const records = ref([])
-const projects = ref([])
 const loading = ref(false)
-const dateRange = ref([])
-const filters = reactive({ project_id: null, supplier_name: '', material_name: '' })
-const hasFilter = computed(() =>
-  Boolean(
-    filters.project_id || filters.supplier_name || filters.material_name || dateRange.value?.length,
-  ),
+const period = ref('all')
+const showAllColumns = ref(false)
+const filters = reactive({ project_id: '', supplier_name: '', material_name: '' })
+
+const projects = computed(() => projectStore.projects)
+const hasFilter = computed(
+  () =>
+    Boolean(filters.project_id) ||
+    Boolean(filters.supplier_name) ||
+    Boolean(filters.material_name) ||
+    period.value !== 'all',
 )
 
 onMounted(async () => {
-  const data = await projectsApi.list()
-  projects.value = data.items ?? data
+  await projectStore.load().catch(() => {})
   await loadRecords()
 })
 
 async function loadRecords() {
   loading.value = true
   try {
-    records.value = await knowledgeApi.history(buildParams())
+    records.value = await knowledgeApi.history({})
+  } catch {
+    records.value = []
   } finally {
     loading.value = false
   }
 }
 
-function buildParams() {
-  const params = {}
-  if (filters.project_id) params.project_id = filters.project_id
-  if (filters.supplier_name.trim()) params.supplier_name = filters.supplier_name.trim()
-  if (filters.material_name.trim()) params.material_name = filters.material_name.trim()
-  if (dateRange.value?.[0]) params.date_from = dateRange.value[0]
-  if (dateRange.value?.[1]) params.date_to = dateRange.value[1]
-  return params
+function quantityText(row) {
+  if (row.quantity === null || row.quantity === undefined) return '-'
+  return `${formatNumber(row.quantity)}${row.unit ? ` ${row.unit}` : ''}`
 }
 
-function handleSearch() {
-  loadRecords()
+function periodCutoff() {
+  if (period.value === 'all') return null
+  const date = new Date()
+  date.setMonth(date.getMonth() - (period.value === 'half' ? 6 : 12))
+  return date
 }
+
+const filteredRecords = computed(() => {
+  const cutoff = periodCutoff()
+  return records.value.filter((row) => {
+    if (filters.project_id && row.project_id !== filters.project_id) return false
+    if (
+      filters.supplier_name &&
+      !(row.supplier_name || '').toLowerCase().includes(filters.supplier_name.toLowerCase())
+    ) {
+      return false
+    }
+    if (
+      filters.material_name &&
+      !(row.material_name || '').toLowerCase().includes(filters.material_name.toLowerCase())
+    ) {
+      return false
+    }
+    if (cutoff && row.quote_date) {
+      const date = new Date(row.quote_date)
+      if (!Number.isNaN(date.getTime()) && date < cutoff) return false
+    }
+    return true
+  })
+})
 
 function resetFilters() {
-  filters.project_id = null
+  filters.project_id = ''
   filters.supplier_name = ''
   filters.material_name = ''
-  dateRange.value = []
-  loadRecords()
-}
-
-function formatDate(value) {
-  return value ? new Date(value).toLocaleString('zh-CN') : '-'
+  period.value = 'all'
 }
 </script>
 
 <style scoped>
-.page-layout > * {
-  flex-shrink: 0;
+.period-select {
+  width: 120px;
 }
-.page-layout {
-  padding: 24px;
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-  height: 100vh;
-  min-height: 0;
-  max-height: 100vh;
-  overflow-y: auto;
-}
-.page-header,
-.header-title,
-.header-actions,
-.card-title {
+
+.card-actions {
   display: flex;
   align-items: center;
+  gap: 14px;
 }
-.page-header,
-.card-title {
-  justify-content: space-between;
+
+.toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--muted);
+  cursor: pointer;
 }
-.header-title {
-  gap: 8px;
+
+.toggle input {
+  accent-color: var(--forest-2);
 }
-.header-actions {
-  gap: 8px;
-}
-.header-title h2 {
-  font-size: 20px;
-  color: #303133;
-}
-.header-title p {
-  margin-top: 4px;
-  color: #909399;
-  font-size: 13px;
-}
-.filter-form {
-  margin-bottom: -18px;
-}
-.table-card {
-  min-height: 300px;
-}
-@media (max-width: 900px) {
-  .page-layout {
-    padding: 12px;
-  }
-  .page-header {
-    align-items: flex-start;
-    gap: 12px;
-    flex-direction: column;
-  }
-  .filter-form {
-    margin-bottom: 0;
-  }
-  .header-actions {
-    width: 100%;
-  }
-  .header-actions .el-button {
-    flex: 1;
-  }
+
+.final-price {
+  color: var(--forest-2);
 }
 </style>

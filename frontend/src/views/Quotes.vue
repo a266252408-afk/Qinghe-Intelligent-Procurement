@@ -1,294 +1,397 @@
 <template>
-  <div class="page-layout">
-    <div class="page-header">
-      <div class="header-title">
-        <el-button text :icon="ArrowLeft" title="返回上一页" @click="$router.back()" />
-        <div>
-          <h2>报价管理</h2>
-          <p>管理已解析确认的供应商报价单</p>
-        </div>
-      </div>
-      <div class="header-actions">
-        <el-button text :icon="Refresh" @click="loadQuotes">刷新</el-button>
-        <el-upload
-          :auto-upload="false"
-          :show-file-list="false"
-          accept=".xlsx,.csv,.txt"
-          :on-change="handleFileChange"
-        >
-          <el-button type="primary" :icon="Upload" :loading="uploading">上传报价单</el-button>
-        </el-upload>
-      </div>
+  <div class="page">
+    <PageHeader title="报价管理" subtitle="上传供应商报价单，解析后确认入库参与比价">
+      <template #actions>
+        <button class="btn" type="button" @click="loadQuotes">刷新</button>
+        <button class="btn primary" type="button" @click="openUpload">＋ 上传报价单</button>
+      </template>
+    </PageHeader>
+
+    <div class="filters">
+      <select v-model="filterProject" class="select" @change="handleProjectFilter">
+        <option value="">全部项目</option>
+        <option v-for="project in projects" :key="project.project_id" :value="project.project_id">
+          {{ project.name }}
+        </option>
+      </select>
+      <select v-model="filterOrder" class="select" @change="loadQuotes">
+        <option value="">全部采购单</option>
+        <option v-for="order in filteredOrders" :key="order.order_id" :value="order.order_id">
+          {{ orderLabel(order) }}
+        </option>
+      </select>
+      <input v-model.trim="keyword" class="input grow" placeholder="搜索供应商 / 文件名" />
     </div>
 
-    <div class="filter-bar">
-      <el-select
-        v-model="filterProject"
-        placeholder="全部项目"
-        clearable
-        style="width: 180px"
-        @change="handleProjectFilter"
-      >
-        <el-option
-          v-for="project in projects"
-          :key="project.project_id"
-          :label="project.name"
-          :value="project.project_id"
-        />
-      </el-select>
-      <el-select
-        v-model="filterOrder"
-        placeholder="全部采购单"
-        clearable
-        filterable
-        style="width: 220px"
-        @change="loadQuotes"
-      >
-        <el-option
-          v-for="order in filteredOrders"
-          :key="order.order_id"
-          :label="orderLabel(order)"
-          :value="order.order_id"
-        />
-      </el-select>
+    <div v-if="comparingOrderId" class="compare-progress" role="status" aria-live="polite">
+      <span class="spinner" aria-hidden="true" />
+      <span>
+        正在对采购单 #{{ comparingOrderId }} 做 AI
+        综合比价，通常需要十几秒，完成后会自动打开对比图。
+      </span>
     </div>
 
-    <el-card>
-      <template #header
-        ><div class="card-title">
-          <span>已确认报价单</span><el-tag size="small">{{ quotes.length }} 份</el-tag>
-        </div></template
-      >
-      <el-table :data="quotes" border @row-click="selectQuote">
-        <el-table-column label="项目" prop="project_name" min-width="150" show-overflow-tooltip />
-        <el-table-column label="供应商" prop="supplier_name" min-width="160" />
-        <el-table-column label="采购单" width="110"
-          ><template #default="{ row }">#{{ row.order_id }}</template></el-table-column
-        >
-        <el-table-column label="报价项目" width="110"
-          ><template #default="{ row }">{{ row.items.length }} 项</template></el-table-column
-        >
-        <el-table-column label="文件名" min-width="180"
-          ><template #default="{ row }">{{ originalName(row) }}</template></el-table-column
-        >
-        <el-table-column label="存储路径" prop="file_path" min-width="240" show-overflow-tooltip />
-        <el-table-column label="确认时间" width="180"
-          ><template #default="{ row }">{{ formatDate(row.created_at) }}</template></el-table-column
-        >
-        <el-table-column label="操作" width="180" fixed="right">
+    <div class="card">
+      <el-table v-loading="loading" :data="visibleQuotes" style="width: 100%">
+        <el-table-column label="供应商" min-width="150">
           <template #default="{ row }">
-            <el-button
-              size="small"
-              type="success"
-              :disabled="quoteCount(row.order_id) < 2"
-              @click.stop="compareQuotes(row.order_id)"
-              >对比报价</el-button
-            >
-            <el-button
-              v-if="isOwner"
-              text
-              type="danger"
-              :icon="Delete"
-              size="small"
-              title="删除报价"
-              @click.stop="removeQuote(row)"
-            />
+            <b>{{ row.supplier_name || '未命名供应商' }}</b>
           </template>
         </el-table-column>
+        <el-table-column label="采购单" width="110">
+          <template #default="{ row }">
+            <span class="num">#{{ row.order_id }}</span>
+          </template>
+        </el-table-column>
+        <el-table-column label="报价项目" width="100">
+          <template #default="{ row }">
+            <span class="num">{{ row.items?.length ?? 0 }} 项</span>
+          </template>
+        </el-table-column>
+        <el-table-column label="文件名" min-width="220">
+          <template #default="{ row }">
+            <span class="cell-muted">{{ originalName(row) }}</span>
+          </template>
+        </el-table-column>
+        <el-table-column label="确认时间" width="120">
+          <template #default="{ row }">
+            <span class="cell-muted">{{ formatDate(row.created_at, { assumeUtc: true }) }}</span>
+          </template>
+        </el-table-column>
+        <el-table-column label="操作" width="240" align="right" fixed="right">
+          <template #default="{ row }">
+            <button class="btn sm" type="button" @click="selectQuote(row)">查看明细</button>
+            <button
+              class="btn sm"
+              type="button"
+              :disabled="comparingOrderId !== null || quoteCount(row.order_id) < 2"
+              @click="compareQuotes(row.order_id)"
+            >
+              <span v-if="comparingOrderId === row.order_id" class="spinner" aria-hidden="true" />
+              {{ comparingOrderId === row.order_id ? '比价中…' : '对比报价' }}
+            </button>
+            <button
+              v-if="isOwner"
+              class="btn sm ghost"
+              type="button"
+              title="删除报价"
+              @click="removeQuote(row)"
+            >
+              删除
+            </button>
+          </template>
+        </el-table-column>
+        <template #empty>
+          <div class="empty">暂无已确认报价，请上传供应商报价单</div>
+        </template>
       </el-table>
-      <el-empty v-if="quotes.length === 0" description="暂无已确认报价，请上传供应商报价单" />
-    </el-card>
+    </div>
 
     <el-dialog
-      class="quote-detail-dialog"
       :model-value="Boolean(selectedQuote)"
-      :title="selectedQuote ? `${selectedQuote.supplier_name}报价明细` : '报价明细'"
+      :title="selectedQuote ? `${selectedQuote.supplier_name || '供应商'}报价明细` : '报价明细'"
       width="min(1200px, 95vw)"
       destroy-on-close
       @close="selectedQuote = null"
     >
       <div v-if="selectedQuote" class="detail-scroll-panel">
-        <el-table :data="selectedQuote.items" border>
+        <el-table :data="selectedQuote.items" max-height="460">
           <el-table-column prop="species" label="品种" min-width="140" />
           <el-table-column prop="spec" label="规格" min-width="160" />
           <el-table-column prop="quantity" label="数量" width="100" />
           <el-table-column prop="unit" label="单位" width="80" />
-          <el-table-column prop="unit_price" label="供应商报价" width="120" />
-          <el-table-column prop="final_price" label="成交价" width="110" />
-          <el-table-column prop="total_price" label="总价（元）" width="120" />
-          <el-table-column prop="delivery_days" label="交货天数" width="110" />
-          <el-table-column prop="payment_terms" label="付款条件" min-width="160" />
-          <el-table-column prop="valid_until" label="报价有效期" width="130" />
+          <el-table-column label="供应商报价" width="120">
+            <template #default="{ row }">{{ formatCurrency(row.unit_price) }}</template>
+          </el-table-column>
+          <el-table-column label="成交价" width="110">
+            <template #default="{ row }">
+              <b>{{ formatCurrency(row.final_price) }}</b>
+            </template>
+          </el-table-column>
+          <el-table-column label="总价" width="120">
+            <template #default="{ row }">
+              <span class="num">{{ formatCurrency(row.total_price) }}</span>
+            </template>
+          </el-table-column>
+          <el-table-column prop="delivery_days" label="交货天数" width="100" />
+          <el-table-column prop="payment_terms" label="付款条件" min-width="150" />
+          <el-table-column label="有效期" width="110">
+            <template #default="{ row }">
+              <span class="cell-muted">{{ formatDateOnly(row.valid_until) }}</span>
+            </template>
+          </el-table-column>
         </el-table>
       </div>
+      <template #footer>
+        <button class="btn primary" type="button" @click="selectedQuote = null">关闭</button>
+      </template>
     </el-dialog>
 
-    <el-card v-if="compareResult">
-      <template #header>多供应商可视化对比</template>
-      <el-alert type="success" :closable="false" show-icon>{{
-        compareResult.ai_suggestion
-      }}</el-alert>
-      <div class="comparison-data">
+    <el-dialog
+      v-model="compareVisible"
+      title="多供应商可视化对比"
+      width="min(980px, 95vw)"
+      destroy-on-close
+    >
+      <template v-if="compareResult">
+        <div class="ai-suggestion">{{ compareResult.ai_suggestion }}</div>
         <CompareChart :data="compareResult" />
-      </div>
-    </el-card>
+      </template>
+      <template #footer>
+        <button class="btn" type="button" @click="compareVisible = false">关闭</button>
+      </template>
+    </el-dialog>
 
-    <el-dialog v-model="analysisVisible" title="报价分析结果" width="860px" destroy-on-close>
-      <el-alert type="info" :closable="false" style="margin-bottom: 16px"
-        >请修改报价项目、填写供应商名称，并选择所属采购单后确认保存。</el-alert
-      >
-      <div class="file-info">
-        <span>文件名：{{ quoteDraft?.original_name }}</span
-        ><span>临时存储路径：{{ quoteDraft?.file_path }}</span>
-      </div>
-      <div class="supplier-actions">
-        <el-button type="primary" plain @click="customSupplierVisible = true"
-          >自定义供应商名称</el-button
+    <el-dialog v-model="uploadVisible" title="上传供应商报价单" width="520px">
+      <div class="upload-body">
+        <el-upload
+          drag
+          :auto-upload="false"
+          :show-file-list="false"
+          accept=".xlsx,.csv,.txt"
+          :on-change="handleUploadFileChange"
         >
-        <el-input
-          v-if="customSupplierVisible"
-          v-model="supplierName"
-          placeholder="请输入供应商名称"
-          maxlength="100"
-          show-word-limit
-        />
+          <div class="drop-inner">
+            <svg
+              width="26"
+              height="26"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="#2C7D5B"
+              stroke-width="1.7"
+            >
+              <path d="M12 16V4" />
+              <path d="m7 9 5-5 5 5" />
+              <path d="M4 16v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2" />
+            </svg>
+            <b>{{ uploadForm.fileName || '点击选择或拖拽文件到此处' }}</b>
+            <span>支持 xlsx / csv / txt，自动解析品种、规格、单价</span>
+          </div>
+        </el-upload>
+        <div class="field">
+          <label>供应商名称</label>
+          <el-input v-model="uploadForm.supplierName" placeholder="请输入供应商名称" />
+        </div>
+        <div class="field">
+          <label>所属采购单</label>
+          <select v-model="uploadForm.orderId" class="select">
+            <option :value="null" disabled>选择采购单</option>
+            <option v-for="order in orders" :key="order.order_id" :value="order.order_id">
+              {{ orderLabel(order) }}
+            </option>
+          </select>
+        </div>
       </div>
-      <el-select
-        v-model="selectedOrderId"
-        placeholder="选择报价所属采购单"
-        filterable
-        style="width: 100%; margin-bottom: 16px"
-      >
-        <el-option
-          v-for="order in orders"
-          :key="order.order_id"
-          :label="orderLabel(order)"
-          :value="order.order_id"
-        />
-      </el-select>
-      <el-date-picker
-        v-model="quoteDate"
-        type="date"
-        value-format="YYYY-MM-DD"
-        placeholder="选择报价日期"
-        style="width: 100%; margin-bottom: 16px"
-      />
-      <el-table :data="editableItems" border>
-        <el-table-column label="品种" min-width="150"
-          ><template #default="{ row }"><el-input v-model="row.species" /></template
-        ></el-table-column>
-        <el-table-column label="规格" min-width="130"
-          ><template #default="{ row }"><el-input v-model="row.spec" /></template
-        ></el-table-column>
-        <el-table-column label="数量" width="120"
-          ><template #default="{ row }"
-            ><el-input-number v-model="row.quantity" :min="0" /></template
-        ></el-table-column>
-        <el-table-column label="供应商报价" width="140"
-          ><template #default="{ row }"
-            ><el-input-number v-model="row.unit_price" :min="0" :precision="2" /></template
-        ></el-table-column>
-        <el-table-column label="成交价" width="140"
-          ><template #default="{ row }"
-            ><el-input-number v-model="row.final_price" :min="0" :precision="2" /></template
-        ></el-table-column>
-        <el-table-column label="总价（元）" width="130"
-          ><template #default="{ row }"
-            ><el-input-number v-model="row.total_price" :min="0" :precision="2" /></template
-        ></el-table-column>
+      <template #footer>
+        <button class="btn" type="button" @click="uploadVisible = false">取消</button>
+        <button class="btn primary" type="button" :disabled="uploading" @click="submitUpload">
+          {{ uploading ? '解析中…' : '上传并解析' }}
+        </button>
+      </template>
+    </el-dialog>
+
+    <el-dialog
+      v-model="analysisVisible"
+      title="报价分析结果"
+      width="min(960px, 95vw)"
+      destroy-on-close
+    >
+      <div class="analysis-head">
+        <div class="field">
+          <label>供应商名称</label>
+          <el-input v-model="supplierName" placeholder="请输入供应商名称" maxlength="100" />
+        </div>
+        <div class="field">
+          <label>所属采购单</label>
+          <select v-model="selectedOrderId" class="select">
+            <option :value="null" disabled>选择报价所属采购单</option>
+            <option v-for="order in orders" :key="order.order_id" :value="order.order_id">
+              {{ orderLabel(order) }}
+            </option>
+          </select>
+        </div>
+        <div class="field">
+          <label>报价日期</label>
+          <el-date-picker
+            v-model="quoteDate"
+            type="date"
+            value-format="YYYY-MM-DD"
+            style="width: 100%"
+          />
+        </div>
+      </div>
+      <div class="file-line">文件：{{ quoteDraft?.original_name }}</div>
+      <el-table :data="editableItems" max-height="380">
+        <el-table-column label="品种" min-width="140">
+          <template #default="{ row }"><el-input v-model="row.species" size="small" /></template>
+        </el-table-column>
+        <el-table-column label="规格" min-width="130">
+          <template #default="{ row }"><el-input v-model="row.spec" size="small" /></template>
+        </el-table-column>
+        <el-table-column label="数量" width="120">
+          <template #default="{ row }">
+            <el-input-number
+              v-model="row.quantity"
+              :min="0"
+              size="small"
+              controls-position="right"
+            />
+          </template>
+        </el-table-column>
+        <el-table-column label="供应商报价" width="140">
+          <template #default="{ row }">
+            <el-input-number v-model="row.unit_price" :min="0" :precision="2" size="small" />
+          </template>
+        </el-table-column>
+        <el-table-column label="成交价" width="140">
+          <template #default="{ row }">
+            <el-input-number v-model="row.final_price" :min="0" :precision="2" size="small" />
+          </template>
+        </el-table-column>
+        <el-table-column label="总价（元）" width="140">
+          <template #default="{ row }">
+            <el-input-number v-model="row.total_price" :min="0" :precision="2" size="small" />
+          </template>
+        </el-table-column>
       </el-table>
       <template #footer>
-        <el-button @click="analysisVisible = false">取消</el-button>
-        <el-button type="primary" :loading="confirming" @click="confirmQuote"
-          >确认保存报价</el-button
-        >
+        <button class="btn" type="button" @click="analysisVisible = false">取消</button>
+        <button class="btn primary" type="button" :disabled="confirming" @click="confirmQuote">
+          {{ confirming ? '保存中…' : '确认保存报价' }}
+        </button>
       </template>
     </el-dialog>
   </div>
 </template>
 
 <script setup>
-import { computed, onMounted, ref } from 'vue'
+import { computed, onMounted, reactive, ref } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
-import { ArrowLeft, Delete, Refresh, Upload } from '@element-plus/icons-vue'
-import { ordersApi } from '@/api/orders'
-import { projectsApi } from '@/api/projects'
-import { quotesApi } from '@/api/quotes'
 import { useAuthStore } from '@/stores/auth'
+import { useProjectStore } from '@/stores/project'
+import { ordersApi } from '@/api/orders'
+import { quotesApi } from '@/api/quotes'
+import { orderStatusLabel } from '@/constants/status'
+import { formatCurrency, formatDate, formatDateOnly, today } from '@/utils/format'
+import PageHeader from '@/components/PageHeader.vue'
 import CompareChart from '@/components/order/CompareChart.vue'
 
+const authStore = useAuthStore()
+const projectStore = useProjectStore()
+
 const orders = ref([])
-const projects = ref([])
 const quotes = ref([])
 const selectedQuote = ref(null)
 const compareResult = ref(null)
+const compareVisible = ref(false)
+const comparingOrderId = ref(null)
 const selectedOrderId = ref(null)
 const quoteDraft = ref(null)
 const editableItems = ref([])
 const supplierName = ref('')
 const quoteDate = ref(today())
-const customSupplierVisible = ref(false)
 const analysisVisible = ref(false)
+const uploadVisible = ref(false)
 const uploading = ref(false)
 const confirming = ref(false)
-const authStore = useAuthStore()
+const loading = ref(false)
+const filterProject = ref('')
+const filterOrder = ref('')
+const keyword = ref('')
+const uploadForm = reactive({ fileName: '', file: null, supplierName: '', orderId: null })
+
 const isOwner = computed(() => authStore.role === 'owner')
-const filterProject = ref(null)
-const filterOrder = ref(null)
-const STATUS_LABELS = {
-  draft: '草稿',
-  pending_approval: '待审批',
-  approved: '已通过',
-  rejected: '已驳回',
-}
+const projects = computed(() => projectStore.projects)
 const filteredOrders = computed(() =>
   filterProject.value
     ? orders.value.filter((order) => order.project_id === filterProject.value)
     : orders.value,
 )
+const visibleQuotes = computed(() => {
+  const term = keyword.value.toLowerCase()
+  if (!term) return quotes.value
+  return quotes.value.filter((quote) =>
+    `${quote.supplier_name || ''} ${originalName(quote)}`.toLowerCase().includes(term),
+  )
+})
 
 onMounted(async () => {
-  const projectData = await projectsApi.list()
-  projects.value = projectData.items ?? projectData
+  await projectStore.load().catch(() => {})
   await loadOrders()
   await loadQuotes()
 })
 
 async function loadOrders() {
-  const data = await ordersApi.list({})
-  orders.value = data.items ?? []
+  try {
+    const data = await ordersApi.list({})
+    orders.value = data.items ?? []
+  } catch {
+    orders.value = []
+  }
 }
 
 async function loadQuotes() {
-  quotes.value = await quotesApi.list({
-    project_id: filterProject.value || undefined,
-    order_id: filterOrder.value || undefined,
-  })
-  selectedQuote.value = null
-  compareResult.value = null
+  loading.value = true
+  try {
+    quotes.value = await quotesApi.list({
+      project_id: filterProject.value || undefined,
+      order_id: filterOrder.value || undefined,
+    })
+    selectedQuote.value = null
+  } catch {
+    quotes.value = []
+  } finally {
+    loading.value = false
+  }
 }
 
-async function handleProjectFilter() {
+function handleProjectFilter() {
   if (
     filterOrder.value &&
     !filteredOrders.value.some((order) => order.order_id === filterOrder.value)
   ) {
-    filterOrder.value = null
+    filterOrder.value = ''
   }
-  await loadQuotes()
+  loadQuotes()
 }
 
-async function handleFileChange(uploadFile) {
-  if (!uploadFile.raw) return
+function openUpload() {
+  uploadForm.fileName = ''
+  uploadForm.file = null
+  uploadForm.supplierName = ''
+  uploadForm.orderId = filterOrder.value || null
+  uploadVisible.value = true
+}
+
+function handleUploadFileChange(uploadFile) {
+  uploadForm.file = uploadFile.raw
+  uploadForm.fileName = uploadFile.name
+}
+
+async function submitUpload() {
+  if (!uploadForm.file) {
+    ElMessage.warning('请选择报价文件')
+    return
+  }
+  if (!uploadForm.orderId) {
+    ElMessage.warning('请选择所属采购单')
+    return
+  }
+  if (!uploadForm.supplierName.trim()) {
+    ElMessage.warning('请填写供应商名称')
+    return
+  }
   uploading.value = true
   try {
-    quoteDraft.value = await quotesApi.parse(null, uploadFile.raw)
+    quoteDraft.value = await quotesApi.parse(uploadForm.orderId, uploadForm.file)
     editableItems.value = JSON.parse(JSON.stringify(quoteDraft.value.items ?? []))
-    selectedOrderId.value = null
-    supplierName.value = ''
+    selectedOrderId.value = uploadForm.orderId
+    supplierName.value = uploadForm.supplierName.trim()
     quoteDate.value = today()
-    customSupplierVisible.value = false
+    uploadVisible.value = false
     analysisVisible.value = true
+  } catch {
+    // 解析失败由 axios 拦截器统一提示
   } finally {
     uploading.value = false
   }
@@ -296,8 +399,7 @@ async function handleFileChange(uploadFile) {
 
 async function confirmQuote() {
   if (!supplierName.value.trim()) {
-    ElMessage.warning('请点击“自定义供应商名称”并填写供应商名称')
-    customSupplierVisible.value = true
+    ElMessage.warning('请填写供应商名称')
     return
   }
   if (!selectedOrderId.value) {
@@ -327,24 +429,34 @@ async function confirmQuote() {
     quoteDraft.value = null
     await loadQuotes()
     ElMessage.success('报价已确认并保存')
+  } catch {
+    // 保存失败由 axios 拦截器统一提示
   } finally {
     confirming.value = false
   }
 }
 
 async function compareQuotes(orderId) {
+  if (comparingOrderId.value !== null) return
+  comparingOrderId.value = orderId
   try {
     compareResult.value = await ordersApi.compare(orderId, [])
+    compareVisible.value = true
   } catch {
     // 比价失败由 axios 拦截器统一提示
+  } finally {
+    comparingOrderId.value = null
   }
 }
+
 function selectQuote(quote) {
   selectedQuote.value = quote
 }
+
 function quoteCount(orderId) {
   return quotes.value.filter((quote) => quote.order_id === orderId).length
 }
+
 async function removeQuote(row) {
   try {
     await ElMessageBox.confirm(
@@ -352,109 +464,118 @@ async function removeQuote(row) {
       '删除确认',
       { type: 'warning' },
     )
+  } catch {
+    return
+  }
+  try {
     await quotesApi.remove(row.quote_id)
     if (selectedQuote.value?.quote_id === row.quote_id) selectedQuote.value = null
     await loadQuotes()
     ElMessage.success('报价记录已删除')
-  } catch (error) {
-    // 取消确认或请求失败均由对话框/请求拦截器处理。
+  } catch {
+    // 删除失败由 axios 拦截器统一提示
   }
 }
+
 function originalName(quote) {
   return quote.original_name || quote.file_path.split(/[\\/]/).pop()
 }
+
 function orderLabel(order) {
-  return (
-    (order.name || '采购单 #' + order.order_id) +
-    '（' +
-    (STATUS_LABELS[order.status] || order.status) +
-    '）'
-  )
-}
-function formatDate(value) {
-  return value ? new Date(value).toLocaleString('zh-CN') : '-'
-}
-function today() {
-  return new Date().toISOString().slice(0, 10)
+  return `${order.name || `采购单 #${order.order_id}`}（${orderStatusLabel(order.status)}）`
 }
 </script>
 
 <style scoped>
-.page-layout > * {
-  flex-shrink: 0;
+.upload-body {
+  display: grid;
+  gap: 14px;
 }
-.page-layout {
-  padding: 24px 24px 32px;
+
+.drop-inner {
   display: flex;
   flex-direction: column;
-  gap: 16px;
-  height: 100vh;
-  min-height: 0;
-  max-height: 100vh;
-  overflow-y: auto;
-  overscroll-behavior: contain;
-}
-.filter-bar {
-  display: flex;
-  gap: 12px;
-}
-.page-header,
-.header-title,
-.header-actions,
-.card-title,
-.supplier-actions {
-  display: flex;
   align-items: center;
+  gap: 6px;
 }
-.page-header,
-.card-title {
-  justify-content: space-between;
-}
-.header-title {
-  gap: 8px;
-}
-.header-actions {
-  gap: 8px;
-}
-.header-title h2 {
-  font-size: 20px;
-  color: #303133;
-}
-.header-title p {
+
+.drop-inner b {
+  font-size: 14px;
+  color: var(--ink);
   margin-top: 4px;
-  color: #909399;
-  font-size: 13px;
 }
-.supplier-actions {
+
+.drop-inner span {
+  font-size: 12px;
+  color: var(--muted-2);
+}
+
+.analysis-head {
+  display: grid;
+  grid-template-columns: 1fr 1.4fr 0.9fr;
   gap: 12px;
-  margin-bottom: 16px;
+  margin-bottom: 12px;
 }
-.supplier-actions .el-input {
-  max-width: 360px;
-}
-.file-info {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  margin-bottom: 16px;
-  color: #606266;
+
+.file-line {
+  margin-bottom: 12px;
+  color: var(--muted);
   font-size: 12px;
   overflow-wrap: anywhere;
 }
+
+.ai-suggestion {
+  margin-bottom: 16px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: var(--leaf-soft);
+  color: var(--forest-2);
+  font-size: 13px;
+}
+
 .detail-scroll-panel {
   max-height: calc(100vh - 240px);
   min-height: 180px;
   overflow: auto;
-  padding-bottom: 16px;
-  overscroll-behavior: contain;
 }
-:deep(.quote-detail-dialog .el-dialog__body) {
-  max-height: calc(100vh - 150px);
-  overflow: hidden;
-  padding-top: 8px;
-  padding-bottom: 20px;
+
+.compare-progress {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+  padding: 10px 14px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--leaf-soft);
+  color: var(--deep);
+  font-size: 13px;
 }
-.comparison-data {
-  margin-top: 16px;
+
+.spinner {
+  display: inline-block;
+  width: 13px;
+  height: 13px;
+  border: 2px solid currentColor;
+  border-top-color: transparent;
+  border-radius: 50%;
+  animation: compare-spin 0.7s linear infinite;
+  flex: none;
+}
+
+.btn .spinner {
+  margin-right: 4px;
+}
+
+@keyframes compare-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (max-width: 760px) {
+  .analysis-head {
+    grid-template-columns: 1fr;
+  }
 }
 </style>

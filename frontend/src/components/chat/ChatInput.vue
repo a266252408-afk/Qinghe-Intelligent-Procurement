@@ -1,70 +1,91 @@
 <template>
   <div class="chat-input-area">
-    <!-- 斜杠命令提示 -->
+    <div class="quick">
+      <button
+        v-for="item in QUICK_PROMPTS"
+        :key="item.label"
+        type="button"
+        @click="fillPrompt(item.text)"
+      >
+        {{ item.label }}
+      </button>
+    </div>
+
     <Transition name="slide-up">
       <div v-if="showSlashMenu" class="slash-menu">
-        <div
-          v-for="cmd in filteredCommands"
+        <button
+          v-for="(cmd, index) in filteredCommands"
           :key="cmd.value"
+          type="button"
           class="slash-item"
-          @click="insertCommand(cmd)"
+          :class="{ on: index === highlighted }"
+          @mousedown.prevent="insertCommand(cmd)"
         >
           <span class="cmd-value">{{ cmd.value }}</span>
           <span class="cmd-desc">{{ cmd.desc }}</span>
-        </div>
+        </button>
       </div>
     </Transition>
 
-    <!-- 文件预览 -->
     <div v-if="attachedFile" class="file-preview">
-      <el-icon><Document /></el-icon>
+      <svg
+        width="14"
+        height="14"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+      >
+        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+        <path d="M14 2v6h6" />
+      </svg>
       <span>{{ attachedFile.name }}</span>
-      <el-button text :icon="Close" size="small" @click="attachedFile = null" />
+      <button type="button" class="file-close" title="移除附件" @click="attachedFile = null">
+        ×
+      </button>
     </div>
 
-    <!-- 输入行 -->
-    <div class="input-row">
-      <el-radio-group v-model="fileType" size="small" :disabled="inputDisabled">
-        <el-radio-button label="list">采购清单</el-radio-button>
-        <el-radio-button label="quote">供应商报价</el-radio-button>
-      </el-radio-group>
-      <!-- 文件上传按钮 -->
-      <el-upload
-        :show-file-list="false"
-        :before-upload="handleFileSelect"
-        accept=".xlsx,.xls,.csv,.txt"
-      >
-        <el-button text :icon="Paperclip" :disabled="inputDisabled" />
-      </el-upload>
+    <div class="composer">
+      <div class="composer-tools">
+        <el-upload
+          :show-file-list="false"
+          :before-upload="handleFileSelect"
+          accept=".xlsx,.xls,.csv,.txt"
+        >
+          <button class="btn ghost sm" type="button" :disabled="inputDisabled">＋ 附件</button>
+        </el-upload>
+        <select v-model="fileType" class="select file-type" :disabled="inputDisabled">
+          <option value="list">采购清单</option>
+          <option value="quote">供应商报价</option>
+        </select>
+      </div>
 
-      <el-input
-        ref="inputRef"
+      <textarea
+        ref="composerRef"
         v-model="inputText"
-        type="textarea"
-        :autosize="{ minRows: 1, maxRows: 6 }"
-        placeholder="输入消息，/ 触发命令，Shift+Enter 换行..."
-        resize="none"
+        class="composer-text"
+        rows="2"
+        :placeholder="placeholder"
         :disabled="inputDisabled"
-        @keydown.enter.exact.prevent="handleSend"
         @input="checkSlashCommand"
+        @keydown="handleKeydown"
       />
 
-      <el-button
-        type="primary"
-        :icon="chatStore.isStreaming ? Loading : Promotion"
-        :loading="chatStore.isStreaming"
-        :disabled="inputDisabled || (!inputText.trim() && !attachedFile)"
-        circle
+      <button
+        class="btn primary send-btn"
+        type="button"
+        :disabled="sendDisabled"
         @click="handleSend"
-      />
+      >
+        {{ chatStore.isStreaming ? '生成中…' : '发送' }}
+      </button>
     </div>
   </div>
 </template>
 
 <script setup>
-import { ref, computed } from 'vue'
+import { computed, nextTick, ref } from 'vue'
 import { ElMessage } from 'element-plus'
-import { Close, Paperclip, Promotion, Loading } from '@element-plus/icons-vue'
 import { useChatStore } from '@/stores/chat'
 import { uploadChatFile } from '@/api/chat'
 
@@ -73,10 +94,16 @@ const inputText = ref('')
 const attachedFile = ref(null)
 const fileType = ref('list')
 const showSlashMenu = ref(false)
-const inputRef = ref(null)
-const inputDisabled = computed(
-  () => chatStore.isStreaming || Boolean(chatStore.pendingRouteConfirm),
-)
+const slashToken = ref('')
+const highlighted = ref(0)
+const composerRef = ref(null)
+
+const QUICK_PROMPTS = [
+  { label: '解析清单', text: '解析清单并生成采购明细' },
+  { label: '比价建议', text: '对比本单各供应商报价' },
+  { label: '查历史价格', text: '查询香樟近半年成交价' },
+  { label: '生成询价单', text: '生成询价单' },
+]
 
 const SLASH_COMMANDS = [
   { value: '/比价', desc: '对已有报价单进行比价分析' },
@@ -86,22 +113,87 @@ const SLASH_COMMANDS = [
   { value: '/总结', desc: '总结本轮对话要点' },
 ]
 
-const filteredCommands = computed(() => {
-  const slashIdx = inputText.value.lastIndexOf('/')
-  if (slashIdx === -1) return SLASH_COMMANDS
-  const partial = inputText.value.slice(slashIdx)
-  return SLASH_COMMANDS.filter((c) => c.value.startsWith(partial))
+const noSession = computed(() => !chatStore.currentSessionId)
+const inputDisabled = computed(
+  () => chatStore.isStreaming || Boolean(chatStore.pendingRouteConfirm) || noSession.value,
+)
+const sendDisabled = computed(
+  () => inputDisabled.value || (!inputText.value.trim() && !attachedFile.value),
+)
+const placeholder = computed(() => {
+  if (noSession.value) return '请先在左侧选择或新建对话'
+  if (chatStore.isStreaming) return '正在生成回复…'
+  return '输入需求，例如：把桂花数量改成 40 株'
 })
 
+const filteredCommands = computed(() => {
+  if (!slashToken.value) return SLASH_COMMANDS
+  return SLASH_COMMANDS.filter((cmd) => cmd.value.startsWith(slashToken.value))
+})
+
+/** 只在 `/` 位于开头或空白之后时识别为命令，避免“胸径15cm/株”误触发。 */
+function parseSlashToken() {
+  const match = inputText.value.match(/(^|\s)(\/[^\s]*)$/)
+  return match ? match[2] : ''
+}
+
 function checkSlashCommand() {
-  showSlashMenu.value = inputText.value.includes('/') && !inputText.value.endsWith(' ')
+  slashToken.value = parseSlashToken()
+  const matches = slashToken.value
+    ? SLASH_COMMANDS.filter((cmd) => cmd.value.startsWith(slashToken.value))
+    : []
+  showSlashMenu.value = Boolean(slashToken.value && matches.length)
+  if (highlighted.value >= matches.length) highlighted.value = 0
 }
 
 function insertCommand(cmd) {
-  const slashIdx = inputText.value.lastIndexOf('/')
-  inputText.value = inputText.value.slice(0, slashIdx) + cmd.value + ' '
+  const match = inputText.value.match(/(^|\s)(\/[^\s]*)$/)
+  if (match) {
+    const start = inputText.value.length - match[2].length
+    inputText.value = `${inputText.value.slice(0, start)}${cmd.value} `
+  } else {
+    inputText.value = `${inputText.value}${cmd.value} `
+  }
   showSlashMenu.value = false
-  inputRef.value?.focus()
+  slashToken.value = ''
+  nextTick(() => composerRef.value?.focus())
+}
+
+function fillPrompt(text) {
+  inputText.value = text
+  showSlashMenu.value = false
+  slashToken.value = ''
+  nextTick(() => composerRef.value?.focus())
+}
+
+function handleKeydown(event) {
+  if (showSlashMenu.value) {
+    if (event.key === 'ArrowDown') {
+      event.preventDefault()
+      highlighted.value = (highlighted.value + 1) % filteredCommands.value.length
+      return
+    }
+    if (event.key === 'ArrowUp') {
+      event.preventDefault()
+      highlighted.value =
+        (highlighted.value - 1 + filteredCommands.value.length) % filteredCommands.value.length
+      return
+    }
+    if (event.key === 'Enter') {
+      event.preventDefault()
+      const command = filteredCommands.value[highlighted.value]
+      if (command) insertCommand(command)
+      return
+    }
+    if (event.key === 'Escape') {
+      showSlashMenu.value = false
+      return
+    }
+  }
+  if (event.key === 'Enter' && !event.shiftKey) {
+    event.preventDefault()
+    handleSend()
+  }
 }
 
 function handleFileSelect(file) {
@@ -112,15 +204,16 @@ function handleFileSelect(file) {
 async function handleSend() {
   const text = inputText.value.trim()
   if (!text && !attachedFile.value) return
-  if (inputDisabled.value) return
 
   if (!chatStore.currentSessionId) {
     ElMessage.warning('请先在左侧创建一个对话会话')
     return
   }
+  if (inputDisabled.value) return
 
   inputText.value = ''
   showSlashMenu.value = false
+  slashToken.value = ''
 
   let fileInfo = null
   try {
@@ -144,69 +237,160 @@ async function handleSend() {
 
 <style scoped>
 .chat-input-area {
-  padding: 12px 16px 16px;
-  border-top: 1px solid #e4e7ed;
   position: relative;
+  padding: 14px 26px 20px;
+  background: var(--paper);
+  border-top: 1px solid var(--line-2);
   flex-shrink: 0;
+}
+
+.quick {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+}
+
+.quick button {
+  height: 28px;
+  padding: 0 12px;
+  border-radius: 999px;
+  background: #fff;
+  border: 1px solid var(--line);
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.quick button:hover {
+  border-color: var(--leaf);
+  color: var(--forest-2);
 }
 
 .slash-menu {
   position: absolute;
   bottom: 100%;
-  left: 16px;
-  right: 16px;
-  background: white;
-  border: 1px solid #e4e7ed;
-  border-radius: 8px;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+  left: 26px;
+  right: 26px;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  box-shadow: var(--shadow);
   overflow: hidden;
-  z-index: 100;
+  z-index: 20;
 }
 
 .slash-item {
   display: flex;
   gap: 12px;
-  padding: 8px 16px;
-  cursor: pointer;
+  width: 100%;
+  padding: 8px 14px;
+  border: none;
+  background: transparent;
+  text-align: left;
   transition: background 0.15s;
 }
 
-.slash-item:hover {
-  background: #f5f7fa;
+.slash-item:hover,
+.slash-item.on {
+  background: var(--leaf-soft);
 }
 
 .cmd-value {
   font-weight: 600;
-  color: #409eff;
+  color: var(--forest-2);
   min-width: 60px;
   font-size: 13px;
 }
 
 .cmd-desc {
-  color: #909399;
+  color: var(--muted);
   font-size: 13px;
 }
 
 .file-preview {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
   padding: 6px 10px;
-  background: #f0f7ff;
-  border-radius: 6px;
+  background: var(--leaf-soft);
+  border-radius: 8px;
   margin-bottom: 8px;
-  font-size: 13px;
-  color: #409eff;
+  font-size: 12px;
+  color: var(--forest-2);
+  width: fit-content;
+  max-width: 100%;
 }
 
-.input-row {
+.file-preview span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.file-close {
+  border: none;
+  background: transparent;
+  color: var(--forest-2);
+  font-size: 15px;
+  line-height: 1;
+}
+
+.composer {
   display: flex;
   align-items: flex-end;
-  gap: 8px;
+  gap: 10px;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 10px 12px;
+  box-shadow: var(--shadow);
 }
 
-.input-row .el-input {
+.composer-tools {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  flex: none;
+  padding-bottom: 2px;
+}
+
+.composer-tools :deep(.el-upload) {
+  display: block;
+}
+
+.file-type {
+  height: 28px;
+  width: 104px;
+  padding: 0 24px 0 8px;
+  font-size: 12px;
+}
+
+.composer-text {
   flex: 1;
+  min-width: 0;
+  border: none;
+  outline: none;
+  resize: none;
+  min-height: 44px;
+  max-height: 132px;
+  font-size: 14px;
+  line-height: 1.6;
+  background: transparent;
+  color: var(--ink);
+  padding: 4px 0;
+}
+
+.composer-text:disabled {
+  color: var(--muted-2);
+}
+
+.composer-text::placeholder {
+  color: var(--muted-2);
+}
+
+.send-btn {
+  flex: none;
+  height: 36px;
 }
 
 .slide-up-enter-active,
@@ -218,5 +402,24 @@ async function handleSend() {
 .slide-up-leave-to {
   opacity: 0;
   transform: translateY(6px);
+}
+
+@media (max-width: 900px) {
+  .chat-input-area {
+    padding: 10px 14px 16px;
+  }
+
+  .slash-menu {
+    left: 14px;
+    right: 14px;
+  }
+
+  .composer {
+    padding: 8px 10px;
+  }
+
+  .composer-tools {
+    display: none;
+  }
 }
 </style>

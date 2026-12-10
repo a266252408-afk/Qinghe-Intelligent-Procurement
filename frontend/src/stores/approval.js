@@ -17,15 +17,20 @@ export const useApprovalStore = defineStore('approval', () => {
     total.value = data.total ?? pendingList.value.length
   }
 
+  function removePending(id) {
+    pendingList.value = pendingList.value.filter((o) => o.order_id !== id)
+    total.value = Math.max(0, total.value - 1)
+  }
+
   async function approve(id) {
     const data = await approvalsApi.approve(id)
-    pendingList.value = pendingList.value.filter((o) => o.order_id !== id)
+    removePending(id)
     return data
   }
 
   async function reject(id, reason) {
     const data = await approvalsApi.reject(id, reason)
-    pendingList.value = pendingList.value.filter((o) => o.order_id !== id)
+    removePending(id)
     return data
   }
 

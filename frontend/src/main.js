@@ -18,6 +18,7 @@ import {
   Van,
 } from '@element-plus/icons-vue'
 import 'element-plus/dist/index.css'
+import './styles/theme.css'
 import zhCn from 'element-plus/es/locale/lang/zh-cn'
 
 import App from './App.vue'

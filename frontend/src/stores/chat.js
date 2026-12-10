@@ -127,7 +127,10 @@ export const useChatStore = defineStore('chat', () => {
       // 待确认路由走独立弹窗，不能写 structuredResult（否则会误开结果抽屉）
       pendingRouteConfirm.value = chunk.data
     } else if (chunk.type && chunk.data) {
-      structuredResult.value = { type: chunk.type, data: chunk.data }
+      const structured = { type: chunk.type, data: chunk.data }
+      structuredResult.value = structured
+      // 同步挂到消息上，气泡内联卡与刷新后的 metadata 展示保持一致
+      assistantMsg.structured = structured
     }
     if (chunk.done) {
       assistantMsg.streaming = false

@@ -10,57 +10,55 @@ const routes = [
   },
   {
     path: '/',
-    name: 'Home',
-    component: () => import('@/views/Home.vue'),
+    component: () => import('@/layouts/AppLayout.vue'),
     meta: { requiresAuth: true },
-  },
-  {
-    path: '/orders',
-    name: 'Orders',
-    component: () => import('@/views/Orders.vue'),
-    meta: { requiresAuth: true },
-  },
-  {
-    path: '/orders/:id',
-    name: 'OrderDetail',
-    component: () => import('@/views/OrderDetail.vue'),
-    meta: { requiresAuth: true },
-  },
-  {
-    path: '/quotes',
-    name: 'Quotes',
-    component: () => import('@/views/Quotes.vue'),
-    meta: { requiresAuth: true },
-  },
-  {
-    path: '/approvals',
-    name: 'Approvals',
-    component: () => import('@/views/Approvals.vue'),
-    meta: { requiresAuth: true },
-  },
-  {
-    path: '/supplier-orders',
-    name: 'SupplierOrders',
-    component: () => import('@/views/SupplierOrders.vue'),
-    meta: { requiresAuth: true },
-  },
-  {
-    path: '/receipts',
-    name: 'Receipts',
-    component: () => import('@/views/Receipts.vue'),
-    meta: { requiresAuth: true },
-  },
-  {
-    path: '/knowledge',
-    name: 'Knowledge',
-    component: () => import('@/views/Knowledge.vue'),
-    meta: { requiresAuth: true },
-  },
-  {
-    path: '/memory',
-    name: 'MaterialMemory',
-    component: () => import('@/views/MaterialMemory.vue'),
-    meta: { requiresAuth: true },
+    children: [
+      {
+        path: '',
+        name: 'Home',
+        component: () => import('@/views/Home.vue'),
+      },
+      {
+        path: 'orders',
+        name: 'Orders',
+        component: () => import('@/views/Orders.vue'),
+      },
+      {
+        path: 'orders/:id',
+        name: 'OrderDetail',
+        component: () => import('@/views/OrderDetail.vue'),
+      },
+      {
+        path: 'quotes',
+        name: 'Quotes',
+        component: () => import('@/views/Quotes.vue'),
+      },
+      {
+        path: 'approvals',
+        name: 'Approvals',
+        component: () => import('@/views/Approvals.vue'),
+      },
+      {
+        path: 'supplier-orders',
+        name: 'SupplierOrders',
+        component: () => import('@/views/SupplierOrders.vue'),
+      },
+      {
+        path: 'receipts',
+        name: 'Receipts',
+        component: () => import('@/views/Receipts.vue'),
+      },
+      {
+        path: 'knowledge',
+        name: 'Knowledge',
+        component: () => import('@/views/Knowledge.vue'),
+      },
+      {
+        path: 'memory',
+        name: 'MaterialMemory',
+        component: () => import('@/views/MaterialMemory.vue'),
+      },
+    ],
   },
 ]
 

@@ -30,14 +30,10 @@ async def list_material_history(
 
 @router.get("/industry/documents", summary="已上传行业文档列表")
 async def list_industry_documents(
-    current_user: UserInfo = Depends(get_current_user),
     team_id: int = Depends(get_team_id),
     db: AsyncSession = Depends(get_db),
 ) -> APIResponse:
-    """按来源文件汇总当前团队已上传的行业文档及知识分块数。"""
-    if current_user.role != "owner":
-        from app.core.exceptions import PermissionDeniedError
-        raise PermissionDeniedError("只有团队管理员可以维护行业知识库")
+    """按来源文件汇总当前团队已上传的行业文档及知识分块数，团队成员均可查看。"""
     docs = await KnowledgeBaseManager.list_industry_docs(team_id, db)
     return APIResponse.ok(docs)
 

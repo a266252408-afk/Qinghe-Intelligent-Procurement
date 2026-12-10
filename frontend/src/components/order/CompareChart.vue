@@ -1,21 +1,20 @@
 <template>
   <div>
-    <!-- 各供应商报价总额：图 + 表相邻，两种展现方式对照查看 -->
+    <!-- 各供应商报价总额：横向条形图按金额排序，供应商再多也不会挤在一起 -->
     <div class="chart-section">
       <div class="section-title">各供应商报价总额</div>
-      <div ref="barEl" class="chart" />
-      <el-table
-        v-if="data?.supplier_quote_totals?.length"
-        :data="data.supplier_quote_totals"
-        border
-        size="small"
-      >
+      <div ref="barEl" class="chart" :style="{ height: barChartHeight }" />
+      <el-table v-if="data?.supplier_quote_totals?.length" :data="sortedTotals" border size="small">
         <el-table-column prop="supplier_name" label="供应商" min-width="180" />
-        <el-table-column prop="total_price" label="报价总额（元）" min-width="150" />
+        <el-table-column label="报价总额（元）" min-width="150">
+          <template #default="{ row }">
+            <span class="num">{{ formatCurrency(row.total_price) }}</span>
+          </template>
+        </el-table-column>
       </el-table>
     </div>
 
-    <!-- 相同材料、相同规格供应商单价：横向条形图（材料多时纵向排布不挤）+ 明细表相邻 -->
+    <!-- 相同材料、相同规格供应商单价：横向分组条形图，按供应商数量撑高行距 -->
     <div class="chart-section">
       <div class="section-title">相同材料、相同规格供应商单价</div>
       <div ref="materialEl" class="chart" :style="{ height: materialChartHeight }" />
@@ -35,21 +34,23 @@
           :label="supplier"
           min-width="110"
         >
-          <template #default="{ row }">{{ materialPrice(row, supplier) ?? '-' }}</template>
+          <template #default="{ row }">
+            <span class="num">{{ money(materialPrice(row, supplier)) }}</span>
+          </template>
         </el-table-column>
       </el-table>
     </div>
 
-    <!-- 多维度评分对比：分组柱状图替代雷达图，供应商少时对比更直观 -->
+    <!-- 多维度评分对比：维度为行、供应商为系列，末端直接标分值 -->
     <div class="chart-section">
       <div class="section-title">多维度评分对比（满分100）</div>
-      <div ref="dimensionEl" class="chart" />
+      <div ref="dimensionEl" class="chart" :style="{ height: dimensionChartHeight }" />
     </div>
   </div>
 </template>
 
 <script setup>
-import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import * as echarts from 'echarts/core'
 import { BarChart } from 'echarts/charts'
 import {
@@ -59,6 +60,7 @@ import {
   TooltipComponent,
 } from 'echarts/components'
 import { CanvasRenderer } from 'echarts/renderers'
+import { formatCurrency } from '@/utils/format'
 
 echarts.use([
   BarChart,
@@ -76,57 +78,144 @@ const props = defineProps({
 const barEl = ref(null)
 const materialEl = ref(null)
 const dimensionEl = ref(null)
-let barChart = null
-let materialChart = null
-let dimensionChart = null
+const charts = { bar: null, material: null, dimension: null }
+const observers = []
 
-// 与前端柱状图配色保持一致的供应商色板（图例与表格上方图对应）
+const INK = '#123024'
+const MUTED = '#5a7268'
+const GRID_LINE = '#e7f3ee'
+
+// 供应商与评分维度各用一套色板，避免同一颜色在不同图里代表不同含义
 const SUPPLIER_COLORS = [
-  '#5470c6',
-  '#91cc75',
-  '#fac858',
-  '#ee6666',
-  '#73c0de',
-  '#3ba272',
-  '#fc8452',
-  '#9a60b4',
+  '#2c7d5b',
+  '#6ba48c',
+  '#b9742a',
+  '#a83a3a',
+  '#4459a6',
+  '#849a91',
+  '#97ceb7',
+  '#c9a06a',
 ]
 
+const DIMENSIONS = [
+  { key: 'price_score', name: '价格分' },
+  { key: 'history_score', name: '历史分' },
+  { key: 'delivery_score', name: '交期分' },
+  { key: 'payment_score', name: '付款分' },
+]
+
+const totals = computed(() => props.data?.supplier_quote_totals ?? [])
+const comparisons = computed(() => props.data?.material_price_comparisons ?? [])
+const scores = computed(() => props.data?.suppliers ?? props.data?.scores ?? [])
+
+const sortedTotals = computed(() =>
+  [...totals.value].sort((a, b) => Number(b.total_price) - Number(a.total_price)),
+)
+
 const materialSuppliers = computed(() => [
-  ...new Set(
-    (props.data?.material_price_comparisons ?? []).flatMap((item) =>
-      item.suppliers.map((supplier) => supplier.supplier_name),
-    ),
-  ),
+  ...new Set(comparisons.value.flatMap((item) => item.suppliers.map((s) => s.supplier_name))),
 ])
 
-// 材料数量多时按行数增高图表，避免窗口内放不下
-const materialChartHeight = computed(() => {
-  const count = props.data?.material_price_comparisons?.length ?? 0
-  return `${Math.max(280, count * 46 + 110)}px`
+// 所有图表共用一份供应商配色，同一供应商在三张图中颜色一致
+const supplierColorMap = computed(() => {
+  const names = new Set()
+  totals.value.forEach((item) => names.add(item.supplier_name))
+  comparisons.value.forEach((item) =>
+    item.suppliers.forEach((supplier) => names.add(supplier.supplier_name)),
+  )
+  scores.value.forEach((item) => names.add(item.supplier_name))
+  return new Map(
+    [...names].map((name, index) => [name, SUPPLIER_COLORS[index % SUPPLIER_COLORS.length]]),
+  )
 })
+
+// 图表高度随行数调整，保证每组条形都有足够间距
+const barChartHeight = computed(() => `${Math.max(190, totals.value.length * 46 + 54)}px`)
+const materialChartHeight = computed(() => {
+  const supplierCount = Math.max(1, materialSuppliers.value.length)
+  return `${Math.max(220, comparisons.value.length * (supplierCount * 18 + 18) + 58)}px`
+})
+const dimensionChartHeight = computed(() => {
+  const supplierCount = Math.max(1, scores.value.length)
+  return `${Math.max(220, DIMENSIONS.length * (supplierCount * 18 + 16) + 58)}px`
+})
+
+function colorOf(name) {
+  return supplierColorMap.value.get(name) || SUPPLIER_COLORS[0]
+}
+
+function money(value) {
+  if (value === null || value === undefined || value === '') return '-'
+  const num = Number(value)
+  return Number.isNaN(num) ? '-' : num.toLocaleString('zh-CN', { maximumFractionDigits: 2 })
+}
 
 function materialPrice(row, supplierName) {
   return row.suppliers.find((supplier) => supplier.supplier_name === supplierName)?.unit_price
 }
 
+/** 容器宽度为 0（弹窗/抽屉还在播放打开动画）时不初始化，等 ResizeObserver 回调再画。 */
+function getChart(el, key) {
+  if (!el || el.clientWidth === 0) return null
+  if (!charts[key]) charts[key] = echarts.init(el)
+  return charts[key]
+}
+
+const axisValueStyle = {
+  color: MUTED,
+  fontSize: 11,
+  formatter: (value) => money(value),
+}
+
 function renderBar(data) {
-  if (!barEl.value) return
-  if (!barChart) barChart = echarts.init(barEl.value)
-  const totals = data?.supplier_quote_totals ?? []
-  barChart.setOption(
+  const el = barEl.value
+  if (!el) return
+  const items = [...(data?.supplier_quote_totals ?? [])].sort(
+    (a, b) => Number(b.total_price) - Number(a.total_price),
+  )
+  const chart = getChart(el, 'bar')
+  if (!chart) return
+  if (items.length === 0) {
+    chart.clear()
+    return
+  }
+  chart.setOption(
     {
-      tooltip: { trigger: 'axis' },
-      grid: { left: 56, right: 24, top: 24, bottom: 32 },
-      xAxis: { type: 'category', data: totals.map((item) => item.supplier_name) },
-      yAxis: { type: 'value', name: '元' },
+      tooltip: {
+        trigger: 'axis',
+        axisPointer: { type: 'shadow' },
+        valueFormatter: (value) => `${money(value)} 元`,
+      },
+      grid: { left: 8, right: 76, top: 14, bottom: 8, containLabel: true },
+      xAxis: {
+        type: 'value',
+        axisLabel: axisValueStyle,
+        splitLine: { lineStyle: { color: GRID_LINE } },
+      },
+      yAxis: {
+        type: 'category',
+        inverse: true,
+        data: items.map((item) => item.supplier_name),
+        axisTick: { show: false },
+        axisLine: { show: false },
+        axisLabel: { color: INK, fontSize: 12, width: 140, overflow: 'break' },
+      },
       series: [
         {
           type: 'bar',
-          data: totals.map((item) => item.total_price),
-          itemStyle: { borderRadius: [4, 4, 0, 0], color: '#409eff' },
-          label: { show: true, position: 'top' },
-          barMaxWidth: 56,
+          barMaxWidth: 26,
+          data: items.map((item) => ({
+            value: item.total_price,
+            itemStyle: { color: colorOf(item.supplier_name), borderRadius: [0, 4, 4, 0] },
+          })),
+          label: {
+            show: true,
+            position: 'right',
+            formatter: ({ value }) => money(value),
+            color: INK,
+            fontSize: 12,
+            fontWeight: 600,
+          },
         },
       ],
     },
@@ -135,113 +224,212 @@ function renderBar(data) {
 }
 
 function renderMaterialPrices(data) {
-  if (!materialEl.value) return
-  if (!materialChart) materialChart = echarts.init(materialEl.value)
-  const comparisons = data?.material_price_comparisons ?? []
-  if (comparisons.length === 0) {
-    materialChart.clear()
+  const el = materialEl.value
+  if (!el) return
+  const items = data?.material_price_comparisons ?? []
+  const chart = getChart(el, 'material')
+  if (!chart) return
+  if (items.length === 0) {
+    chart.clear()
     return
   }
-  const supplierNames = materialSuppliers.value
-  // 横向条形图：Y 轴为“材料 + 规格/单位”完整信息，不再斜排截断
-  const labels = comparisons.map(
-    (item) => `${item.species} ${item.spec || '未填写规格'}${item.unit ? `/${item.unit}` : ''}`,
-  )
-  materialChart.setOption(
+  const suppliers = [
+    ...new Set(items.flatMap((item) => item.suppliers.map((s) => s.supplier_name))),
+  ]
+  const labels = items.map((item) => {
+    const sub = [item.spec, item.unit].filter(Boolean).join(' / ')
+    return sub ? `${item.species}\n${sub}` : item.species
+  })
+  chart.setOption(
     {
-      tooltip: { trigger: 'axis', axisPointer: { type: 'shadow' } },
-      legend: { data: supplierNames, type: 'scroll', top: 0 },
-      grid: { left: 190, right: 48, top: 36, bottom: 24, containLabel: false },
-      xAxis: { type: 'value', name: '元' },
+      tooltip: {
+        trigger: 'axis',
+        axisPointer: { type: 'shadow' },
+        formatter: (params) => {
+          const item = items[params[0].dataIndex]
+          const head = `${item.species} ${item.spec || ''}${item.unit ? ` / ${item.unit}` : ''}`
+          const rows = params.map(
+            (param) => `${param.marker}${param.seriesName}：${money(param.value)} 元`,
+          )
+          return [head, ...rows].join('<br/>')
+        },
+      },
+      legend: {
+        data: suppliers,
+        type: 'scroll',
+        top: 0,
+        itemWidth: 10,
+        itemHeight: 10,
+        textStyle: { fontSize: 11, color: MUTED },
+        pageTextStyle: { fontSize: 10 },
+      },
+      grid: { left: 12, right: 64, top: 38, bottom: 8, containLabel: true },
+      xAxis: {
+        type: 'value',
+        axisLabel: axisValueStyle,
+        splitLine: { lineStyle: { color: GRID_LINE } },
+      },
       yAxis: {
         type: 'category',
-        data: labels,
         inverse: true,
-        axisLabel: { fontSize: 12, interval: 0, width: 180, overflow: 'break' },
+        data: labels,
         axisTick: { show: false },
+        axisLine: { show: false },
+        axisLabel: {
+          color: INK,
+          fontSize: 11,
+          interval: 0,
+          width: 170,
+          overflow: 'break',
+          lineHeight: 14,
+        },
       },
-      series: supplierNames.map((name) => ({
+      series: suppliers.map((name) => ({
         name,
         type: 'bar',
-        barMaxWidth: 14,
-        data: comparisons.map(
+        barMaxWidth: 12,
+        barGap: '20%',
+        data: items.map(
           (item) =>
             item.suppliers.find((supplier) => supplier.supplier_name === name)?.unit_price ?? null,
         ),
-        label: { show: true, position: 'right', fontSize: 11 },
+        itemStyle: { color: colorOf(name), borderRadius: [0, 3, 3, 0] },
+        label: {
+          show: true,
+          position: 'right',
+          fontSize: 10,
+          color: MUTED,
+          formatter: ({ value }) => money(value),
+        },
       })),
-      color: SUPPLIER_COLORS,
     },
     true,
   )
 }
 
 function renderDimensions(data) {
-  if (!dimensionEl.value) return
-  if (!dimensionChart) dimensionChart = echarts.init(dimensionEl.value)
-  const scores = data?.suppliers ?? data?.scores ?? []
-  if (scores.length === 0) {
-    dimensionChart.clear()
+  const el = dimensionEl.value
+  if (!el) return
+  const list = data?.suppliers ?? data?.scores ?? []
+  const chart = getChart(el, 'dimension')
+  if (!chart) return
+  if (list.length === 0) {
+    chart.clear()
     return
   }
-  const dimensions = [
-    { key: 'price_score', name: '价格分' },
-    { key: 'history_score', name: '历史分' },
-    { key: 'delivery_score', name: '交期分' },
-    { key: 'payment_score', name: '付款分' },
-  ]
-  dimensionChart.setOption(
+  const names = list.map((item) => item.supplier_name)
+  chart.setOption(
     {
-      tooltip: { trigger: 'axis' },
-      legend: { data: dimensions.map((item) => item.name), type: 'scroll', top: 0 },
-      grid: { left: 48, right: 24, top: 36, bottom: 32 },
-      xAxis: { type: 'category', data: scores.map((item) => item.supplier_name) },
-      yAxis: { type: 'value', name: '分', max: 100 },
-      series: dimensions.map((dimension) => ({
-        name: dimension.name,
-        type: 'bar',
-        barMaxWidth: 22,
-        data: scores.map((item) => Math.round((item[dimension.key] ?? 0) * 1000) / 10),
-        label: { show: true, position: 'top', fontSize: 11 },
-      })),
-      color: SUPPLIER_COLORS,
+      tooltip: {
+        trigger: 'axis',
+        axisPointer: { type: 'shadow' },
+        valueFormatter: (value) => `${value} 分`,
+      },
+      legend: {
+        data: names,
+        type: 'scroll',
+        top: 0,
+        itemWidth: 10,
+        itemHeight: 10,
+        textStyle: { fontSize: 11, color: MUTED },
+        pageTextStyle: { fontSize: 10 },
+      },
+      grid: { left: 12, right: 48, top: 38, bottom: 8, containLabel: true },
+      xAxis: {
+        type: 'value',
+        max: 100,
+        axisLabel: { color: MUTED, fontSize: 11 },
+        splitLine: { lineStyle: { color: GRID_LINE } },
+      },
+      yAxis: {
+        type: 'category',
+        inverse: true,
+        data: DIMENSIONS.map((dimension) => dimension.name),
+        axisTick: { show: false },
+        axisLine: { show: false },
+        axisLabel: { color: INK, fontSize: 12 },
+      },
+      series: names.map((name) => {
+        const row = list.find((item) => item.supplier_name === name)
+        return {
+          name,
+          type: 'bar',
+          barMaxWidth: 14,
+          barGap: '20%',
+          data: DIMENSIONS.map(
+            (dimension) => Math.round(Number(row?.[dimension.key] ?? 0) * 1000) / 10,
+          ),
+          itemStyle: { color: colorOf(name), borderRadius: [0, 3, 3, 0] },
+          label: {
+            show: true,
+            position: 'right',
+            fontSize: 10,
+            color: MUTED,
+            formatter: ({ value }) => `${value}`,
+          },
+        }
+      }),
     },
     true,
   )
 }
 
-onMounted(() => {
-  renderBar(props.data)
-  renderMaterialPrices(props.data)
-  renderDimensions(props.data)
+function renderAll(data) {
+  renderBar(data)
+  renderMaterialPrices(data)
+  renderDimensions(data)
+}
+
+function observeContainers() {
+  if (typeof ResizeObserver === 'undefined') return
+  const entries = [
+    [barEl.value, 'bar'],
+    [materialEl.value, 'material'],
+    [dimensionEl.value, 'dimension'],
+  ]
+  entries.forEach(([el, key]) => {
+    if (!el) return
+    const observer = new ResizeObserver(() => {
+      if (!el.clientWidth) return
+      const chart = charts[key]
+      if (chart) {
+        chart.resize()
+      } else {
+        // 首次拿到有效宽度后再初始化画布
+        renderAll(props.data)
+      }
+    })
+    observer.observe(el)
+    observers.push(observer)
+  })
+}
+
+onMounted(async () => {
+  await nextTick()
+  renderAll(props.data)
+  observeContainers()
   window.addEventListener('resize', resizeCharts)
 })
 
 watch(
   () => props.data,
   (newData) => {
-    renderBar(newData)
-    renderMaterialPrices(newData)
-    renderDimensions(newData)
+    renderAll(newData)
   },
 )
 
-watch(materialChartHeight, () => {
-  // 行数变化引起高度变化后重排画布
-  materialChart?.resize()
-})
-
 function resizeCharts() {
-  barChart?.resize()
-  materialChart?.resize()
-  dimensionChart?.resize()
+  Object.values(charts).forEach((chart) => chart?.resize())
 }
 
-onUnmounted(() => {
+onBeforeUnmount(() => {
+  observers.forEach((observer) => observer.disconnect())
+  observers.length = 0
   window.removeEventListener('resize', resizeCharts)
-  barChart?.dispose()
-  materialChart?.dispose()
-  dimensionChart?.dispose()
+  Object.keys(charts).forEach((key) => {
+    charts[key]?.dispose()
+    charts[key] = null
+  })
 })
 </script>
 
@@ -259,7 +447,7 @@ onUnmounted(() => {
 }
 .section-title {
   margin: 0 0 10px;
-  color: #303133;
+  color: var(--ink);
   font-weight: 600;
 }
 .chart + .el-table {

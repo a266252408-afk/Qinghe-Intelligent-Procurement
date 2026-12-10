@@ -1,50 +1,59 @@
 <template>
-  <div class="page-layout">
-    <div class="page-header">
-      <div class="header-title">
-        <el-button text :icon="ArrowLeft" title="返回上一页" @click="$router.back()" />
-        <div>
-          <h2>下单管理</h2>
-          <p>查看管理员审批通过后的供应商下单记录</p>
-        </div>
-      </div>
-      <el-button text :icon="Refresh" :loading="loading" @click="loadOrders">刷新</el-button>
-    </div>
+  <div class="page">
+    <PageHeader title="下单管理" subtitle="审批通过后的供应商订单，可预览并下载下单明细">
+      <template #actions>
+        <button class="btn" type="button" :disabled="loading" @click="loadOrders">刷新</button>
+      </template>
+    </PageHeader>
 
-    <el-table :data="supplierOrders" border stripe v-loading="loading" @row-click="openDetail">
-      <el-table-column label="项目" prop="project_name" min-width="160" />
-      <el-table-column label="采购单" min-width="180">
-        <template #default="{ row }"
-          ><div>{{ row.purchase_order_name || `采购单 #${row.purchase_order_id}` }}</div>
-          <small v-if="row.purchase_order_name" class="order-number"
-            >#{{ row.purchase_order_id }}</small
-          ></template
-        >
-      </el-table-column>
-      <el-table-column label="下单项" width="100">
-        <template #default="{ row }">{{ row.items.length }} 项</template>
-      </el-table-column>
-      <el-table-column label="下单时间" width="180">
-        <template #default="{ row }">{{ formatDate(row.ordered_at) }}</template>
-      </el-table-column>
-      <el-table-column label="操作" width="230" fixed="right">
-        <template #default="{ row }">
-          <el-button size="small" type="primary" @click.stop="download(row, 'xlsx')"
-            >下载 Excel</el-button
-          >
-          <el-button text :icon="View" title="预览下单明细" @click.stop="openDetail(row)" />
-          <el-button
-            v-if="isOwner"
-            text
-            type="danger"
-            :icon="Delete"
-            title="删除下单记录"
-            @click.stop="removeOrder(row)"
-          />
+    <div class="card">
+      <el-table
+        v-loading="loading"
+        :data="supplierOrders"
+        style="width: 100%"
+        @row-click="openDetail"
+      >
+        <el-table-column label="项目" prop="project_name" min-width="160" />
+        <el-table-column label="采购单" min-width="190">
+          <template #default="{ row }">
+            <span class="row-link" @click.stop="openDetail(row)">
+              #{{ row.purchase_order_id }}
+              {{ row.purchase_order_name || '未命名采购单' }}
+            </span>
+          </template>
+        </el-table-column>
+        <el-table-column label="下单项" width="100">
+          <template #default="{ row }">
+            <span class="num">{{ row.items?.length ?? 0 }} 项</span>
+          </template>
+        </el-table-column>
+        <el-table-column label="下单时间" width="120">
+          <template #default="{ row }">
+            <span class="cell-muted">{{ formatDate(row.ordered_at, { assumeUtc: true }) }}</span>
+          </template>
+        </el-table-column>
+        <el-table-column label="操作" width="240" align="right" fixed="right">
+          <template #default="{ row }">
+            <button class="btn sm" type="button" @click.stop="openDetail(row)">预览明细</button>
+            <button class="btn sm primary" type="button" @click.stop="download(row, 'xlsx')">
+              下载
+            </button>
+            <button
+              v-if="isOwner"
+              class="btn sm ghost"
+              type="button"
+              title="删除下单记录"
+              @click.stop="removeOrder(row)"
+            >
+              删除
+            </button>
+          </template>
+        </el-table-column>
+        <template #empty>
+          <div class="empty">暂无已审批下单记录</div>
         </template>
-      </el-table-column>
-    </el-table>
-    <el-empty v-if="!loading && supplierOrders.length === 0" description="暂无已审批下单记录" />
+      </el-table>
+    </div>
 
     <el-dialog
       v-model="detailVisible"
@@ -54,37 +63,54 @@
     >
       <template v-if="selectedOrder">
         <div class="detail-summary">
-          <span
-            >{{ selectedOrder.project_name }} /
-            {{
-              selectedOrder.purchase_order_name || `采购单 #${selectedOrder.purchase_order_id}`
-            }}</span
-          >
-          <span>下单时间：{{ formatDate(selectedOrder.ordered_at) }}</span>
+          <span>
+            {{ selectedOrder.project_name }} /
+            {{ selectedOrder.purchase_order_name || `采购单 #${selectedOrder.purchase_order_id}` }}
+          </span>
+          <span>下单时间：{{ formatDate(selectedOrder.ordered_at, { assumeUtc: true }) }}</span>
         </div>
-        <el-table :data="selectedOrder.items" border max-height="460">
+        <el-table :data="selectedOrder.items" max-height="460">
           <el-table-column prop="species" label="品种" min-width="140" />
           <el-table-column prop="spec" label="规格" min-width="150" />
           <el-table-column prop="quantity" label="数量" width="90" />
           <el-table-column prop="unit" label="单位" width="75" />
           <el-table-column prop="supplier_name" label="供应商" min-width="140" />
-          <el-table-column prop="supplier_quote_price" label="供应商报价" width="110" />
-          <el-table-column prop="final_price" label="成交价" width="100" />
-          <el-table-column prop="total_price" label="总价" width="110" />
-          <el-table-column label="下载" width="170" fixed="right">
+          <el-table-column label="供应商报价" width="120">
+            <template #default="{ row }">{{ formatCurrency(row.supplier_quote_price) }}</template>
+          </el-table-column>
+          <el-table-column label="成交价" width="110">
+            <template #default="{ row }">{{ formatCurrency(row.final_price) }}</template>
+          </el-table-column>
+          <el-table-column label="总价" width="120">
             <template #default="{ row }">
-              <el-button size="small" @click="download(selectedOrder, 'csv', row.item_id)"
-                >CSV</el-button
+              <b class="num">{{ formatCurrency(row.total_price) }}</b>
+            </template>
+          </el-table-column>
+          <el-table-column label="下载" width="160" fixed="right">
+            <template #default="{ row }">
+              <button
+                class="btn sm"
+                type="button"
+                @click="download(selectedOrder, 'csv', row.item_id)"
               >
-              <el-button
-                size="small"
-                type="primary"
+                CSV
+              </button>
+              <button
+                class="btn sm primary"
+                type="button"
                 @click="download(selectedOrder, 'xlsx', row.item_id)"
-                >Excel</el-button
               >
+                Excel
+              </button>
             </template>
           </el-table-column>
         </el-table>
+      </template>
+      <template #footer>
+        <button class="btn" type="button" @click="detailVisible = false">关闭</button>
+        <button class="btn primary" type="button" @click="download(selectedOrder, 'xlsx')">
+          下载全部
+        </button>
       </template>
     </el-dialog>
   </div>
@@ -93,9 +119,10 @@
 <script setup>
 import { computed, onMounted, ref } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
-import { ArrowLeft, Delete, Refresh, View } from '@element-plus/icons-vue'
 import { useAuthStore } from '@/stores/auth'
 import { ordersApi } from '@/api/orders'
+import { formatCurrency, formatDate } from '@/utils/format'
+import PageHeader from '@/components/PageHeader.vue'
 
 const supplierOrders = ref([])
 const selectedOrder = ref(null)
@@ -110,6 +137,8 @@ async function loadOrders() {
   loading.value = true
   try {
     supplierOrders.value = await ordersApi.supplierOrders()
+  } catch {
+    supplierOrders.value = []
   } finally {
     loading.value = false
   }
@@ -121,6 +150,7 @@ function openDetail(row) {
 }
 
 async function download(row, fileFormat, itemId) {
+  if (!row) return
   try {
     const blob = await ordersApi.supplierOrderDownload(row.supplier_order_id, fileFormat, itemId)
     const url = URL.createObjectURL(blob)
@@ -133,7 +163,7 @@ async function download(row, fileFormat, itemId) {
     URL.revokeObjectURL(url)
     ElMessage.success('文件下载已开始')
   } catch {
-    // 请求拦截器负责展示接口错误。
+    // 请求拦截器负责展示接口错误
   }
 }
 
@@ -144,70 +174,33 @@ async function removeOrder(row) {
       '删除确认',
       { type: 'warning' },
     )
+  } catch {
+    return
+  }
+  try {
     await ordersApi.removeSupplierOrder(row.supplier_order_id)
-    if (selectedOrder.value?.supplier_order_id === row.supplier_order_id)
+    if (selectedOrder.value?.supplier_order_id === row.supplier_order_id) {
       detailVisible.value = false
+    }
     await loadOrders()
     ElMessage.success('下单记录已删除')
   } catch {
-    // 取消删除或删除失败，失败信息由拦截器提示
+    // 删除失败由 axios 拦截器统一提示
   }
-}
-
-function formatDate(value) {
-  return value ? new Date(value).toLocaleString('zh-CN') : '-'
 }
 </script>
 
 <style scoped>
-.page-layout > * {
-  flex-shrink: 0;
-}
-.page-layout {
-  padding: 24px;
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-  height: 100vh;
-  min-height: 0;
-  max-height: 100vh;
-  overflow-y: auto;
-}
-.page-header,
-.header-title {
-  display: flex;
-  align-items: center;
-}
-.page-header {
-  justify-content: space-between;
-}
-.header-title {
-  gap: 8px;
-}
-.header-title h2 {
-  font-size: 20px;
-  color: #303133;
-}
-.header-title p {
-  margin-top: 4px;
-  color: #909399;
-  font-size: 13px;
-}
-.order-number {
-  color: #909399;
-}
 .detail-summary {
   display: flex;
   justify-content: space-between;
   gap: 12px;
   margin-bottom: 16px;
-  color: #606266;
+  color: var(--muted);
   font-size: 13px;
 }
+
 @media (max-width: 700px) {
-  .page-layout {
-    padding: 12px;
-  }
   .detail-summary {
     flex-direction: column;
   }

@@ -108,8 +108,7 @@
           >报价文件已解析，请修改确认后保存到报价管理。</el-alert
         >
         <div class="file-info">
-          <span>文件：{{ result.data?.file_name }}</span
-          ><span>存储路径：{{ result.data?.file_id }}</span>
+          <span>文件：{{ result.data?.file_name }}</span>
         </div>
         <div class="section-heading">
           <span>供应商报价（可修改）</span

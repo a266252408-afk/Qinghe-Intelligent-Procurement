@@ -1,23 +1,19 @@
 <template>
   <div class="items-table-scroll">
-    <el-table
-      :data="items"
-      style="width: 100%; min-width: 980px"
-      :row-class-name="() => 'item-row'"
-    >
+    <el-table :data="items" style="width: 100%; min-width: 1120px" size="small">
       <el-table-column label="品种" prop="species" min-width="120">
         <template #default="{ row }">
           <el-input v-if="editable" v-model="row.species" size="small" />
           <span v-else>{{ row.species }}</span>
         </template>
       </el-table-column>
-      <el-table-column label="规格" prop="spec" min-width="120">
+      <el-table-column label="规格" prop="spec" min-width="140">
         <template #default="{ row }">
           <el-input v-if="editable" v-model="row.spec" size="small" placeholder="如：胸径15cm" />
           <span v-else>{{ row.spec || '-' }}</span>
         </template>
       </el-table-column>
-      <el-table-column label="数量" prop="quantity" width="90">
+      <el-table-column label="数量" prop="quantity" width="100">
         <template #default="{ row }">
           <el-input-number
             v-if="editable"
@@ -48,7 +44,7 @@
           <span v-else>{{ row.unit_price ?? '-' }}</span>
         </template>
       </el-table-column>
-      <el-table-column label="小计(元)" width="100">
+      <el-table-column label="小计(元)" width="110">
         <template #default="{ row }">
           <el-input-number
             v-if="editable"
@@ -84,7 +80,7 @@
           </template>
         </el-table-column>
       </template>
-      <el-table-column label="成交价(元)" width="130">
+      <el-table-column label="成交价(元)" width="120">
         <template #default="{ row }">
           <el-input-number
             v-if="editable"
@@ -110,22 +106,27 @@
           <span v-else>{{ row.supplier_quote_price ?? '-' }}</span>
         </template>
       </el-table-column>
-      <el-table-column v-if="editable" label="" width="50" fixed="right">
+      <el-table-column v-if="editable" label="" width="56" fixed="right">
         <template #default="{ $index }">
-          <el-button text type="danger" :icon="Delete" size="small" @click="removeRow($index)" />
+          <button
+            class="btn sm ghost danger-text"
+            type="button"
+            title="删除此行"
+            @click="removeRow($index)"
+          >
+            ×
+          </button>
         </template>
       </el-table-column>
     </el-table>
   </div>
 
-  <div v-if="editable" style="margin-top: 8px">
-    <el-button text type="primary" :icon="Plus" size="small" @click="addRow">添加一行</el-button>
+  <div v-if="editable" class="items-add">
+    <button class="btn sm" type="button" @click="addRow">＋ 添加一行</button>
   </div>
 </template>
 
 <script setup>
-import { Delete, Plus } from '@element-plus/icons-vue'
-
 const props = defineProps({
   items: { type: Array, default: () => [] },
   editable: { type: Boolean, default: false },
@@ -174,8 +175,23 @@ function selectSupplier(row, quoteItemId) {
 </script>
 
 <style scoped>
-/* 纵向不再限高：行数多时随页面滚动完整展示，避免最后一行被容器截断；仅保留横向滚动 */
+/* 行数多时随页面滚动完整展示，仅保留横向滚动 */
 .items-table-scroll {
   overflow-x: auto;
+}
+
+.items-add {
+  margin-top: 10px;
+}
+
+.danger-text {
+  color: var(--danger);
+  font-size: 16px;
+  line-height: 1;
+  padding: 0 8px;
+}
+
+.danger-text:hover {
+  background: var(--danger-soft);
 }
 </style>

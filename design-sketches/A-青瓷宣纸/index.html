@@ -1,0 +1,1689 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>青禾智采 · 设计稿 A「湖青宣纸」</title>
+<style>
+  :root {
+    --ink: #123024;
+    --forest: #B9E9D5;
+    --forest-2: #2C7D5B;
+    --deep: #1F5C42;
+    --leaf: #3DAE7F;
+    --leaf-soft: #E4F6EF;
+    --paper: #F6F9F8;
+    --card: #ffffff;
+    --line: #D7EAE2;
+    --line-2: #E7F3EE;
+    --muted: #5A7268;
+    --muted-2: #849A91;
+    --amber: #b9742a;
+    --amber-soft: #fbf0e0;
+    --danger: #a83a3a;
+    --danger-soft: #faeaea;
+    --blue: #4459a6;
+    --blue-soft: #eceff8;
+    --radius: 10px;
+    --shadow: 0 1px 2px rgba(18, 48, 38, .05), 0 8px 24px rgba(18, 48, 38, .06);
+    --serif: "Songti SC", "Noto Serif SC", "Source Han Serif SC", "STSong", "SimSun", serif;
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", "Hiragino Sans GB", sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body {
+    font-family: var(--sans);
+    color: var(--ink);
+    background: var(--paper);
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+    font-size: 14px;
+  }
+  button, input, select, textarea { font: inherit; color: inherit; }
+  button { cursor: pointer; border: none; background: none; }
+  .num { font-variant-numeric: tabular-nums; }
+
+  /* ---------- 通用部件 ---------- */
+  .btn {
+    display: inline-flex; align-items: center; gap: 6px;
+    height: 34px; padding: 0 14px; border-radius: 8px;
+    border: 1px solid var(--line); background: #fff; color: var(--ink);
+    font-size: 13px; font-weight: 500; transition: .15s;
+  }
+  .btn:hover { border-color: var(--leaf); color: var(--forest-2); background: #FCFDFD; }
+  .btn.primary { background: var(--forest-2); border-color: var(--forest-2); color: #fff; }
+  .btn.primary:hover { background: var(--deep); border-color: var(--deep); color: #fff; }
+  .btn.amber { background: var(--amber); border-color: var(--amber); color: #fff; }
+  .btn.amber:hover { filter: brightness(.93); color: #fff; }
+  .btn.danger { background: #fff; border-color: #e3c3c3; color: var(--danger); }
+  .btn.danger:hover { background: var(--danger-soft); }
+  .btn.ghost { border-color: transparent; background: transparent; color: var(--muted); }
+  .btn.ghost:hover { background: var(--line-2); color: var(--ink); }
+  .btn.sm { height: 28px; padding: 0 10px; font-size: 12px; border-radius: 6px; }
+  .btn.block { width: 100%; justify-content: center; height: 40px; font-size: 14px; }
+
+  .tag {
+    display: inline-flex; align-items: center; gap: 4px;
+    height: 22px; padding: 0 8px; border-radius: 999px;
+    font-size: 12px; font-weight: 500; white-space: nowrap;
+  }
+  .tag.green { background: var(--leaf-soft); color: var(--forest-2); }
+  .tag.amber { background: var(--amber-soft); color: var(--amber); }
+  .tag.blue { background: var(--blue-soft); color: var(--blue); }
+  .tag.grey { background: #ECF3F0; color: var(--muted); }
+  .tag.red { background: var(--danger-soft); color: var(--danger); }
+
+  .card {
+    background: var(--card); border: 1px solid var(--line);
+    border-radius: var(--radius); box-shadow: var(--shadow);
+  }
+  .card-h {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 14px 18px; border-bottom: 1px solid var(--line-2);
+  }
+  .card-h h3 { font-family: var(--serif); font-size: 16px; font-weight: 700; letter-spacing: .5px; }
+  .card-b { padding: 16px 18px; }
+
+  .field { display: flex; flex-direction: column; gap: 6px; }
+  .field label { font-size: 12px; color: var(--muted); font-weight: 600; letter-spacing: .3px; }
+  .input, .select, textarea.input {
+    height: 36px; padding: 0 12px; border-radius: 8px;
+    border: 1px solid var(--line); background: #fff; width: 100%;
+    transition: .15s; font-size: 13px;
+  }
+  textarea.input { height: auto; padding: 10px 12px; resize: vertical; }
+  .input:focus, .select:focus, textarea.input:focus {
+    outline: none; border-color: var(--leaf); box-shadow: 0 0 0 3px rgba(52, 141, 104, .16);
+  }
+  .select { appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%235A7268' stroke-width='2.5'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 10px center; padding-right: 28px; }
+
+  table { width: 100%; border-collapse: collapse; }
+  th {
+    text-align: left; font-size: 12px; font-weight: 600; color: var(--muted);
+    padding: 10px 14px; background: #F5F9F8; border-bottom: 1px solid var(--line);
+    white-space: nowrap; letter-spacing: .3px;
+  }
+  td { padding: 11px 14px; border-bottom: 1px solid var(--line-2); font-size: 13px; vertical-align: middle; }
+  tbody tr:hover { background: #F8FBFA; }
+  tbody tr:last-child td { border-bottom: none; }
+  .table-wrap { overflow-x: auto; }
+  .row-link { color: var(--forest-2); font-weight: 600; cursor: pointer; }
+  .row-link:hover { text-decoration: underline; }
+  .cell-muted { color: var(--muted-2); font-size: 12px; }
+
+  /* ---------- 登录页：月洞门拱形 + 园林剪影 + 居中卡片 ---------- */
+  #page-login {
+    min-height: 100vh; position: relative; overflow: hidden;
+    display: grid; place-items: center; padding: 96px 24px 96px;
+  }
+  .bg { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
+  .bg svg { position: absolute; left: 0; top: 0; width: 100%; height: 100%; display: block; }
+  .login-brand {
+    position: absolute; top: 34px; left: 44px; z-index: 3;
+    display: flex; align-items: center; gap: 12px;
+  }
+  .login-brand .mark {
+    width: 40px; height: 40px; border-radius: 11px; background: rgba(255,255,255,.70);
+    border: 1px solid rgba(18,48,36,.12); display: grid; place-items: center;
+    box-shadow: 0 2px 8px rgba(18,48,36,.08);
+  }
+  .login-brand b { font-family: var(--serif); font-size: 20px; letter-spacing: 3px; color: var(--ink); }
+
+  .auth-card {
+    position: relative; z-index: 2; width: 100%; max-width: 420px;
+    background: rgba(255,255,255,.95); backdrop-filter: blur(14px);
+    border: 1px solid rgba(18,48,36,.10); border-radius: 18px;
+    padding: 34px 34px 26px;
+    box-shadow: 0 2px 4px rgba(18,48,36,.05), 0 26px 64px rgba(18,48,36,.15);
+  }
+  /* 标题随登录/注册切换，交叉淡入 */
+  .auth-title { position: relative; height: 58px; }
+  .auth-title > div {
+    position: absolute; left: 0; top: 0; width: 100%;
+    opacity: 0; transform: translateY(6px);
+    transition: opacity .28s ease, transform .28s ease; pointer-events: none;
+  }
+  .auth-title > div.on { opacity: 1; transform: none; pointer-events: auto; }
+  .auth-title h2 { font-family: var(--serif); font-size: 24px; letter-spacing: 1px; color: var(--ink); }
+  .auth-title p { color: var(--muted); font-size: 13px; margin-top: 4px; }
+
+  /* 分段指示器：白色滑块滑动而非瞬间换位 */
+  .auth-tabs {
+    position: relative; display: grid; grid-template-columns: 1fr 1fr; gap: 0; padding: 4px;
+    background: #E1EFE9; border-radius: 10px; margin: 20px 0 20px;
+  }
+  .auth-tabs .glider {
+    position: absolute; top: 4px; bottom: 4px; left: 4px; width: calc(50% - 4px);
+    background: #fff; border-radius: 7px; box-shadow: 0 1px 3px rgba(18,48,36,.12);
+    transition: transform .34s cubic-bezier(.4, 0, .2, 1);
+  }
+  .auth-tabs[data-active="register"] .glider { transform: translateX(100%); }
+  .auth-tabs button {
+    position: relative; z-index: 1; height: 36px; border-radius: 7px;
+    font-size: 13px; font-weight: 600; color: var(--muted); transition: color .25s;
+  }
+  .auth-tabs button.on { color: var(--deep); }
+
+  /* 表单容器：高度平滑过渡，两个表单叠放 */
+  .auth-stage { position: relative; overflow: hidden; transition: height .38s cubic-bezier(.4, 0, .2, 1); }
+  .auth-form {
+    display: grid; gap: 16px;
+    opacity: 0; visibility: hidden; transform: translateY(10px);
+    transition: opacity .26s ease, transform .26s ease, visibility 0s linear .26s;
+  }
+  .auth-form.on {
+    opacity: 1; visibility: visible; transform: none;
+    transition: opacity .30s ease .10s, transform .30s ease .10s, visibility 0s;
+  }
+  .auth-form:not(.on) { position: absolute; inset: 0 0 auto 0; width: 100%; }
+  /* 字段错峰入场 */
+  .auth-form.on > * { animation: fieldIn .42s cubic-bezier(.22, 1, .36, 1) both; }
+  .auth-form.on > *:nth-child(1) { animation-delay: .10s; }
+  .auth-form.on > *:nth-child(2) { animation-delay: .16s; }
+  .auth-form.on > *:nth-child(3) { animation-delay: .22s; }
+  .auth-form.on > *:nth-child(4) { animation-delay: .28s; }
+  .auth-form.on > *:nth-child(5) { animation-delay: .34s; }
+  @keyframes fieldIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to   { opacity: 1; transform: none; }
+  }
+  /* 团队名称字段展开也走高度过渡 */
+  .field-collapsible {
+    display: grid; grid-template-rows: 0fr; opacity: 0;
+    transition: grid-template-rows .32s cubic-bezier(.4, 0, .2, 1), opacity .24s ease, margin .32s ease;
+    margin-bottom: -16px;
+  }
+  .field-collapsible.on { grid-template-rows: 1fr; opacity: 1; margin-bottom: 0; }
+  .field-collapsible > div { overflow: hidden; min-height: 0; }
+  .field-collapsible .field { padding-bottom: 2px; }
+
+  .radio-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .radio-card {
+    border: 1px solid var(--line); border-radius: 9px; padding: 10px 12px; background: #fff;
+    text-align: left; transition: border-color .18s, background .18s, box-shadow .18s;
+  }
+  .radio-card b { display: block; font-size: 13px; color: var(--ink); }
+  .radio-card span { font-size: 11px; color: var(--muted-2); }
+  .radio-card.on { border-color: var(--leaf); background: var(--leaf-soft); box-shadow: 0 0 0 3px rgba(52,141,104,.16); }
+  .invite-box {
+    margin-top: 20px; padding: 14px; border-radius: 10px; background: #F6FBF9;
+    border: 1px dashed var(--line); display: grid; gap: 10px;
+  }
+  .invite-box .hd { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--muted); }
+  .invite-item {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    padding: 10px 12px; border-radius: 8px; background: #fff; border: 1px solid var(--line-2); font-size: 13px;
+  }
+  .auth-hint { margin-top: 16px; font-size: 12px; color: var(--muted-2); text-align: center; }
+  @media (max-width: 900px) {
+    .login-brand { top: 22px; left: 22px; }
+    #page-login { padding: 76px 16px 48px; }
+    .auth-card { padding: 24px 20px 20px; }
+    .auth-title { height: 52px; }
+    .auth-title h2 { font-size: 21px; }
+    .auth-tabs { margin: 16px 0 16px; }
+    .auth-form { gap: 13px; }
+    .invite-box { margin-top: 16px; padding: 12px; }
+    .auth-hint { margin-top: 12px; }
+  }
+
+  /* ---------- 登录页动态背景 ---------- */
+  #page-login .bg { overflow: hidden; }
+  #page-login .bg .scene {
+    left: -4%; top: -3%; width: 108%; height: 106%;
+    animation: bg-camera 38s ease-in-out infinite alternate;
+  }
+  #page-login .bg .ridge {
+    transform-box: fill-box; transform-origin: 50% 100%; will-change: transform;
+  }
+  #page-login .bg .r1 { --sway: 6px; animation: ridge-sway 44s ease-in-out infinite alternate; }
+  #page-login .bg .r2 { --sway: 9px; animation: ridge-sway 36s ease-in-out -12s infinite alternate; }
+  #page-login .bg .r3 { --sway: 12px; animation: ridge-sway 30s ease-in-out -24s infinite alternate; }
+  #page-login .bg .r4 { --sway: 15px; animation: ridge-sway 25s ease-in-out -8s infinite alternate; }
+  #page-login .bg .r5 { --sway: 18px; animation: ridge-sway 21s ease-in-out -18s infinite alternate; }
+  #page-login .bg .r6 { --sway: 22px; animation: ridge-sway 17s ease-in-out -5s infinite alternate; }
+  @keyframes bg-camera {
+    from { transform: translate3d(-1%, .4%, 0) scale(1.004); }
+    to { transform: translate3d(1%, -.5%, 0) scale(1.004); }
+  }
+  @keyframes ridge-sway {
+    from { transform: translateX(calc(var(--sway) * -1)) scale(1.03); }
+    to { transform: translateX(var(--sway)) scale(1.03); }
+  }
+
+  #page-login .bg .mist-band { animation: mist-breathe 9s ease-in-out infinite alternate; }
+  #page-login .bg .m2 { animation-duration: 12s; animation-delay: -5s; }
+  #page-login .bg .m3 { animation-duration: 10s; animation-delay: -8s; }
+  #page-login .bg .m4 { animation-duration: 13s; animation-delay: -2s; }
+  #page-login .bg .m5 { animation-duration: 8s; animation-delay: -6s; }
+  @keyframes mist-breathe { from { opacity: .3; } to { opacity: 1; } }
+
+  /* 右上角日光：双层径向光晕，抬高到卡片上方 */
+  #page-login .bg .sun-wrap {
+    position: absolute; top: -2%; right: 6%;
+    width: clamp(220px, 32vmin, 400px); aspect-ratio: 1;
+    pointer-events: none; animation: sun-breath 7s ease-in-out infinite;
+  }
+  #page-login .bg .sun-wrap::before,
+  #page-login .bg .sun-wrap::after {
+    content: ''; position: absolute; border-radius: 50%;
+  }
+  #page-login .bg .sun-wrap::before {
+    inset: -45%;
+    background: radial-gradient(circle, rgba(255,243,200,.75) 0%, rgba(255,243,200,.35) 40%, rgba(255,243,200,0) 70%);
+  }
+  #page-login .bg .sun-wrap::after {
+    inset: 26%;
+    background: radial-gradient(circle, #fffdf4 0%, #fff3cd 35%, rgba(255,240,190,.55) 70%, rgba(255,240,190,0) 100%);
+    box-shadow: 0 0 90px 45px rgba(255,240,190,.35);
+    filter: blur(1px);
+  }
+  @keyframes sun-breath {
+    0%, 100% { opacity: .85; transform: scale(.97); }
+    50% { opacity: 1; transform: scale(1.05); }
+  }
+
+  /* 流动雾气 */
+  #page-login .bg .fog { position: absolute; inset: 0; }
+  #page-login .bg .puff {
+    position: absolute; border-radius: 50%; filter: blur(22px);
+    background: radial-gradient(closest-side, rgba(255,255,255,.9), rgba(255,255,255,0));
+    opacity: .55; will-change: transform;
+  }
+  #page-login .bg .puff-a { width: 58vw; height: 20vh; top: 44%; left: -34vw; animation: fog-drift 42s linear infinite; }
+  #page-login .bg .puff-b { width: 44vw; height: 15vh; top: 60%; left: -28vw; opacity: .45; animation: fog-drift 58s linear -18s infinite; }
+  #page-login .bg .puff-c { width: 70vw; height: 22vh; top: 73%; left: -44vw; opacity: .38; animation: fog-drift 34s linear -12s infinite; }
+  @keyframes fog-drift {
+    from { transform: translate3d(0, 0, 0); }
+    to { transform: translate3d(200vw, -2.5vh, 0); }
+  }
+
+  /* 飞鸟：侧身剪影，朝飞行方向（向右） */
+  #page-login .bg .flock {
+    position: absolute; top: 18%; left: 0; width: 100%; height: 60px;
+    animation: flock-fly 38s linear infinite;
+  }
+  #page-login .bg .bird {
+    position: absolute; width: 46px; height: 31px; color: #2E8068; opacity: .5;
+    --beat: .9s; /* 本只鸟的扇翅周期，翅膀与身体起伏共用 */
+  }
+  #page-login .bg .bird svg {
+    position: static; left: auto; top: auto; width: 100%; height: 100%; display: block;
+    overflow: visible; animation: bird-beat var(--beat) ease-in-out infinite;
+  }
+  #page-login .bg .bird path { fill: currentColor; }
+  /* 翅膀绕肩部上下扇动：scaleY 由正转负，模拟上扬到下压；翅根藏在身体轮廓内 */
+  #page-login .bg .wing {
+    transform-origin: 27px 13.5px; animation: wing-flap var(--beat) ease-in-out infinite;
+  }
+  #page-login .bg .wing-far {
+    transform-origin: 29.5px 13px; opacity: .55; animation-delay: -.05s;
+  }
+  @keyframes wing-flap {
+    0%, 100% { transform: scaleY(1); }
+    50% { transform: scaleY(-.8); }
+  }
+  /* 扇翅时身体随之微微起伏：下压时抬高，上扬时略沉 */
+  @keyframes bird-beat {
+    0%, 100% { transform: translateY(.8px); }
+    50% { transform: translateY(-1.2px); }
+  }
+  #page-login .bg .bird-1 { left: 0; top: 0; animation: bird-bob 5.5s ease-in-out infinite alternate; }
+  #page-login .bg .bird-2 { left: -58px; top: 16px; width: 34px; height: 23px; opacity: .4; --beat: .78s; animation: bird-bob 4.4s ease-in-out -1.2s infinite alternate; }
+  #page-login .bg .bird-3 { left: 40px; top: 28px; width: 28px; height: 19px; opacity: .34; --beat: 1.02s; animation: bird-bob 6.2s ease-in-out -2.5s infinite alternate; }
+  @keyframes flock-fly {
+    from { transform: translateX(-10vw); }
+    to { transform: translateX(110vw); }
+  }
+  @keyframes bird-bob {
+    from { transform: translateY(-2px); }
+    to { transform: translateY(3px); }
+  }
+
+  /* 飘落叶片 */
+  #page-login .bg .leaves { position: absolute; inset: 0; }
+  #page-login .bg .leaf {
+    position: absolute; top: -10vh; width: 15px; height: 15px;
+    color: #2E8068; opacity: 0;
+    animation-name: leaf-fall; animation-timing-function: linear; animation-iteration-count: infinite;
+  }
+  #page-login .bg .leaf svg {
+    position: static; left: auto; top: auto; width: 100%; height: 100%; display: block;
+  }
+  #page-login .bg .leaf-1 { left: 6%; --sway: 12vw; animation-duration: 16s; animation-delay: -5s; }
+  #page-login .bg .leaf-2 { left: 17%; width: 11px; height: 11px; --sway: -10vw; animation-duration: 21s; animation-delay: -19s; }
+  #page-login .bg .leaf-3 { left: 29%; --sway: 9vw; animation-duration: 14s; animation-delay: -12s; }
+  #page-login .bg .leaf-4 { left: 46%; width: 19px; height: 19px; --sway: -14vw; animation-duration: 23s; animation-delay: -27s; }
+  #page-login .bg .leaf-5 { left: 61%; width: 12px; height: 12px; --sway: 8vw; animation-duration: 18s; animation-delay: -3s; }
+  #page-login .bg .leaf-6 { left: 74%; --sway: -9vw; animation-duration: 13s; animation-delay: -16s; }
+  #page-login .bg .leaf-7 { left: 87%; width: 13px; height: 13px; --sway: 11vw; animation-duration: 22s; animation-delay: -24s; }
+  #page-login .bg .leaf-8 { left: 39%; width: 10px; height: 10px; --sway: -7vw; animation-duration: 12s; animation-delay: -9s; }
+  #page-login .bg .leaf-9 { left: 12%; width: 17px; height: 17px; --sway: 15vw; animation-duration: 19s; animation-delay: -14s; }
+  #page-login .bg .leaf-10 { left: 55%; width: 9px; height: 9px; --sway: -11vw; animation-duration: 15s; animation-delay: -7s; }
+  #page-login .bg .leaf-11 { left: 81%; width: 14px; height: 14px; --sway: 10vw; animation-duration: 17s; animation-delay: -20s; }
+  #page-login .bg .leaf-12 { left: 95%; width: 11px; height: 11px; --sway: -8vw; animation-duration: 20s; animation-delay: -1s; }
+  @keyframes leaf-fall {
+    0% { transform: translate3d(0, -10vh, 0) rotate(0deg); opacity: 0; }
+    8% { opacity: .6; }
+    85% { opacity: .55; }
+    100% { transform: translate3d(var(--sway), 112vh, 0) rotate(420deg); opacity: 0; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    #page-login .bg .scene,
+    #page-login .bg .sun-wrap,
+    #page-login .bg .ridge,
+    #page-login .bg .mist-band,
+    #page-login .bg .puff,
+    #page-login .bg .flock,
+    #page-login .bg .bird,
+    #page-login .bg .wing,
+    #page-login .bg .leaf { animation: none !important; }
+    #page-login .bg .leaf,
+    #page-login .bg .flock { display: none; }
+  }
+
+  /* ---------- 应用外壳 ---------- */
+  #app { display: none; height: 100vh; grid-template-columns: 264px 1fr; }
+  .side {
+    background: linear-gradient(180deg, #C0ECDA 0%, #A3E0C7 100%);
+    color: #123024; display: flex; flex-direction: column; overflow: hidden;
+  }
+  .side-top {
+    padding: 18px 16px 14px; border-bottom: 1px solid rgba(18, 48, 36, .10);
+  }
+  .side-brand { display: flex; align-items: center; gap: 10px; margin-bottom: 16px; }
+  .side-brand .mark {
+    width: 30px; height: 30px; border-radius: 9px; background: rgba(255,255,255,.62);
+    border: 1px solid rgba(18, 48, 36, .10); display: grid; place-items: center;
+  }
+  .side-brand b { font-family: var(--serif); font-size: 16px; letter-spacing: 2px; }
+  .side-user { display: flex; align-items: center; gap: 10px; }
+  .avatar {
+    width: 36px; height: 36px; border-radius: 10px; background: #2C7D5B; color: #fff;
+    display: grid; place-items: center; font-weight: 700; font-size: 14px; flex: none;
+  }
+  .side-user .meta { min-width: 0; flex: 1; }
+  .side-user .name { font-size: 13px; font-weight: 600; display: flex; align-items: center; gap: 6px; }
+  .side-user .team {
+    font-size: 11px; color: rgba(18, 48, 36, .62); overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
+  .side-user .role {
+    font-size: 10px; padding: 1px 6px; border-radius: 999px;
+    background: rgba(18, 48, 36, .10); color: #1F5C42; font-weight: 600;
+  }
+  .side-actions { display: flex; gap: 4px; margin-top: 12px; }
+  .side-actions button {
+    flex: 1; height: 28px; border-radius: 7px; font-size: 11px;
+    color: rgba(18, 48, 36, .74); background: rgba(255,255,255,.5); font-weight: 600;
+  }
+  .side-actions button:hover {
+    background: rgba(255,255,255,.82); color: #123024;
+  }
+
+  .side-scroll { flex: 1; overflow-y: auto; padding: 10px 10px 16px; }
+  .side-scroll::-webkit-scrollbar { width: 5px; }
+  .side-scroll::-webkit-scrollbar-thumb {
+    background: rgba(18, 48, 36, .18); border-radius: 9px;
+  }
+  .nav { display: grid; gap: 2px; }
+  .nav button {
+    display: flex; align-items: center; gap: 10px; height: 36px; padding: 0 10px;
+    border-radius: 8px; color: rgba(18, 48, 36, .78); font-size: 13px; width: 100%; text-align: left;
+  }
+  .nav button:hover {
+    background: rgba(255,255,255,.55); color: #123024;
+  }
+  .nav button.on {
+    background: #fff; color: #1F5C42; font-weight: 700; box-shadow: 0 1px 2px rgba(18, 48, 36, .08);
+  }
+  .nav .badge {
+    margin-left: auto; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 999px;
+    background: var(--amber); color: #fff; font-size: 11px; display: grid; place-items: center; font-weight: 700;
+  }
+  .side-label {
+    margin: 16px 6px 6px; font-size: 11px; letter-spacing: 1.5px; color: rgba(18, 48, 36, .58);
+    display: flex; align-items: center; justify-content: space-between; font-weight: 600;
+  }
+  .side-label button {
+    color: rgba(18, 48, 36, .62); font-size: 14px; padding: 0 4px;
+  }
+  .side-list { display: grid; gap: 2px; }
+  .side-list button {
+    display: flex; align-items: center; gap: 8px; padding: 7px 10px; border-radius: 7px;
+    font-size: 12.5px; color: rgba(18, 48, 36, .74); text-align: left; width: 100%;
+  }
+  .side-list button:hover {
+    background: rgba(255,255,255,.55); color: #123024;
+  }
+  .side-list button.on {
+    background: #fff; color: #1F5C42; font-weight: 700;
+  }
+  .side-list .dot {
+    width: 6px; height: 6px; border-radius: 50%; background: rgba(18, 48, 36, .32); flex: none;
+  }
+  .side-list button.on .dot {
+    background: #2C7D5B;
+  }
+  .side-list .txt { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+  .main { display: flex; flex-direction: column; overflow: hidden; }
+  .topbar {
+    height: 60px; flex: none; display: flex; align-items: center; justify-content: space-between;
+    padding: 0 26px; border-bottom: 1px solid var(--line); background: rgba(255,255,255,.6);
+    backdrop-filter: blur(6px);
+  }
+  .topbar h2 { font-family: var(--serif); font-size: 20px; font-weight: 700; letter-spacing: 1px; }
+  .topbar .sub { font-size: 12px; color: var(--muted); margin-top: 1px; }
+  .topbar .acts { display: flex; align-items: center; gap: 8px; }
+  .content { flex: 1; overflow: auto; padding: 0; }
+  .page { display: none; padding: 22px 26px 80px; }
+  .page.on { display: block; }
+  #p-chat { padding: 0; }
+
+  .filters { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 14px; }
+  .filters .input, .filters .select { width: 168px; height: 34px; }
+  .filters .grow { flex: 1; min-width: 200px; }
+  .seg { display: inline-flex; background: #E1EFE9; padding: 3px; border-radius: 8px; }
+  .seg button { height: 28px; padding: 0 12px; border-radius: 6px; font-size: 12px; color: var(--muted); font-weight: 600; }
+  .seg button.on { background: #fff; color: var(--deep); box-shadow: 0 1px 2px rgba(0,0,0,.08); }
+
+  .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 18px; }
+  .stat { padding: 16px 18px; }
+  .stat .k { font-size: 12px; color: var(--muted); font-weight: 600; letter-spacing: .5px; }
+  .stat .v { font-family: var(--serif); font-size: 26px; font-weight: 700; margin-top: 6px; }
+  .stat .d { font-size: 11px; color: var(--muted-2); margin-top: 2px; }
+
+  /* ---------- 对话页 ---------- */
+  .chat-wrap { display: grid; grid-template-rows: auto 1fr auto; height: 100%; }
+  .chat-head {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 12px 26px; border-bottom: 1px solid var(--line-2); background: #fff;
+  }
+  .chat-head .title { display: flex; align-items: center; gap: 10px; }
+  .chat-head .title b { font-family: var(--serif); font-size: 16px; }
+  .chat-body { overflow-y: auto; padding: 24px 26px; display: grid; gap: 18px; align-content: start; }
+  .msg { display: flex; gap: 12px; max-width: 820px; }
+  .msg.me { margin-left: auto; flex-direction: row-reverse; }
+  .msg .who {
+    width: 32px; height: 32px; border-radius: 9px; flex: none; display: grid; place-items: center;
+    background: var(--forest-2); color: #fff; font-size: 13px; font-weight: 700;
+  }
+  .msg.me .who { background: #AFCABF; color: #fff; }
+  .bubble {
+    background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px;
+    font-size: 14px; line-height: 1.75; box-shadow: var(--shadow);
+  }
+  .msg.me .bubble { background: var(--forest-2); border-color: var(--forest-2); color: #fff; }
+  .file-chip {
+    display: inline-flex; align-items: center; gap: 8px; padding: 8px 12px; border-radius: 8px;
+    background: rgba(255,255,255,.14); font-size: 12px; margin-bottom: 8px;
+  }
+  .result-card { margin-top: 10px; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+  .result-card .rh {
+    background: var(--leaf-soft); padding: 9px 12px; font-size: 12px; font-weight: 700;
+    color: var(--forest-2); display: flex; justify-content: space-between; align-items: center;
+  }
+  .result-card table th { background: #fff; padding: 8px 12px; }
+  .result-card table td { padding: 8px 12px; font-size: 12.5px; }
+  .result-card .rf { padding: 10px 12px; display: flex; gap: 8px; background: #F8FBFA; }
+  .chat-input { padding: 14px 26px 20px; background: var(--paper); border-top: 1px solid var(--line-2); }
+  .quick { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
+  .quick button {
+    height: 28px; padding: 0 12px; border-radius: 999px; background: #fff;
+    border: 1px solid var(--line); font-size: 12px; color: var(--muted);
+  }
+  .quick button:hover { border-color: var(--leaf); color: var(--forest-2); }
+  .composer {
+    display: flex; align-items: flex-end; gap: 10px; background: #fff;
+    border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; box-shadow: var(--shadow);
+  }
+  .composer textarea {
+    flex: 1; border: none; outline: none; resize: none; height: 44px; font-size: 14px; line-height: 1.6;
+  }
+
+  /* ---------- 详情页 ---------- */
+  .info-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+  .info-grid .k { font-size: 12px; color: var(--muted); margin-bottom: 4px; }
+  .info-grid .v { font-size: 14px; font-weight: 600; }
+  .split { display: grid; grid-template-columns: 1.6fr 1fr; gap: 16px; align-items: start; }
+  .score-bar { height: 6px; border-radius: 9px; background: var(--line-2); overflow: hidden; margin-top: 6px; }
+  .score-bar i { display: block; height: 100%; background: var(--leaf); border-radius: 9px; }
+  .supplier-row { padding: 12px 0; border-bottom: 1px solid var(--line-2); }
+  .supplier-row:last-child { border-bottom: none; }
+  .supplier-row .top { display: flex; justify-content: space-between; align-items: center; }
+
+  /* ---------- 抽屉 / 弹窗 ---------- */
+  .mask {
+    position: fixed; inset: 0; background: rgba(22,35,28,.42); display: none; z-index: 50;
+    align-items: center; justify-content: center; padding: 24px;
+  }
+  .mask.on { display: flex; }
+  .modal {
+    width: 100%; max-width: 520px; background: #fff; border-radius: 14px; overflow: hidden;
+    box-shadow: 0 24px 60px rgba(0,0,0,.25); animation: pop .16s ease-out;
+  }
+  .modal.wide { max-width: 860px; }
+  .modal-h {
+    padding: 16px 20px; border-bottom: 1px solid var(--line-2);
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .modal-h b { font-family: var(--serif); font-size: 17px; }
+  .modal-b { padding: 18px 20px; max-height: 62vh; overflow: auto; }
+  .modal-f { padding: 14px 20px; border-top: 1px solid var(--line-2); display: flex; justify-content: flex-end; gap: 8px; background: #F8FBFA; }
+  @keyframes pop { from { transform: translateY(8px) scale(.98); opacity: 0; } }
+  .x { font-size: 18px; color: var(--muted-2); line-height: 1; padding: 2px 6px; }
+
+  .drop {
+    border: 1.5px dashed var(--line); border-radius: 12px; padding: 26px; text-align: center;
+    background: #F8FBFA; transition: .15s; cursor: pointer;
+  }
+  .drop:hover { border-color: var(--leaf); background: var(--leaf-soft); }
+  .drop b { display: block; font-size: 14px; margin-top: 8px; }
+  .drop span { font-size: 12px; color: var(--muted-2); }
+
+  .qa-answer { line-height: 1.9; font-size: 14px; }
+  .qa-answer p + p { margin-top: 10px; }
+  .src { margin-top: 14px; display: flex; gap: 8px; flex-wrap: wrap; }
+  .src span {
+    font-size: 11px; padding: 3px 9px; border-radius: 6px; background: var(--paper);
+    border: 1px solid var(--line); color: var(--muted);
+  }
+
+  .toast {
+    position: fixed; left: 50%; bottom: 34px; transform: translateX(-50%) translateY(20px);
+    background: var(--ink); color: #fff; padding: 10px 18px; border-radius: 10px; font-size: 13px;
+    opacity: 0; pointer-events: none; transition: .22s; z-index: 90; box-shadow: 0 10px 30px rgba(0,0,0,.25);
+  }
+  .toast.on { opacity: 1; transform: translateX(-50%); }
+
+  .designbar {
+    position: fixed; right: 16px; bottom: 16px; z-index: 80;
+    background: #fff; border: 1px solid var(--line); border-radius: 999px;
+    padding: 6px 8px 6px 14px; box-shadow: var(--shadow); font-size: 12px; color: var(--muted);
+    display: flex; align-items: center; gap: 8px;
+  }
+  .designbar button {
+    height: 26px; padding: 0 10px; border-radius: 999px; background: var(--leaf-soft);
+    color: var(--forest-2); font-weight: 600; font-size: 12px;
+  }
+  @media (max-width: 1180px) {
+    .stats { grid-template-columns: repeat(2, 1fr); }
+    .split { grid-template-columns: 1fr; }
+    .info-grid { grid-template-columns: repeat(2, 1fr); }
+  }
+  @media (max-width: 900px) {
+    #app { grid-template-columns: 1fr; }
+    .side { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ================= 登录 / 注册 ================= -->
+<section id="page-login">
+  <div class="bg"><svg class="scene" viewBox="0 0 1440 1000" preserveAspectRatio="xMidYMax slice">
+<defs>
+<linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F0F9F4"/><stop offset=".5" stop-color="#D8F0E6"/><stop offset="1" stop-color="#C4E9DC"/></linearGradient>
+<linearGradient id="mist" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".45" stop-color="#fff" stop-opacity=".44"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+</defs><rect width="1440" height="1000" fill="url(#sky)"/><path class="ridge r1" d="M0.0,453.4 C1.7,452.3 6.9,449.1 10.3,447.2 C13.7,445.3 17.1,443.5 20.6,442.0 C24.0,440.6 27.4,439.4 30.9,438.5 C34.3,437.7 37.7,437.2 41.1,437.0 C44.6,436.8 48.0,436.9 51.4,437.1 C54.9,437.3 58.3,437.9 61.7,438.2 C65.1,438.5 68.6,439.0 72.0,439.1 C75.4,439.2 78.9,439.2 82.3,438.7 C85.7,438.2 89.1,437.4 92.6,436.1 C96.0,434.9 99.4,433.2 102.9,431.1 C106.3,429.0 109.7,426.5 113.1,423.8 C116.6,421.1 120.0,418.0 123.4,415.1 C126.9,412.1 130.3,408.9 133.7,406.1 C137.1,403.2 140.6,400.4 144.0,398.1 C147.4,395.8 150.9,393.7 154.3,392.2 C157.7,390.7 161.1,389.6 164.6,388.9 C168.0,388.2 171.4,388.1 174.9,388.2 C178.3,388.3 181.7,388.9 185.1,389.6 C188.6,390.2 192.0,391.2 195.4,392.1 C198.9,393.0 202.3,394.0 205.7,394.8 C209.1,395.6 212.6,396.4 216.0,397.0 C219.4,397.6 222.9,398.0 226.3,398.3 C229.7,398.6 233.1,398.7 236.6,398.9 C240.0,399.1 243.4,399.1 246.9,399.4 C250.3,399.7 253.7,400.0 257.1,400.6 C260.6,401.3 264.0,402.1 267.4,403.3 C270.9,404.5 274.3,406.1 277.7,407.9 C281.1,409.8 284.6,412.0 288.0,414.4 C291.4,416.8 294.9,419.5 298.3,422.1 C301.7,424.7 305.1,427.5 308.6,430.0 C312.0,432.4 315.4,434.9 318.9,436.8 C322.3,438.7 325.7,440.3 329.1,441.3 C332.6,442.4 336.0,442.9 339.4,442.9 C342.9,442.9 346.3,442.3 349.7,441.3 C353.1,440.4 356.6,438.8 360.0,437.1 C363.4,435.4 366.9,433.2 370.3,431.1 C373.7,429.0 377.1,426.6 380.6,424.5 C384.0,422.5 387.4,420.3 390.9,418.6 C394.3,416.9 397.7,415.4 401.1,414.2 C404.6,413.0 408.0,412.2 411.4,411.6 C414.9,411.0 418.3,410.8 421.7,410.6 C425.1,410.4 428.6,410.5 432.0,410.5 C435.4,410.5 438.9,410.6 442.3,410.4 C445.7,410.3 449.1,410.1 452.6,409.7 C456.0,409.2 459.4,408.6 462.9,407.8 C466.3,407.0 469.7,405.9 473.1,404.7 C476.6,403.6 480.0,402.3 483.4,401.1 C486.9,400.0 490.3,398.7 493.7,397.8 C497.1,396.9 500.6,396.0 504.0,395.6 C507.4,395.3 510.9,395.2 514.3,395.5 C517.7,395.8 521.1,396.6 524.6,397.7 C528.0,398.7 531.4,400.3 534.9,401.9 C538.3,403.5 541.7,405.5 545.1,407.3 C548.6,409.2 552.0,411.2 555.4,412.9 C558.9,414.6 562.3,416.2 565.7,417.4 C569.1,418.5 572.6,419.4 576.0,419.8 C579.4,420.1 582.9,420.0 586.3,419.6 C589.7,419.1 593.1,418.1 596.6,416.9 C600.0,415.7 603.4,414.1 606.9,412.5 C610.3,410.9 613.7,409.0 617.1,407.4 C620.6,405.7 624.0,404.0 627.4,402.8 C630.9,401.5 634.3,400.4 637.7,399.7 C641.1,399.1 644.6,398.8 648.0,398.8 C651.4,398.9 654.9,399.4 658.3,400.1 C661.7,400.9 665.1,402.0 668.6,403.2 C672.0,404.4 675.4,405.8 678.9,407.2 C682.3,408.5 685.7,410.0 689.1,411.3 C692.6,412.5 696.0,413.7 699.4,414.8 C702.9,415.8 706.3,416.7 709.7,417.6 C713.1,418.4 716.6,419.0 720.0,419.8 C723.4,420.6 726.9,421.3 730.3,422.3 C733.7,423.3 737.1,424.4 740.6,425.9 C744.0,427.5 747.4,429.3 750.9,431.6 C754.3,433.9 757.7,436.6 761.1,439.7 C764.6,442.9 768.0,446.5 771.4,450.4 C774.9,454.3 778.3,458.6 781.7,463.0 C785.1,467.3 788.6,472.0 792.0,476.4 C795.4,480.7 798.9,485.2 802.3,489.3 C805.7,493.3 809.1,497.1 812.6,500.4 C816.0,503.6 819.4,506.5 822.9,508.8 C826.3,511.1 829.7,512.9 833.1,514.2 C836.6,515.5 840.0,516.3 843.4,516.8 C846.9,517.3 850.3,517.3 853.7,517.4 C857.1,517.4 860.6,517.1 864.0,517.0 C867.4,516.9 870.9,516.7 874.3,516.8 C877.7,516.8 881.1,517.0 884.6,517.4 C888.0,517.7 891.4,518.4 894.9,519.1 C898.3,519.8 901.7,520.8 905.1,521.7 C908.6,522.6 912.0,523.7 915.4,524.6 C918.9,525.4 922.3,526.3 925.7,526.8 C929.1,527.4 932.6,527.7 936.0,527.7 C939.4,527.8 942.9,527.5 946.3,526.9 C949.7,526.3 953.1,525.4 956.6,524.4 C960.0,523.4 963.4,522.0 966.9,520.8 C970.3,519.6 973.7,518.2 977.1,517.1 C980.6,516.0 984.0,515.0 987.4,514.4 C990.9,513.7 994.3,513.3 997.7,513.4 C1001.1,513.4 1004.6,513.9 1008.0,514.6 C1011.4,515.4 1014.9,516.6 1018.3,517.8 C1021.7,519.1 1025.1,520.8 1028.6,522.3 C1032.0,523.9 1035.4,525.6 1038.9,527.0 C1042.3,528.3 1045.7,529.7 1049.1,530.4 C1052.6,531.2 1056.0,531.8 1059.4,531.7 C1062.9,531.7 1066.3,531.1 1069.7,530.1 C1073.1,529.1 1076.6,527.6 1080.0,525.7 C1083.4,523.9 1086.9,521.5 1090.3,519.0 C1093.7,516.6 1097.1,513.7 1100.6,511.0 C1104.0,508.3 1107.4,505.4 1110.9,502.8 C1114.3,500.2 1117.7,497.6 1121.1,495.3 C1124.6,493.1 1128.0,491.0 1131.4,489.2 C1134.9,487.4 1138.3,485.9 1141.7,484.5 C1145.1,483.2 1148.6,482.0 1152.0,480.9 C1155.4,479.7 1158.9,478.7 1162.3,477.5 C1165.7,476.2 1169.1,475.0 1172.6,473.5 C1176.0,472.0 1179.4,470.4 1182.9,468.6 C1186.3,466.7 1189.7,464.6 1193.1,462.4 C1196.6,460.2 1200.0,457.8 1203.4,455.5 C1206.9,453.2 1210.3,450.7 1213.7,448.7 C1217.1,446.6 1220.6,444.5 1224.0,443.0 C1227.4,441.5 1230.9,440.2 1234.3,439.6 C1237.7,438.9 1241.1,438.7 1244.6,439.1 C1248.0,439.4 1251.4,440.3 1254.9,441.6 C1258.3,442.9 1261.7,444.8 1265.1,446.8 C1268.6,448.8 1272.0,451.2 1275.4,453.5 C1278.9,455.9 1282.3,458.4 1285.7,460.6 C1289.1,462.8 1292.6,465.1 1296.0,466.8 C1299.4,468.5 1302.9,470.0 1306.3,471.0 C1309.7,472.0 1313.1,472.6 1316.6,472.8 C1320.0,473.0 1323.4,472.8 1326.9,472.3 C1330.3,471.9 1333.7,471.1 1337.1,470.3 C1340.6,469.5 1344.0,468.4 1347.4,467.5 C1350.9,466.6 1354.3,465.7 1357.7,465.0 C1361.1,464.3 1364.6,463.8 1368.0,463.4 C1371.4,463.1 1374.9,463.0 1378.3,463.0 C1381.7,463.0 1385.1,463.2 1388.6,463.4 C1392.0,463.5 1395.4,463.8 1398.9,463.9 C1402.3,463.9 1405.7,464.0 1409.1,463.7 C1412.6,463.3 1416.0,462.8 1419.4,461.9 C1422.9,461.0 1426.3,459.8 1429.7,458.3 C1433.1,456.8 1438.3,453.8 1440.0,452.9 L1440,1000 L0,1000 Z" fill="#DDF3EA"/><rect class="mist-band m1" x="0" y="476" width="1440" height="150" fill="url(#mist)"/><path class="ridge r2" d="M0.0,494.1 C1.7,496.5 6.9,504.0 10.3,508.6 C13.7,513.2 17.1,517.6 20.6,521.6 C24.0,525.5 27.4,529.1 30.9,532.3 C34.3,535.6 37.7,538.3 41.1,540.9 C44.6,543.5 48.0,545.7 51.4,547.9 C54.9,550.1 58.3,552.1 61.7,554.3 C65.1,556.5 68.6,558.6 72.0,561.0 C75.4,563.4 78.9,566.0 82.3,568.8 C85.7,571.5 89.1,574.5 92.6,577.6 C96.0,580.6 99.4,583.9 102.9,586.9 C106.3,590.0 109.7,593.2 113.1,595.8 C116.6,598.5 120.0,601.1 123.4,603.0 C126.9,605.0 130.3,606.6 133.7,607.5 C137.1,608.4 140.6,608.7 144.0,608.5 C147.4,608.4 150.9,607.5 154.3,606.4 C157.7,605.2 161.1,603.4 164.6,601.7 C168.0,600.0 171.4,597.8 174.9,596.0 C178.3,594.1 181.7,592.2 185.1,590.7 C188.6,589.3 192.0,588.0 195.4,587.4 C198.9,586.8 202.3,586.6 205.7,586.9 C209.1,587.3 212.6,588.2 216.0,589.5 C219.4,590.8 222.9,592.6 226.3,594.5 C229.7,596.5 233.1,598.9 236.6,601.0 C240.0,603.1 243.4,605.5 246.9,607.4 C250.3,609.3 253.7,611.2 257.1,612.5 C260.6,613.9 264.0,614.9 267.4,615.5 C270.9,616.0 274.3,616.2 277.7,616.0 C281.1,615.9 284.6,615.2 288.0,614.6 C291.4,614.0 294.9,613.0 298.3,612.1 C301.7,611.3 305.1,610.4 308.6,609.7 C312.0,609.1 315.4,608.5 318.9,608.3 C322.3,608.1 325.7,608.1 329.1,608.3 C332.6,608.5 336.0,609.0 339.4,609.5 C342.9,610.0 346.3,610.7 349.7,611.2 C353.1,611.6 356.6,612.2 360.0,612.2 C363.4,612.2 366.9,612.1 370.3,611.4 C373.7,610.6 377.1,609.5 380.6,607.8 C384.0,606.1 387.4,603.9 390.9,601.3 C394.3,598.7 397.7,595.5 401.1,592.2 C404.6,589.0 408.0,585.2 411.4,581.8 C414.9,578.4 418.3,574.7 421.7,571.6 C425.1,568.4 428.6,565.4 432.0,563.1 C435.4,560.8 438.9,558.9 442.3,557.7 C445.7,556.5 449.1,556.0 452.6,556.1 C456.0,556.1 459.4,556.9 462.9,558.0 C466.3,559.2 469.7,561.0 473.1,562.8 C476.6,564.7 480.0,567.0 483.4,569.2 C486.9,571.3 490.3,573.7 493.7,575.7 C497.1,577.8 500.6,579.7 504.0,581.3 C507.4,582.9 510.9,584.3 514.3,585.4 C517.7,586.5 521.1,587.3 524.6,588.0 C528.0,588.7 531.4,589.2 534.9,589.8 C538.3,590.3 541.7,590.8 545.1,591.6 C548.6,592.4 552.0,593.2 555.4,594.4 C558.9,595.6 562.3,597.1 565.7,598.9 C569.1,600.6 572.6,602.7 576.0,604.9 C579.4,607.1 582.9,609.6 586.3,611.9 C589.7,614.2 593.1,616.7 596.6,618.7 C600.0,620.7 603.4,622.6 606.9,623.9 C610.3,625.1 613.7,626.0 617.1,626.2 C620.6,626.4 624.0,626.0 627.4,625.0 C630.9,624.0 634.3,622.3 637.7,620.1 C641.1,618.0 644.6,615.2 648.0,612.3 C651.4,609.4 654.9,606.0 658.3,602.8 C661.7,599.6 665.1,596.2 668.6,593.2 C672.0,590.2 675.4,587.3 678.9,585.0 C682.3,582.7 685.7,580.7 689.1,579.2 C692.6,577.7 696.0,576.8 699.4,576.2 C702.9,575.5 706.3,575.5 709.7,575.5 C713.1,575.5 716.6,576.0 720.0,576.2 C723.4,576.5 726.9,577.0 730.3,577.1 C733.7,577.2 737.1,577.3 740.6,576.9 C744.0,576.5 747.4,575.9 750.9,574.8 C754.3,573.8 757.7,572.4 761.1,570.8 C764.6,569.2 768.0,567.1 771.4,565.2 C774.9,563.2 778.3,560.9 781.7,558.9 C785.1,556.9 788.6,554.8 792.0,553.0 C795.4,551.3 798.9,549.7 802.3,548.5 C805.7,547.2 809.1,546.3 812.6,545.6 C816.0,544.9 819.4,544.6 822.9,544.2 C826.3,543.9 829.7,543.8 833.1,543.4 C836.6,543.1 840.0,542.8 843.4,542.0 C846.9,541.1 850.3,540.1 853.7,538.5 C857.1,536.8 860.6,534.7 864.0,532.0 C867.4,529.2 870.9,525.8 874.3,522.0 C877.7,518.2 881.1,513.7 884.6,509.0 C888.0,504.3 891.4,499.0 894.9,493.9 C898.3,488.8 901.7,483.3 905.1,478.3 C908.6,473.3 912.0,468.3 915.4,463.9 C918.9,459.5 922.3,455.4 925.7,452.0 C929.1,448.6 932.6,445.8 936.0,443.5 C939.4,441.2 942.9,439.7 946.3,438.5 C949.7,437.2 953.1,436.7 956.6,436.3 C960.0,435.8 963.4,435.9 966.9,435.9 C970.3,435.9 973.7,436.1 977.1,436.2 C980.6,436.2 984.0,436.3 987.4,436.2 C990.9,436.0 994.3,435.8 997.7,435.4 C1001.1,435.0 1004.6,434.5 1008.0,434.1 C1011.4,433.6 1014.9,433.1 1018.3,432.9 C1021.7,432.6 1025.1,432.5 1028.6,432.8 C1032.0,433.2 1035.4,433.8 1038.9,434.9 C1042.3,436.1 1045.7,437.7 1049.1,439.8 C1052.6,441.9 1056.0,444.6 1059.4,447.4 C1062.9,450.3 1066.3,453.8 1069.7,457.2 C1073.1,460.5 1076.6,464.3 1080.0,467.7 C1083.4,471.1 1086.9,474.6 1090.3,477.6 C1093.7,480.5 1097.1,483.2 1100.6,485.3 C1104.0,487.4 1107.4,489.0 1110.9,490.0 C1114.3,491.0 1117.7,491.4 1121.1,491.4 C1124.6,491.4 1128.0,490.7 1131.4,489.9 C1134.9,489.2 1138.3,487.9 1141.7,486.8 C1145.1,485.8 1148.6,484.4 1152.0,483.5 C1155.4,482.6 1158.9,481.8 1162.3,481.5 C1165.7,481.2 1169.1,481.2 1172.6,481.7 C1176.0,482.2 1179.4,483.3 1182.9,484.6 C1186.3,486.0 1189.7,487.9 1193.1,490.0 C1196.6,492.0 1200.0,494.4 1203.4,496.8 C1206.9,499.1 1210.3,501.7 1213.7,503.9 C1217.1,506.2 1220.6,508.4 1224.0,510.3 C1227.4,512.2 1230.9,513.8 1234.3,515.2 C1237.7,516.6 1241.1,517.6 1244.6,518.5 C1248.0,519.4 1251.4,520.0 1254.9,520.6 C1258.3,521.3 1261.7,521.8 1265.1,522.6 C1268.6,523.5 1272.0,524.3 1275.4,525.5 C1278.9,526.8 1282.3,528.3 1285.7,530.2 C1289.1,532.2 1292.6,534.5 1296.0,537.1 C1299.4,539.7 1302.9,542.8 1306.3,545.8 C1309.7,548.9 1313.1,552.3 1316.6,555.5 C1320.0,558.6 1323.4,561.9 1326.9,564.6 C1330.3,567.3 1333.7,569.9 1337.1,571.7 C1340.6,573.5 1344.0,574.9 1347.4,575.6 C1350.9,576.2 1354.3,576.2 1357.7,575.5 C1361.1,574.9 1364.6,573.5 1368.0,571.7 C1371.4,569.9 1374.9,567.5 1378.3,565.0 C1381.7,562.5 1385.1,559.5 1388.6,556.7 C1392.0,554.0 1395.4,551.0 1398.9,548.5 C1402.3,545.9 1405.7,543.5 1409.1,541.6 C1412.6,539.7 1416.0,538.1 1419.4,537.0 C1422.9,535.9 1426.3,535.2 1429.7,534.8 C1433.1,534.4 1438.3,534.6 1440.0,534.6 L1440,1000 L0,1000 Z" fill="#C2E8DA"/><rect class="mist-band m2" x="0" y="569" width="1440" height="150" fill="url(#mist)"/><path class="ridge r3" d="M0.0,563.4 C1.7,564.0 6.9,565.1 10.3,566.5 C13.7,567.8 17.1,569.8 20.6,571.7 C24.0,573.6 27.4,575.9 30.9,577.9 C34.3,579.8 37.7,581.8 41.1,583.4 C44.6,585.0 48.0,586.4 51.4,587.4 C54.9,588.4 58.3,588.9 61.7,589.3 C65.1,589.7 68.6,589.6 72.0,589.6 C75.4,589.6 78.9,589.3 82.3,589.2 C85.7,589.2 89.1,589.0 92.6,589.3 C96.0,589.6 99.4,590.1 102.9,591.0 C106.3,592.0 109.7,593.3 113.1,594.9 C116.6,596.5 120.0,598.6 123.4,600.8 C126.9,602.9 130.3,605.4 133.7,607.7 C137.1,609.9 140.6,612.3 144.0,614.1 C147.4,616.0 150.9,617.7 154.3,618.5 C157.7,619.4 161.1,619.8 164.6,619.4 C168.0,618.9 171.4,617.7 174.9,615.9 C178.3,614.0 181.7,611.3 185.1,608.1 C188.6,605.0 192.0,601.1 195.4,597.1 C198.9,593.2 202.3,588.6 205.7,584.5 C209.1,580.3 212.6,575.8 216.0,572.0 C219.4,568.2 222.9,564.5 226.3,561.6 C229.7,558.6 233.1,556.1 236.6,554.2 C240.0,552.3 243.4,551.1 246.9,550.3 C250.3,549.5 253.7,549.4 257.1,549.5 C260.6,549.5 264.0,550.1 267.4,550.6 C270.9,551.1 274.3,551.9 277.7,552.4 C281.1,552.9 284.6,553.5 288.0,553.8 C291.4,554.0 294.9,554.1 298.3,554.1 C301.7,554.0 305.1,553.7 308.6,553.5 C312.0,553.3 315.4,552.9 318.9,552.8 C322.3,552.8 325.7,552.7 329.1,553.2 C332.6,553.8 336.0,554.5 339.4,556.0 C342.9,557.5 346.3,559.5 349.7,562.1 C353.1,564.7 356.6,568.0 360.0,571.6 C363.4,575.3 366.9,579.7 370.3,584.1 C373.7,588.6 377.1,593.6 380.6,598.3 C384.0,603.0 387.4,607.9 390.9,612.3 C394.3,616.6 397.7,620.9 401.1,624.4 C404.6,627.9 408.0,631.0 411.4,633.3 C414.9,635.6 418.3,637.3 421.7,638.4 C425.1,639.5 428.6,639.9 432.0,640.1 C435.4,640.2 438.9,639.7 442.3,639.4 C445.7,639.0 449.1,638.3 452.6,637.9 C456.0,637.6 459.4,637.3 462.9,637.5 C466.3,637.7 469.7,638.2 473.1,639.4 C476.6,640.5 480.0,642.1 483.4,644.2 C486.9,646.3 490.3,649.0 493.7,651.9 C497.1,654.8 500.6,658.2 504.0,661.5 C507.4,664.9 510.9,668.5 514.3,671.9 C517.7,675.2 521.1,678.6 524.6,681.5 C528.0,684.5 531.4,687.2 534.9,689.6 C538.3,692.0 541.7,694.0 545.1,695.9 C548.6,697.7 552.0,699.1 555.4,700.7 C558.9,702.2 562.3,703.4 565.7,705.1 C569.1,706.7 572.6,708.2 576.0,710.3 C579.4,712.4 582.9,714.7 586.3,717.6 C589.7,720.4 593.1,723.8 596.6,727.5 C600.0,731.2 603.4,735.4 606.9,739.8 C610.3,744.1 613.7,748.9 617.1,753.5 C620.6,758.0 624.0,762.8 627.4,767.0 C630.9,771.2 634.3,775.3 637.7,778.5 C641.1,781.7 644.6,784.5 648.0,786.3 C651.4,788.1 654.9,789.1 658.3,789.3 C661.7,789.5 665.1,788.7 668.6,787.4 C672.0,786.0 675.4,783.7 678.9,781.2 C682.3,778.6 685.7,775.3 689.1,772.1 C692.6,768.9 696.0,765.2 699.4,761.9 C702.9,758.5 706.3,755.1 709.7,752.1 C713.1,749.1 716.6,746.4 720.0,744.0 C723.4,741.6 726.9,739.6 730.3,737.8 C733.7,736.1 737.1,734.7 740.6,733.3 C744.0,731.9 747.4,730.8 750.9,729.4 C754.3,728.0 757.7,726.7 761.1,725.0 C764.6,723.3 768.0,721.4 771.4,719.1 C774.9,716.8 778.3,714.2 781.7,711.3 C785.1,708.5 788.6,705.2 792.0,701.9 C795.4,698.7 798.9,695.1 802.3,691.8 C805.7,688.6 809.1,685.2 812.6,682.5 C816.0,679.7 819.4,677.2 822.9,675.4 C826.3,673.5 829.7,672.2 833.1,671.5 C836.6,670.9 840.0,670.9 843.4,671.5 C846.9,672.0 850.3,673.3 853.7,674.7 C857.1,676.1 860.6,678.1 864.0,679.9 C867.4,681.7 870.9,683.8 874.3,685.4 C877.7,687.0 881.1,688.6 884.6,689.4 C888.0,690.3 891.4,690.8 894.9,690.5 C898.3,690.2 901.7,689.4 905.1,687.9 C908.6,686.5 912.0,684.3 915.4,681.8 C918.9,679.3 922.3,676.2 925.7,673.1 C929.1,670.1 932.6,666.6 936.0,663.4 C939.4,660.3 942.9,657.0 946.3,654.3 C949.7,651.6 953.1,649.0 956.6,647.0 C960.0,645.0 963.4,643.5 966.9,642.3 C970.3,641.2 973.7,640.6 977.1,640.1 C980.6,639.7 984.0,639.7 987.4,639.6 C990.9,639.5 994.3,639.7 997.7,639.6 C1001.1,639.5 1004.6,639.4 1008.0,638.9 C1011.4,638.4 1014.9,637.7 1018.3,636.7 C1021.7,635.7 1025.1,634.4 1028.6,632.9 C1032.0,631.5 1035.4,629.7 1038.9,628.1 C1042.3,626.5 1045.7,624.7 1049.1,623.4 C1052.6,622.1 1056.0,620.9 1059.4,620.3 C1062.9,619.8 1066.3,619.6 1069.7,620.1 C1073.1,620.7 1076.6,621.9 1080.0,623.6 C1083.4,625.4 1086.9,627.9 1090.3,630.7 C1093.7,633.6 1097.1,637.1 1100.6,640.6 C1104.0,644.0 1107.4,648.0 1110.9,651.5 C1114.3,655.0 1117.7,658.7 1121.1,661.6 C1124.6,664.5 1128.0,667.2 1131.4,669.1 C1134.9,670.9 1138.3,672.2 1141.7,672.7 C1145.1,673.2 1148.6,672.9 1152.0,672.0 C1155.4,671.1 1158.9,669.4 1162.3,667.4 C1165.7,665.4 1169.1,662.7 1172.6,660.1 C1176.0,657.4 1179.4,654.3 1182.9,651.5 C1186.3,648.7 1189.7,645.7 1193.1,643.1 C1196.6,640.5 1200.0,638.1 1203.4,635.9 C1206.9,633.8 1210.3,631.9 1213.7,630.2 C1217.1,628.5 1220.6,627.1 1224.0,625.5 C1227.4,624.0 1230.9,622.6 1234.3,620.9 C1237.7,619.2 1241.1,617.4 1244.6,615.2 C1248.0,612.9 1251.4,610.4 1254.9,607.4 C1258.3,604.4 1261.7,600.9 1265.1,597.2 C1268.6,593.5 1272.0,589.2 1275.4,584.9 C1278.9,580.7 1282.3,576.0 1285.7,571.7 C1289.1,567.4 1292.6,562.9 1296.0,559.0 C1299.4,555.2 1302.9,551.5 1306.3,548.6 C1309.7,545.7 1313.1,543.4 1316.6,541.8 C1320.0,540.2 1323.4,539.3 1326.9,539.1 C1330.3,538.8 1333.7,539.4 1337.1,540.2 C1340.6,541.1 1344.0,542.7 1347.4,544.2 C1350.9,545.7 1354.3,547.7 1357.7,549.3 C1361.1,550.9 1364.6,552.6 1368.0,553.7 C1371.4,554.8 1374.9,555.7 1378.3,555.9 C1381.7,556.1 1385.1,555.9 1388.6,555.1 C1392.0,554.3 1395.4,552.9 1398.9,551.2 C1402.3,549.5 1405.7,547.3 1409.1,545.1 C1412.6,542.9 1416.0,540.4 1419.4,538.1 C1422.9,535.9 1426.3,533.6 1429.7,531.7 C1433.1,529.9 1438.3,527.9 1440.0,527.1 L1440,1000 L0,1000 Z" fill="#A0DAC6"/><rect class="mist-band m3" x="0" y="664" width="1440" height="150" fill="url(#mist)"/><path class="ridge r4" d="M0.0,857.5 C1.7,858.3 6.9,861.2 10.3,862.4 C13.7,863.7 17.1,864.9 20.6,865.3 C24.0,865.6 27.4,865.4 30.9,864.3 C34.3,863.1 37.7,861.2 41.1,858.4 C44.6,855.6 48.0,851.8 51.4,847.5 C54.9,843.1 58.3,837.7 61.7,832.1 C65.1,826.5 68.6,820.1 72.0,813.9 C75.4,807.7 78.9,801.1 82.3,794.9 C85.7,788.8 89.1,782.6 92.6,777.1 C96.0,771.6 99.4,766.4 102.9,762.0 C106.3,757.5 109.7,753.6 113.1,750.2 C116.6,746.9 120.0,744.2 123.4,741.7 C126.9,739.3 130.3,737.4 133.7,735.5 C137.1,733.5 140.6,732.0 144.0,730.1 C147.4,728.2 150.9,726.4 154.3,724.3 C157.7,722.1 161.1,719.7 164.6,717.0 C168.0,714.3 171.4,711.2 174.9,708.0 C178.3,704.9 181.7,701.3 185.1,698.0 C188.6,694.7 192.0,691.1 195.4,688.0 C198.9,685.0 202.3,681.9 205.7,679.5 C209.1,677.1 212.6,675.1 216.0,673.7 C219.4,672.3 222.9,671.4 226.3,671.1 C229.7,670.7 233.1,671.1 236.6,671.5 C240.0,672.0 243.4,673.1 246.9,674.0 C250.3,674.9 253.7,676.2 257.1,676.9 C260.6,677.6 264.0,678.3 267.4,678.3 C270.9,678.3 274.3,678.0 277.7,676.8 C281.1,675.7 284.6,673.9 288.0,671.6 C291.4,669.2 294.9,666.1 298.3,662.7 C301.7,659.3 305.1,655.2 308.6,651.2 C312.0,647.2 315.4,642.7 318.9,638.7 C322.3,634.8 325.7,630.7 329.1,627.3 C332.6,624.0 336.0,620.9 339.4,618.7 C342.9,616.5 346.3,614.8 349.7,613.9 C353.1,613.0 356.6,612.8 360.0,613.2 C363.4,613.5 366.9,614.6 370.3,615.8 C373.7,617.1 377.1,618.9 380.6,620.6 C384.0,622.4 387.4,624.4 390.9,626.1 C394.3,627.8 397.7,629.6 401.1,631.0 C404.6,632.4 408.0,633.6 411.4,634.6 C414.9,635.6 418.3,636.2 421.7,637.0 C425.1,637.7 428.6,638.2 432.0,639.0 C435.4,639.9 438.9,640.7 442.3,642.0 C445.7,643.3 449.1,644.9 452.6,647.1 C456.0,649.3 459.4,652.0 462.9,655.2 C466.3,658.4 469.7,662.3 473.1,666.4 C476.6,670.5 480.0,675.3 483.4,680.0 C486.9,684.6 490.3,689.7 493.7,694.4 C497.1,699.0 500.6,703.7 504.0,707.7 C507.4,711.6 510.9,715.3 514.3,718.0 C517.7,720.7 521.1,722.8 524.6,724.0 C528.0,725.1 531.4,725.4 534.9,725.0 C538.3,724.6 541.7,723.2 545.1,721.5 C548.6,719.8 552.0,717.3 555.4,714.8 C558.9,712.3 562.3,709.3 565.7,706.6 C569.1,704.0 572.6,701.2 576.0,698.9 C579.4,696.7 582.9,694.6 586.3,693.1 C589.7,691.6 593.1,690.5 596.6,689.9 C600.0,689.2 603.4,689.1 606.9,689.1 C610.3,689.1 613.7,689.6 617.1,690.0 C620.6,690.3 624.0,690.9 627.4,691.2 C630.9,691.4 634.3,691.6 637.7,691.4 C641.1,691.2 644.6,690.7 648.0,689.9 C651.4,689.1 654.9,687.8 658.3,686.5 C661.7,685.2 665.1,683.5 668.6,681.9 C672.0,680.4 675.4,678.7 678.9,677.5 C682.3,676.2 685.7,675.1 689.1,674.6 C692.6,674.1 696.0,674.0 699.4,674.6 C702.9,675.2 706.3,676.5 709.7,678.2 C713.1,680.0 716.6,682.6 720.0,685.3 C723.4,688.1 726.9,691.6 730.3,694.9 C733.7,698.2 737.1,701.9 740.6,705.1 C744.0,708.4 747.4,711.7 750.9,714.2 C754.3,716.8 757.7,719.0 761.1,720.5 C764.6,721.9 768.0,722.7 771.4,722.8 C774.9,722.9 778.3,722.2 781.7,721.1 C785.1,720.0 788.6,718.1 792.0,716.2 C795.4,714.3 798.9,711.9 802.3,709.7 C805.7,707.6 809.1,705.2 812.6,703.4 C816.0,701.6 819.4,699.9 822.9,698.9 C826.3,697.9 829.7,697.3 833.1,697.4 C836.6,697.4 840.0,698.1 843.4,699.1 C846.9,700.1 850.3,701.8 853.7,703.5 C857.1,705.3 860.6,707.5 864.0,709.6 C867.4,711.6 870.9,713.9 874.3,715.8 C877.7,717.8 881.1,719.7 884.6,721.2 C888.0,722.8 891.4,724.1 894.9,725.3 C898.3,726.5 901.7,727.3 905.1,728.3 C908.6,729.2 912.0,730.0 915.4,731.1 C918.9,732.3 922.3,733.5 925.7,735.3 C929.1,737.1 932.6,739.3 936.0,742.2 C939.4,745.1 942.9,748.7 946.3,752.9 C949.7,757.1 953.1,762.1 956.6,767.5 C960.0,772.9 963.4,779.2 966.9,785.4 C970.3,791.7 973.7,798.6 977.1,805.2 C980.6,811.7 984.0,818.5 987.4,824.7 C990.9,830.8 994.3,836.8 997.7,841.9 C1001.1,847.0 1004.6,851.5 1008.0,855.2 C1011.4,858.8 1014.9,861.7 1018.3,863.8 C1021.7,865.9 1025.1,867.0 1028.6,867.8 C1032.0,868.5 1035.4,868.4 1038.9,868.2 C1042.3,868.0 1045.7,867.2 1049.1,866.6 C1052.6,866.0 1056.0,865.1 1059.4,864.6 C1062.9,864.1 1066.3,863.6 1069.7,863.5 C1073.1,863.4 1076.6,863.6 1080.0,864.0 C1083.4,864.4 1086.9,865.1 1090.3,865.8 C1093.7,866.5 1097.1,867.5 1100.6,868.1 C1104.0,868.8 1107.4,869.5 1110.9,869.7 C1114.3,869.8 1117.7,869.8 1121.1,869.2 C1124.6,868.6 1128.0,867.5 1131.4,865.9 C1134.9,864.4 1138.3,862.2 1141.7,859.9 C1145.1,857.5 1148.6,854.6 1152.0,851.8 C1155.4,849.1 1158.9,845.9 1162.3,843.2 C1165.7,840.5 1169.1,837.7 1172.6,835.6 C1176.0,833.5 1179.4,831.7 1182.9,830.6 C1186.3,829.5 1189.7,829.0 1193.1,829.0 C1196.6,829.0 1200.0,829.8 1203.4,830.8 C1206.9,831.8 1210.3,833.6 1213.7,835.1 C1217.1,836.7 1220.6,838.8 1224.0,840.3 C1227.4,841.9 1230.9,843.5 1234.3,844.4 C1237.7,845.3 1241.1,845.9 1244.6,845.7 C1248.0,845.4 1251.4,844.5 1254.9,842.8 C1258.3,841.2 1261.7,838.7 1265.1,835.6 C1268.6,832.6 1272.0,828.8 1275.4,824.7 C1278.9,820.7 1282.3,816.0 1285.7,811.5 C1289.1,806.9 1292.6,802.0 1296.0,797.5 C1299.4,793.0 1302.9,788.5 1306.3,784.5 C1309.7,780.5 1313.1,776.7 1316.6,773.4 C1320.0,770.1 1323.4,767.2 1326.9,764.5 C1330.3,761.9 1333.7,759.7 1337.1,757.4 C1340.6,755.2 1344.0,753.2 1347.4,751.0 C1350.9,748.8 1354.3,746.6 1357.7,744.0 C1361.1,741.5 1364.6,738.7 1368.0,735.6 C1371.4,732.4 1374.9,728.9 1378.3,725.2 C1381.7,721.5 1385.1,717.4 1388.6,713.4 C1392.0,709.4 1395.4,705.1 1398.9,701.4 C1402.3,697.6 1405.7,693.8 1409.1,690.8 C1412.6,687.8 1416.0,685.1 1419.4,683.3 C1422.9,681.6 1426.3,680.5 1429.7,680.3 C1433.1,680.1 1438.3,681.9 1440.0,682.2 L1440,1000 L0,1000 Z" fill="#7AC6AE"/><path class="ridge r4" d="M25.1,867.9 L31.5,861.2 L37.8,867.9 Z M26.2,863.1 L31.5,856.4 L36.7,863.1 Z M27.3,858.3 L31.5,851.6 L35.7,858.3 Z M28.4,853.6 L31.5,846.8 L34.6,853.6 Z M29.4,848.8 L31.5,842.0 L33.5,848.8 Z M30.9,867.9 L30.9,871.6 L32.0,871.6 L32.0,867.9 Z M60.0,824.0 L68.6,815.1 L77.1,824.0 Z M61.5,817.7 L68.6,808.8 L75.7,817.7 Z M62.9,811.3 L68.6,802.5 L74.2,811.3 Z M64.4,805.0 L68.6,796.2 L72.8,805.0 Z M65.8,798.7 L68.6,789.8 L71.3,798.7 Z M67.8,824.0 L67.8,828.8 L69.4,828.8 L69.4,824.0 Z M119.2,742.7 L128.4,733.6 L137.6,742.7 Z M120.8,736.3 L128.4,727.2 L136.1,736.3 Z M122.3,729.8 L128.4,720.8 L134.5,729.8 Z M123.9,723.4 L128.4,714.3 L132.9,723.4 Z M125.5,716.9 L128.4,707.9 L131.4,716.9 Z M127.6,742.7 L127.6,747.6 L129.2,747.6 L129.2,742.7 Z M152.3,725.1 L158.7,718.0 L165.1,725.1 Z M153.3,720.1 L158.7,712.9 L164.0,720.1 Z M154.4,715.0 L158.7,707.8 L162.9,715.0 Z M155.5,709.9 L158.7,702.7 L161.8,709.9 Z M156.6,704.8 L158.7,697.6 L160.7,704.8 Z M158.1,725.1 L158.1,729.0 L159.2,729.0 L159.2,725.1 Z M184.8,696.5 L190.9,689.8 L196.9,696.5 Z M185.8,691.7 L190.9,685.1 L195.9,691.7 Z M186.9,687.0 L190.9,680.3 L194.9,687.0 Z M187.9,682.2 L190.9,675.6 L193.8,682.2 Z M188.9,677.5 L190.9,670.8 L192.8,677.5 Z M190.3,696.5 L190.3,700.1 L191.4,700.1 L191.4,696.5 Z M236.2,656.6 a11.5,11.5 0 1,0 22.9,0 a11.5,11.5 0 1,0 -22.9,0 Z M233.5,661.4 a7.6,7.6 0 1,0 15.1,0 a7.6,7.6 0 1,0 -15.1,0 Z M246.7,661.4 a7.6,7.6 0 1,0 15.1,0 a7.6,7.6 0 1,0 -15.1,0 Z M246.5,678.2 L246.5,662.3 L248.8,662.3 L248.8,678.2 Z M285.3,641.6 a12.0,12.0 0 1,0 24.0,0 a12.0,12.0 0 1,0 -24.0,0 Z M282.5,646.6 a7.9,7.9 0 1,0 15.8,0 a7.9,7.9 0 1,0 -15.8,0 Z M296.4,646.6 a7.9,7.9 0 1,0 15.8,0 a7.9,7.9 0 1,0 -15.8,0 Z M296.1,667.5 L296.1,647.6 L298.5,647.6 L298.5,667.5 Z M329.6,604.0 a8.9,8.9 0 1,0 17.8,0 a8.9,8.9 0 1,0 -17.8,0 Z M327.5,607.7 a5.9,5.9 0 1,0 11.7,0 a5.9,5.9 0 1,0 -11.7,0 Z M337.8,607.7 a5.9,5.9 0 1,0 11.7,0 a5.9,5.9 0 1,0 -11.7,0 Z M337.6,623.5 L337.6,608.4 L339.4,608.4 L339.4,623.5 Z M1055.4,868.1 L1064.3,859.4 L1073.2,868.1 Z M1056.9,861.9 L1064.3,853.1 L1071.7,861.9 Z M1058.4,855.7 L1064.3,846.9 L1070.2,855.7 Z M1059.9,849.4 L1064.3,840.7 L1068.6,849.4 Z M1061.4,843.2 L1064.3,834.5 L1067.1,843.2 Z M1063.5,868.1 L1063.5,872.8 L1065.1,872.8 L1065.1,868.1 Z M1103.3,873.5 L1113.8,863.0 L1124.2,873.5 Z M1105.1,866.0 L1113.8,855.5 L1122.5,866.0 Z M1106.8,858.6 L1113.8,848.1 L1120.7,858.6 Z M1108.6,851.1 L1113.8,840.6 L1118.9,851.1 Z M1110.4,843.6 L1113.8,833.1 L1117.1,843.6 Z M1112.8,873.5 L1112.8,879.2 L1114.7,879.2 L1114.7,873.5 Z M1161.2,843.1 L1167.8,836.1 L1174.4,843.1 Z M1162.4,838.1 L1167.8,831.1 L1173.2,838.1 Z M1163.5,833.2 L1167.8,826.2 L1172.1,833.2 Z M1164.6,828.2 L1167.8,821.2 L1171.0,828.2 Z M1165.7,823.2 L1167.8,816.2 L1169.9,823.2 Z M1167.2,843.1 L1167.2,846.9 L1168.4,846.9 L1168.4,843.1 Z M1195.0,834.3 L1200.7,827.9 L1206.3,834.3 Z M1196.0,829.8 L1200.7,823.4 L1205.4,829.8 Z M1196.9,825.2 L1200.7,818.9 L1204.4,825.2 Z M1197.9,820.7 L1200.7,814.3 L1203.4,820.7 Z M1198.9,816.2 L1200.7,809.8 L1202.5,816.2 Z M1200.2,834.3 L1200.2,837.8 L1201.2,837.8 L1201.2,834.3 Z M1232.5,849.1 L1239.6,842.2 L1246.6,849.1 Z M1233.7,844.2 L1239.6,837.4 L1245.4,844.2 Z M1234.9,839.3 L1239.6,832.5 L1244.2,839.3 Z M1236.1,834.5 L1239.6,827.7 L1243.0,834.5 Z M1237.3,829.6 L1239.6,822.8 L1241.8,829.6 Z M1238.9,849.1 L1238.9,852.7 L1240.2,852.7 L1240.2,849.1 Z M1283.0,785.7 a9.7,9.7 0 1,0 19.3,0 a9.7,9.7 0 1,0 -19.3,0 Z M1280.7,789.8 a6.4,6.4 0 1,0 12.8,0 a6.4,6.4 0 1,0 -12.8,0 Z M1291.9,789.8 a6.4,6.4 0 1,0 12.8,0 a6.4,6.4 0 1,0 -12.8,0 Z M1291.7,806.1 L1291.7,790.6 L1293.6,790.6 L1293.6,806.1 Z M1326.3,730.3 a14.5,14.5 0 1,0 28.9,0 a14.5,14.5 0 1,0 -28.9,0 Z M1322.8,736.4 a9.5,9.5 0 1,0 19.1,0 a9.5,9.5 0 1,0 -19.1,0 Z M1339.6,736.4 a9.5,9.5 0 1,0 19.1,0 a9.5,9.5 0 1,0 -19.1,0 Z M1339.3,759.2 L1339.3,737.6 L1342.2,737.6 L1342.2,759.2 Z M1397.0,680.1 a8.5,8.5 0 1,0 17.0,0 a8.5,8.5 0 1,0 -17.0,0 Z M1395.0,683.7 a5.6,5.6 0 1,0 11.2,0 a5.6,5.6 0 1,0 -11.2,0 Z M1404.8,683.7 a5.6,5.6 0 1,0 11.2,0 a5.6,5.6 0 1,0 -11.2,0 Z M1404.7,698.5 L1404.7,684.4 L1406.4,684.4 L1406.4,698.5 Z" fill="#7AC6AE"/><rect class="mist-band m4" x="0" y="762" width="1440" height="150" fill="url(#mist)"/><path class="ridge r5" d="M0.0,748.3 C1.7,747.5 6.9,744.8 10.3,743.9 C13.7,743.0 17.1,742.8 20.6,742.9 C24.0,743.1 27.4,743.8 30.9,744.7 C34.3,745.6 37.7,746.9 41.1,748.1 C44.6,749.3 48.0,750.7 51.4,751.8 C54.9,752.9 58.3,754.0 61.7,754.7 C65.1,755.4 68.6,755.9 72.0,756.1 C75.4,756.4 78.9,756.3 82.3,756.3 C85.7,756.2 89.1,755.9 92.6,755.9 C96.0,755.9 99.4,755.9 102.9,756.4 C106.3,756.9 109.7,757.6 113.1,759.0 C116.6,760.3 120.0,762.2 123.4,764.6 C126.9,767.0 130.3,770.1 133.7,773.5 C137.1,776.9 140.6,781.0 144.0,785.0 C147.4,789.1 150.9,793.6 154.3,797.8 C157.7,801.9 161.1,806.3 164.6,809.9 C168.0,813.6 171.4,817.0 174.9,819.6 C178.3,822.1 181.7,824.1 185.1,825.3 C188.6,826.4 192.0,826.7 195.4,826.3 C198.9,825.9 202.3,824.6 205.7,822.9 C209.1,821.2 212.6,818.7 216.0,816.1 C219.4,813.6 222.9,810.5 226.3,807.7 C229.7,804.8 233.1,801.8 236.6,799.2 C240.0,796.6 243.4,794.1 246.9,792.1 C250.3,790.1 253.7,788.4 257.1,787.1 C260.6,785.8 264.0,784.9 267.4,784.2 C270.9,783.4 274.3,783.1 277.7,782.6 C281.1,782.1 284.6,781.8 288.0,781.2 C291.4,780.5 294.9,779.9 298.3,778.8 C301.7,777.7 305.1,776.4 308.6,774.7 C312.0,773.1 315.4,771.0 318.9,768.9 C322.3,766.8 325.7,764.3 329.1,762.0 C332.6,759.8 336.0,757.3 339.4,755.4 C342.9,753.5 346.3,751.6 349.7,750.5 C353.1,749.5 356.6,748.8 360.0,748.9 C363.4,749.0 366.9,749.8 370.3,751.2 C373.7,752.6 377.1,754.9 380.6,757.5 C384.0,760.1 387.4,763.5 390.9,766.8 C394.3,770.2 397.7,774.1 401.1,777.6 C404.6,781.2 408.0,784.9 411.4,788.1 C414.9,791.2 418.3,794.1 421.7,796.4 C425.1,798.6 428.6,800.3 432.0,801.4 C435.4,802.5 438.9,802.9 442.3,802.9 C445.7,802.9 449.1,802.2 452.6,801.4 C456.0,800.6 459.4,799.3 462.9,798.2 C466.3,797.1 469.7,795.8 473.1,794.9 C476.6,794.1 480.0,793.3 483.4,793.1 C486.9,792.9 490.3,793.1 493.7,793.8 C497.1,794.5 500.6,795.7 504.0,797.2 C507.4,798.7 510.9,800.7 514.3,802.8 C517.7,804.9 521.1,807.4 524.6,809.6 C528.0,811.9 531.4,814.3 534.9,816.3 C538.3,818.3 541.7,820.3 545.1,821.8 C548.6,823.4 552.0,824.7 555.4,825.8 C558.9,826.8 562.3,827.5 565.7,828.3 C569.1,829.1 572.6,829.6 576.0,830.4 C579.4,831.3 582.9,832.1 586.3,833.6 C589.7,835.1 593.1,836.8 596.6,839.3 C600.0,841.8 603.4,844.9 606.9,848.6 C610.3,852.4 613.7,856.9 617.1,862.0 C620.6,867.0 624.0,872.8 627.4,878.7 C630.9,884.7 634.3,891.3 637.7,897.7 C641.1,904.0 644.6,910.7 648.0,916.8 C651.4,922.9 654.9,929.0 658.3,934.2 C661.7,939.5 665.1,944.3 668.6,948.2 C672.0,952.2 675.4,955.4 678.9,957.9 C682.3,960.4 685.7,962.1 689.1,963.3 C692.6,964.5 696.0,964.9 699.4,965.1 C702.9,965.3 706.3,965.0 709.7,964.7 C713.1,964.5 716.6,963.9 720.0,963.6 C723.4,963.4 726.9,963.1 730.3,963.1 C733.7,963.0 737.1,963.2 740.6,963.6 C744.0,963.9 747.4,964.5 750.9,965.0 C754.3,965.5 757.7,966.2 761.1,966.6 C764.6,966.9 768.0,967.3 771.4,967.1 C774.9,966.9 778.3,966.4 781.7,965.3 C785.1,964.3 788.6,962.7 792.0,960.6 C795.4,958.6 798.9,955.9 802.3,953.0 C805.7,950.0 809.1,946.5 812.6,943.1 C816.0,939.7 819.4,935.9 822.9,932.5 C826.3,929.1 829.7,925.6 833.1,922.8 C836.6,920.0 840.0,917.5 843.4,915.7 C846.9,913.9 850.3,912.7 853.7,912.1 C857.1,911.6 860.6,911.8 864.0,912.3 C867.4,912.9 870.9,914.2 874.3,915.5 C877.7,916.8 881.1,918.6 884.6,920.2 C888.0,921.7 891.4,923.4 894.9,924.6 C898.3,925.7 901.7,926.7 905.1,927.0 C908.6,927.2 912.0,927.0 915.4,926.1 C918.9,925.2 922.3,923.6 925.7,921.6 C929.1,919.6 932.6,916.8 936.0,913.9 C939.4,910.9 942.9,907.4 946.3,904.1 C949.7,900.7 953.1,897.0 956.6,893.7 C960.0,890.3 963.4,887.0 966.9,884.1 C970.3,881.2 973.7,878.5 977.1,876.3 C980.6,874.0 984.0,872.1 987.4,870.4 C990.9,868.8 994.3,867.5 997.7,866.1 C1001.1,864.7 1004.6,863.6 1008.0,862.2 C1011.4,860.8 1014.9,859.4 1018.3,857.5 C1021.7,855.6 1025.1,853.5 1028.6,851.0 C1032.0,848.4 1035.4,845.5 1038.9,842.3 C1042.3,839.1 1045.7,835.4 1049.1,831.8 C1052.6,828.1 1056.0,824.1 1059.4,820.6 C1062.9,817.0 1066.3,813.3 1069.7,810.3 C1073.1,807.4 1076.6,804.6 1080.0,802.8 C1083.4,801.0 1086.9,799.7 1090.3,799.4 C1093.7,799.0 1097.1,799.5 1100.6,800.6 C1104.0,801.8 1107.4,803.9 1110.9,806.3 C1114.3,808.8 1117.7,812.1 1121.1,815.4 C1124.6,818.6 1128.0,822.5 1131.4,826.0 C1134.9,829.4 1138.3,833.1 1141.7,836.2 C1145.1,839.3 1148.6,842.2 1152.0,844.4 C1155.4,846.7 1158.9,848.4 1162.3,849.6 C1165.7,850.9 1169.1,851.4 1172.6,851.7 C1176.0,851.9 1179.4,851.6 1182.9,851.2 C1186.3,850.8 1189.7,849.9 1193.1,849.2 C1196.6,848.6 1200.0,847.8 1203.4,847.2 C1206.9,846.7 1210.3,846.3 1213.7,846.2 C1217.1,846.1 1220.6,846.2 1224.0,846.5 C1227.4,846.8 1230.9,847.4 1234.3,847.8 C1237.7,848.3 1241.1,849.0 1244.6,849.3 C1248.0,849.6 1251.4,849.8 1254.9,849.5 C1258.3,849.1 1261.7,848.5 1265.1,847.2 C1268.6,845.9 1272.0,844.0 1275.4,841.6 C1278.9,839.2 1282.3,836.1 1285.7,832.6 C1289.1,829.2 1292.6,825.1 1296.0,821.0 C1299.4,817.0 1302.9,812.4 1306.3,808.3 C1309.7,804.1 1313.1,799.8 1316.6,796.2 C1320.0,792.6 1323.4,789.2 1326.9,786.6 C1330.3,783.9 1333.7,781.9 1337.1,780.5 C1340.6,779.2 1344.0,778.6 1347.4,778.5 C1350.9,778.4 1354.3,779.1 1357.7,779.9 C1361.1,780.7 1364.6,782.2 1368.0,783.5 C1371.4,784.7 1374.9,786.3 1378.3,787.5 C1381.7,788.6 1385.1,789.7 1388.6,790.2 C1392.0,790.7 1395.4,790.8 1398.9,790.4 C1402.3,790.0 1405.7,789.0 1409.1,787.6 C1412.6,786.2 1416.0,784.2 1419.4,782.1 C1422.9,780.0 1426.3,777.4 1429.7,775.0 C1433.1,772.5 1438.3,768.7 1440.0,767.5 L1440,1000 L0,1000 Z" fill="#54AE94"/><path class="ridge r5" d="M17.1,717.1 a18.4,18.4 0 1,0 36.8,0 a18.4,18.4 0 1,0 -36.8,0 Z M12.7,724.9 a12.2,12.2 0 1,0 24.3,0 a12.2,12.2 0 1,0 -24.3,0 Z M34.1,724.9 a12.2,12.2 0 1,0 24.3,0 a12.2,12.2 0 1,0 -24.3,0 Z M33.7,750.2 L33.7,726.3 L37.4,726.3 L37.4,750.2 Z M78.3,725.3 a17.2,17.2 0 1,0 34.4,0 a17.2,17.2 0 1,0 -34.4,0 Z M74.2,732.5 a11.3,11.3 0 1,0 22.7,0 a11.3,11.3 0 1,0 -22.7,0 Z M94.1,732.5 a11.3,11.3 0 1,0 22.7,0 a11.3,11.3 0 1,0 -22.7,0 Z M93.8,760.1 L93.8,733.9 L97.2,733.9 L97.2,760.1 Z M159.5,796.2 a12.7,12.7 0 1,0 25.4,0 a12.7,12.7 0 1,0 -25.4,0 Z M156.5,801.5 a8.4,8.4 0 1,0 16.7,0 a8.4,8.4 0 1,0 -16.7,0 Z M171.2,801.5 a8.4,8.4 0 1,0 16.7,0 a8.4,8.4 0 1,0 -16.7,0 Z M170.9,821.1 L170.9,802.5 L173.4,802.5 L173.4,821.1 Z M225.8,801.0 L239.7,787.5 L253.5,801.0 Z M228.1,791.4 L239.7,777.8 L251.2,791.4 Z M230.5,781.7 L239.7,768.1 L248.8,781.7 Z M232.9,772.0 L239.7,758.5 L246.5,772.0 Z M235.2,762.4 L239.7,748.8 L244.1,762.4 Z M238.4,801.0 L238.4,808.4 L240.9,808.4 L240.9,801.0 Z M275.0,785.4 L286.3,773.3 L297.5,785.4 Z M276.9,776.8 L286.3,764.6 L295.6,776.8 Z M278.8,768.1 L286.3,756.0 L293.7,768.1 Z M280.7,759.5 L286.3,747.4 L291.8,759.5 Z M282.7,750.9 L286.3,738.7 L289.9,750.9 Z M285.2,785.4 L285.2,791.9 L287.3,791.9 L287.3,785.4 Z M316.0,768.2 L325.9,758.6 L335.7,768.2 Z M317.7,761.4 L325.9,751.7 L334.0,761.4 Z M319.4,754.5 L325.9,744.9 L332.4,754.5 Z M321.1,747.7 L325.9,738.0 L330.7,747.7 Z M322.7,740.8 L325.9,731.2 L329.0,740.8 Z M325.0,768.2 L325.0,773.4 L326.8,773.4 L326.8,768.2 Z M369.1,759.7 L377.6,750.4 L386.1,759.7 Z M370.6,753.1 L377.6,743.8 L384.6,753.1 Z M372.0,746.5 L377.6,737.2 L383.2,746.5 Z M373.4,739.9 L377.6,730.6 L381.8,739.9 Z M374.9,733.3 L377.6,724.0 L380.3,733.3 Z M376.8,759.7 L376.8,764.7 L378.4,764.7 L378.4,759.7 Z M1005.4,828.7 a16.6,16.6 0 1,0 33.3,0 a16.6,16.6 0 1,0 -33.3,0 Z M1001.4,835.7 a11.0,11.0 0 1,0 21.9,0 a11.0,11.0 0 1,0 -21.9,0 Z M1020.7,835.7 a11.0,11.0 0 1,0 21.9,0 a11.0,11.0 0 1,0 -21.9,0 Z M1020.4,859.1 L1020.4,837.1 L1023.7,837.1 L1023.7,859.1 Z M1080.3,769.9 a19.0,19.0 0 1,0 37.9,0 a19.0,19.0 0 1,0 -37.9,0 Z M1075.8,777.9 a12.5,12.5 0 1,0 25.0,0 a12.5,12.5 0 1,0 -25.0,0 Z M1097.8,777.9 a12.5,12.5 0 1,0 25.0,0 a12.5,12.5 0 1,0 -25.0,0 Z M1097.4,804.5 L1097.4,779.4 L1101.2,779.4 L1101.2,804.5 Z M1158.2,830.0 a12.0,12.0 0 1,0 24.0,0 a12.0,12.0 0 1,0 -24.0,0 Z M1155.3,835.0 a7.9,7.9 0 1,0 15.9,0 a7.9,7.9 0 1,0 -15.9,0 Z M1169.2,835.0 a7.9,7.9 0 1,0 15.9,0 a7.9,7.9 0 1,0 -15.9,0 Z M1169.0,855.2 L1169.0,836.0 L1171.4,836.0 L1171.4,855.2 Z M1204.9,850.2 L1215.8,839.1 L1226.8,850.2 Z M1206.7,842.3 L1215.8,831.1 L1224.9,842.3 Z M1208.6,834.3 L1215.8,823.1 L1223.0,834.3 Z M1210.5,826.4 L1215.8,815.2 L1221.2,826.4 Z M1212.3,818.4 L1215.8,807.2 L1219.3,818.4 Z M1214.8,850.2 L1214.8,856.3 L1216.8,856.3 L1216.8,850.2 Z M1246.2,852.6 L1258.8,839.0 L1271.4,852.6 Z M1248.4,843.0 L1258.8,829.4 L1269.3,843.0 Z M1250.5,833.3 L1258.8,819.7 L1267.1,833.3 Z M1252.7,823.6 L1258.8,810.1 L1265.0,823.6 Z M1254.8,814.0 L1258.8,800.4 L1262.8,814.0 Z M1257.7,852.6 L1257.7,859.9 L1260.0,859.9 L1260.0,852.6 Z M1288.5,819.7 L1300.3,807.0 L1312.1,819.7 Z M1290.5,810.7 L1300.3,798.0 L1310.1,810.7 Z M1292.5,801.7 L1300.3,789.0 L1308.1,801.7 Z M1294.5,792.7 L1300.3,780.0 L1306.1,792.7 Z M1296.5,783.7 L1300.3,771.0 L1304.1,783.7 Z M1299.3,819.7 L1299.3,826.5 L1301.4,826.5 L1301.4,819.7 Z M1339.6,782.8 L1350.0,772.0 L1360.5,782.8 Z M1341.3,775.1 L1350.0,764.2 L1358.7,775.1 Z M1343.1,767.4 L1350.0,756.5 L1356.9,767.4 Z M1344.9,759.7 L1350.0,748.8 L1355.2,759.7 Z M1346.7,751.9 L1350.0,741.1 L1353.4,751.9 Z M1349.1,782.8 L1349.1,788.7 L1351.0,788.7 L1351.0,782.8 Z M1382.5,794.2 L1391.4,784.2 L1400.3,794.2 Z M1384.0,787.1 L1391.4,777.1 L1398.8,787.1 Z M1385.5,780.0 L1391.4,770.0 L1397.3,780.0 Z M1387.1,772.9 L1391.4,762.9 L1395.8,772.9 Z M1388.6,765.7 L1391.4,755.7 L1394.3,765.7 Z M1390.6,794.2 L1390.6,799.6 L1392.2,799.6 L1392.2,794.2 Z M1413.8,783.0 L1423.9,773.2 L1433.9,783.0 Z M1415.5,776.1 L1423.9,766.2 L1432.2,776.1 Z M1417.2,769.1 L1423.9,759.3 L1430.5,769.1 Z M1418.9,762.1 L1423.9,752.3 L1428.8,762.1 Z M1420.6,755.1 L1423.9,745.3 L1427.1,755.1 Z M1423.0,783.0 L1423.0,788.3 L1424.8,788.3 L1424.8,783.0 Z" fill="#54AE94"/><rect class="mist-band m5" x="0" y="862" width="1440" height="150" fill="url(#mist)"/><path class="ridge r6" d="M0.0,926.6 C1.7,927.1 6.9,928.6 10.3,929.6 C13.7,930.7 17.1,931.6 20.6,932.9 C24.0,934.2 27.4,935.5 30.9,937.2 C34.3,938.9 37.7,940.9 41.1,943.1 C44.6,945.3 48.0,947.8 51.4,950.5 C54.9,953.1 58.3,956.1 61.7,958.9 C65.1,961.8 68.6,964.8 72.0,967.6 C75.4,970.3 78.9,973.0 82.3,975.2 C85.7,977.5 89.1,979.5 92.6,981.0 C96.0,982.5 99.4,983.5 102.9,984.2 C106.3,984.8 109.7,984.9 113.1,984.7 C116.6,984.5 120.0,983.8 123.4,983.0 C126.9,982.3 130.3,981.2 133.7,980.3 C137.1,979.4 140.6,978.3 144.0,977.7 C147.4,977.0 150.9,976.4 154.3,976.3 C157.7,976.2 161.1,976.5 164.6,977.1 C168.0,977.8 171.4,978.9 174.9,980.2 C178.3,981.6 181.7,983.5 185.1,985.4 C188.6,987.3 192.0,989.7 195.4,991.8 C198.9,994.0 202.3,996.3 205.7,998.4 C209.1,1000.4 212.6,1002.4 216.0,1004.0 C219.4,1005.7 222.9,1007.1 226.3,1008.2 C229.7,1009.2 233.1,1010.0 236.6,1010.5 C240.0,1011.1 243.4,1011.3 246.9,1011.4 C250.3,1011.6 253.7,1011.5 257.1,1011.5 C260.6,1011.6 264.0,1011.5 267.4,1011.7 C270.9,1011.8 274.3,1012.1 277.7,1012.5 C281.1,1013.0 284.6,1013.6 288.0,1014.4 C291.4,1015.2 294.9,1016.2 298.3,1017.1 C301.7,1018.0 305.1,1019.1 308.6,1019.9 C312.0,1020.7 315.4,1021.4 318.9,1021.7 C322.3,1022.0 325.7,1022.1 329.1,1021.6 C332.6,1021.0 336.0,1020.1 339.4,1018.5 C342.9,1016.9 346.3,1014.8 349.7,1012.2 C353.1,1009.6 356.6,1006.4 360.0,1002.9 C363.4,999.5 366.9,995.4 370.3,991.5 C373.7,987.5 377.1,983.1 380.6,979.1 C384.0,975.0 387.4,970.8 390.9,967.1 C394.3,963.3 397.7,959.7 401.1,956.6 C404.6,953.5 408.0,950.7 411.4,948.4 C414.9,946.0 418.3,944.2 421.7,942.5 C425.1,940.9 428.6,939.7 432.0,938.5 C435.4,937.4 438.9,936.6 442.3,935.6 C445.7,934.7 449.1,933.9 452.6,932.9 C456.0,931.8 459.4,930.8 462.9,929.5 C466.3,928.2 469.7,926.8 473.1,925.2 C476.6,923.6 480.0,921.8 483.4,920.1 C486.9,918.3 490.3,916.4 493.7,914.8 C497.1,913.1 500.6,911.4 504.0,910.1 C507.4,908.8 510.9,907.6 514.3,906.9 C517.7,906.2 521.1,905.8 524.6,905.8 C528.0,905.7 531.4,906.1 534.9,906.7 C538.3,907.3 541.7,908.3 545.1,909.3 C548.6,910.2 552.0,911.5 555.4,912.5 C558.9,913.5 562.3,914.6 565.7,915.2 C569.1,915.9 572.6,916.4 576.0,916.4 C579.4,916.3 582.9,916.0 586.3,915.1 C589.7,914.3 593.1,912.9 596.6,911.3 C600.0,909.7 603.4,907.6 606.9,905.4 C610.3,903.2 613.7,900.6 617.1,898.3 C620.6,895.9 624.0,893.3 627.4,891.2 C630.9,889.0 634.3,886.9 637.7,885.3 C641.1,883.7 644.6,882.3 648.0,881.5 C651.4,880.6 654.9,880.2 658.3,880.1 C661.7,880.0 665.1,880.4 668.6,881.0 C672.0,881.5 675.4,882.4 678.9,883.3 C682.3,884.2 685.7,885.3 689.1,886.3 C692.6,887.2 696.0,888.2 699.4,888.9 C702.9,889.6 706.3,890.2 709.7,890.5 C713.1,890.9 716.6,891.0 720.0,891.1 C723.4,891.2 726.9,891.0 730.3,891.0 C733.7,890.9 737.1,890.7 740.6,890.8 C744.0,890.9 747.4,891.1 750.9,891.6 C754.3,892.1 757.7,892.8 761.1,893.8 C764.6,894.9 768.0,896.3 771.4,897.9 C774.9,899.6 778.3,901.6 781.7,903.6 C785.1,905.7 788.6,908.0 792.0,910.1 C795.4,912.3 798.9,914.5 802.3,916.3 C805.7,918.1 809.1,919.8 812.6,920.9 C816.0,922.0 819.4,922.8 822.9,922.9 C826.3,923.1 829.7,922.7 833.1,921.8 C836.6,920.8 840.0,919.3 843.4,917.5 C846.9,915.6 850.3,913.2 853.7,910.7 C857.1,908.3 860.6,905.4 864.0,902.6 C867.4,899.9 870.9,897.0 874.3,894.4 C877.7,891.9 881.1,889.3 884.6,887.2 C888.0,885.1 891.4,883.2 894.9,881.7 C898.3,880.1 901.7,879.0 905.1,878.0 C908.6,877.0 912.0,876.3 915.4,875.7 C918.9,875.1 922.3,874.7 925.7,874.2 C929.1,873.7 932.6,873.3 936.0,872.6 C939.4,871.9 942.9,871.2 946.3,870.2 C949.7,869.2 953.1,868.1 956.6,866.8 C960.0,865.6 963.4,864.1 966.9,862.7 C970.3,861.3 973.7,859.7 977.1,858.4 C980.6,857.2 984.0,855.9 987.4,855.1 C990.9,854.2 994.3,853.6 997.7,853.5 C1001.1,853.4 1004.6,853.7 1008.0,854.4 C1011.4,855.1 1014.9,856.3 1018.3,857.8 C1021.7,859.3 1025.1,861.4 1028.6,863.4 C1032.0,865.4 1035.4,867.9 1038.9,870.1 C1042.3,872.3 1045.7,874.7 1049.1,876.7 C1052.6,878.7 1056.0,880.7 1059.4,882.1 C1062.9,883.5 1066.3,884.7 1069.7,885.3 C1073.1,886.0 1076.6,886.2 1080.0,886.1 C1083.4,886.0 1086.9,885.4 1090.3,884.7 C1093.7,884.0 1097.1,882.9 1100.6,881.9 C1104.0,881.0 1107.4,879.8 1110.9,878.9 C1114.3,878.1 1117.7,877.2 1121.1,876.8 C1124.6,876.4 1128.0,876.3 1131.4,876.5 C1134.9,876.7 1138.3,877.4 1141.7,878.3 C1145.1,879.2 1148.6,880.6 1152.0,882.1 C1155.4,883.6 1158.9,885.4 1162.3,887.2 C1165.7,889.0 1169.1,891.0 1172.6,892.8 C1176.0,894.7 1179.4,896.5 1182.9,898.1 C1186.3,899.8 1189.7,901.2 1193.1,902.6 C1196.6,903.9 1200.0,905.0 1203.4,906.1 C1206.9,907.2 1210.3,908.1 1213.7,909.2 C1217.1,910.3 1220.6,911.3 1224.0,912.6 C1227.4,914.0 1230.9,915.4 1234.3,917.3 C1237.7,919.2 1241.1,921.4 1244.6,924.1 C1248.0,926.8 1251.4,929.9 1254.9,933.3 C1258.3,936.8 1261.7,940.7 1265.1,944.8 C1268.6,948.8 1272.0,953.3 1275.4,957.6 C1278.9,962.0 1282.3,966.5 1285.7,970.7 C1289.1,974.9 1292.6,979.1 1296.0,982.7 C1299.4,986.3 1302.9,989.7 1306.3,992.4 C1309.7,995.1 1313.1,997.3 1316.6,999.0 C1320.0,1000.7 1323.4,1001.8 1326.9,1002.5 C1330.3,1003.2 1333.7,1003.3 1337.1,1003.2 C1340.6,1003.2 1344.0,1002.6 1347.4,1002.2 C1350.9,1001.7 1354.3,1000.9 1357.7,1000.4 C1361.1,999.8 1364.6,999.2 1368.0,998.9 C1371.4,998.5 1374.9,998.3 1378.3,998.2 C1381.7,998.2 1385.1,998.3 1388.6,998.6 C1392.0,998.8 1395.4,999.2 1398.9,999.5 C1402.3,999.8 1405.7,1000.2 1409.1,1000.3 C1412.6,1000.5 1416.0,1000.5 1419.4,1000.2 C1422.9,999.9 1426.3,999.4 1429.7,998.6 C1433.1,997.7 1438.3,995.7 1440.0,995.1 L1440,1000 L0,1000 Z" fill="#2E8068"/><path class="ridge r6" d="M8.8,938.4 L24.1,921.7 L39.4,938.4 Z M11.4,926.6 L24.1,909.9 L36.8,926.6 Z M14.0,914.7 L24.1,898.0 L34.2,914.7 Z M16.6,902.9 L24.1,886.2 L31.6,902.9 Z M19.2,891.0 L24.1,874.3 L29.0,891.0 Z M22.7,938.4 L22.7,947.4 L25.5,947.4 L25.5,938.4 Z M57.1,976.2 L78.2,955.8 L99.4,976.2 Z M60.7,961.7 L78.2,941.2 L95.8,961.7 Z M64.3,947.1 L78.2,926.7 L92.2,947.1 Z M67.9,932.6 L78.2,912.1 L88.6,932.6 Z M71.5,918.0 L78.2,897.6 L85.0,918.0 Z M76.3,976.2 L76.3,987.2 L80.1,987.2 L80.1,976.2 Z M138.2,980.4 L153.8,963.8 L169.3,980.4 Z M140.9,968.6 L153.8,952.1 L166.7,968.6 Z M143.5,956.8 L153.8,940.3 L164.0,956.8 Z M146.2,945.0 L153.8,928.5 L161.4,945.0 Z M148.8,933.3 L153.8,916.7 L158.7,933.3 Z M152.4,980.4 L152.4,989.3 L155.2,989.3 L155.2,980.4 Z M197.9,1005.3 L211.1,992.6 L224.2,1005.3 Z M200.2,996.2 L211.1,983.5 L221.9,996.2 Z M202.4,987.2 L211.1,974.5 L219.7,987.2 Z M204.6,978.1 L211.1,965.4 L217.5,978.1 Z M206.9,969.1 L211.1,956.3 L215.3,969.1 Z M209.9,1005.3 L209.9,1012.2 L212.2,1012.2 L212.2,1005.3 Z M235.3,1015.4 L248.7,1001.3 L262.2,1015.4 Z M237.6,1005.4 L248.7,991.3 L259.9,1005.4 Z M239.8,995.4 L248.7,981.3 L257.6,995.4 Z M242.1,985.3 L248.7,971.2 L255.3,985.3 Z M244.4,975.3 L248.7,961.2 L253.0,975.3 Z M247.5,1015.4 L247.5,1023.0 L249.9,1023.0 L249.9,1015.4 Z M311.4,976.0 a24.9,24.9 0 1,0 49.9,0 a24.9,24.9 0 1,0 -49.9,0 Z M305.5,986.5 a16.5,16.5 0 1,0 32.9,0 a16.5,16.5 0 1,0 -32.9,0 Z M334.4,986.5 a16.5,16.5 0 1,0 32.9,0 a16.5,16.5 0 1,0 -32.9,0 Z M333.9,1023.4 L333.9,988.5 L338.9,988.5 L338.9,1023.4 Z M407.6,908.3 a19.6,19.6 0 1,0 39.2,0 a19.6,19.6 0 1,0 -39.2,0 Z M402.9,916.5 a12.9,12.9 0 1,0 25.9,0 a12.9,12.9 0 1,0 -25.9,0 Z M425.6,916.5 a12.9,12.9 0 1,0 25.9,0 a12.9,12.9 0 1,0 -25.9,0 Z M425.2,944.4 L425.2,918.1 L429.2,918.1 L429.2,944.4 Z M494.3,875.8 a18.3,18.3 0 1,0 36.5,0 a18.3,18.3 0 1,0 -36.5,0 Z M489.9,883.5 a12.0,12.0 0 1,0 24.1,0 a12.0,12.0 0 1,0 -24.1,0 Z M511.1,883.5 a12.0,12.0 0 1,0 24.1,0 a12.0,12.0 0 1,0 -24.1,0 Z M510.7,911.5 L510.7,885.0 L514.3,885.0 L514.3,911.5 Z M579.3,916.7 L592.9,902.8 L606.4,916.7 Z M581.6,906.8 L592.9,892.9 L604.1,906.8 Z M583.9,896.9 L592.9,883.0 L601.8,896.9 Z M586.2,887.0 L592.9,873.1 L599.5,887.0 Z M588.5,877.1 L592.9,863.1 L597.2,877.1 Z M591.6,916.7 L591.6,924.2 L594.1,924.2 L594.1,916.7 Z M620.9,890.8 L635.0,875.6 L649.1,890.8 Z M623.3,880.0 L635.0,864.7 L646.7,880.0 Z M625.7,869.1 L635.0,853.9 L644.3,869.1 Z M628.1,858.3 L635.0,843.0 L641.9,858.3 Z M630.5,847.4 L635.0,832.2 L639.5,847.4 Z M633.7,890.8 L633.7,899.1 L636.3,899.1 L636.3,890.8 Z M702.8,895.1 L721.4,876.6 L740.1,895.1 Z M706.0,882.0 L721.4,863.5 L736.9,882.0 Z M709.2,868.8 L721.4,850.3 L733.7,868.8 Z M712.3,855.7 L721.4,837.2 L730.6,855.7 Z M715.5,842.5 L721.4,824.0 L727.4,842.5 Z M719.8,895.1 L719.8,905.0 L723.1,905.0 L723.1,895.1 Z M757.0,901.5 L770.5,887.2 L783.9,901.5 Z M759.3,891.4 L770.5,877.1 L781.6,891.4 Z M761.6,881.2 L770.5,866.9 L779.3,881.2 Z M763.9,871.0 L770.5,856.7 L777.0,871.0 Z M766.2,860.8 L770.5,846.5 L774.8,860.8 Z M769.3,901.5 L769.3,909.2 L771.7,909.2 L771.7,901.5 Z M893.6,834.6 a22.9,22.9 0 1,0 45.8,0 a22.9,22.9 0 1,0 -45.8,0 Z M888.1,844.2 a15.1,15.1 0 1,0 30.2,0 a15.1,15.1 0 1,0 -30.2,0 Z M914.6,844.2 a15.1,15.1 0 1,0 30.2,0 a15.1,15.1 0 1,0 -30.2,0 Z M914.2,879.6 L914.2,846.0 L918.8,846.0 L918.8,879.6 Z M988.4,822.8 a19.0,19.0 0 1,0 38.0,0 a19.0,19.0 0 1,0 -38.0,0 Z M983.9,830.8 a12.5,12.5 0 1,0 25.1,0 a12.5,12.5 0 1,0 -25.1,0 Z M1005.9,830.8 a12.5,12.5 0 1,0 25.1,0 a12.5,12.5 0 1,0 -25.1,0 Z M1005.5,858.3 L1005.5,832.3 L1009.3,832.3 L1009.3,858.3 Z M1061.9,856.4 a15.7,15.7 0 1,0 31.3,0 a15.7,15.7 0 1,0 -31.3,0 Z M1058.1,863.0 a10.3,10.3 0 1,0 20.7,0 a10.3,10.3 0 1,0 -20.7,0 Z M1076.3,863.0 a10.3,10.3 0 1,0 20.7,0 a10.3,10.3 0 1,0 -20.7,0 Z M1076.0,889.9 L1076.0,864.2 L1079.1,864.2 L1079.1,889.9 Z M1125.2,883.6 L1145.4,864.2 L1165.5,883.6 Z M1128.6,869.8 L1145.4,850.4 L1162.1,869.8 Z M1132.1,856.0 L1145.4,836.6 L1158.7,856.0 Z M1135.5,842.2 L1145.4,822.7 L1155.2,842.2 Z M1138.9,828.3 L1145.4,808.9 L1151.8,828.3 Z M1143.5,883.6 L1143.5,894.1 L1147.2,894.1 L1147.2,883.6 Z M1176.5,906.7 L1193.5,889.0 L1210.5,906.7 Z M1179.4,894.1 L1193.5,876.3 L1207.6,894.1 Z M1182.3,881.5 L1193.5,863.7 L1204.8,881.5 Z M1185.2,868.8 L1193.5,851.1 L1201.9,868.8 Z M1188.1,856.2 L1193.5,838.5 L1199.0,856.2 Z M1192.0,906.7 L1192.0,916.3 L1195.1,916.3 L1195.1,906.7 Z M1227.0,926.3 L1241.9,911.9 L1256.7,926.3 Z M1229.5,916.0 L1241.9,901.6 L1254.2,916.0 Z M1232.0,905.7 L1241.9,891.3 L1251.7,905.7 Z M1234.6,895.4 L1241.9,881.0 L1249.2,895.4 Z M1237.1,885.1 L1241.9,870.7 L1246.6,885.1 Z M1240.5,926.3 L1240.5,934.1 L1243.2,934.1 L1243.2,926.3 Z M1283.0,986.8 L1296.1,972.8 L1309.2,986.8 Z M1285.2,976.8 L1296.1,962.9 L1307.0,976.8 Z M1287.4,966.9 L1296.1,952.9 L1304.7,966.9 Z M1289.7,957.0 L1296.1,943.0 L1302.5,957.0 Z M1291.9,947.0 L1296.1,933.1 L1300.3,947.0 Z M1294.9,986.8 L1294.9,994.3 L1297.3,994.3 L1297.3,986.8 Z M1328.9,953.8 a25.0,25.0 0 1,0 49.9,0 a25.0,25.0 0 1,0 -49.9,0 Z M1322.9,964.3 a16.5,16.5 0 1,0 33.0,0 a16.5,16.5 0 1,0 -33.0,0 Z M1351.9,964.3 a16.5,16.5 0 1,0 33.0,0 a16.5,16.5 0 1,0 -33.0,0 Z M1351.4,1005.0 L1351.4,966.3 L1356.4,966.3 L1356.4,1005.0 Z" fill="#2E8068"/></svg>
+  <div class="sun-wrap"></div>
+
+  <div class="fog">
+    <span class="puff puff-a"></span>
+    <span class="puff puff-b"></span>
+    <span class="puff puff-c"></span>
+  </div>
+
+  <div class="flock">
+    <!-- 远处飞鸟：侧身剪影，翅膀上下扇动。三只结构相同：远侧翅膀 → 身体 → 近侧翅膀 -->
+    <span class="bird bird-1">
+      <svg viewBox="0 0 48 32">
+        <path class="wing wing-far" d="M35.5 12.3 C32 7 26 2.5 15.5 0.7 C20 5 22.3 9.5 23.5 13.7 Z"/>
+        <path class="torso" d="M47.5 13.9 L43.9 12.9 C43.7 11.4 42.2 10.6 40.6 10.8 C36 11.2 29 12.4 23 13.6 C20 14.2 17.5 14.8 15.5 15.1 L1.5 13.4 L6.5 16 L2.5 18.2 L15 17.6 C19 18.6 27 19 33 17.8 C37 16.9 40.4 16 43.6 14.9 Z"/>
+        <path class="wing wing-near" d="M33 12.8 C29.5 7.5 23.5 3 13 1.2 C17.5 5.5 19.8 10 21 14.2 Z"/>
+      </svg>
+    </span>
+    <span class="bird bird-2">
+      <svg viewBox="0 0 48 32">
+        <path class="wing wing-far" d="M35.5 12.3 C32 7 26 2.5 15.5 0.7 C20 5 22.3 9.5 23.5 13.7 Z"/>
+        <path class="torso" d="M47.5 13.9 L43.9 12.9 C43.7 11.4 42.2 10.6 40.6 10.8 C36 11.2 29 12.4 23 13.6 C20 14.2 17.5 14.8 15.5 15.1 L1.5 13.4 L6.5 16 L2.5 18.2 L15 17.6 C19 18.6 27 19 33 17.8 C37 16.9 40.4 16 43.6 14.9 Z"/>
+        <path class="wing wing-near" d="M33 12.8 C29.5 7.5 23.5 3 13 1.2 C17.5 5.5 19.8 10 21 14.2 Z"/>
+      </svg>
+    </span>
+    <span class="bird bird-3">
+      <svg viewBox="0 0 48 32">
+        <path class="wing wing-far" d="M35.5 12.3 C32 7 26 2.5 15.5 0.7 C20 5 22.3 9.5 23.5 13.7 Z"/>
+        <path class="torso" d="M47.5 13.9 L43.9 12.9 C43.7 11.4 42.2 10.6 40.6 10.8 C36 11.2 29 12.4 23 13.6 C20 14.2 17.5 14.8 15.5 15.1 L1.5 13.4 L6.5 16 L2.5 18.2 L15 17.6 C19 18.6 27 19 33 17.8 C37 16.9 40.4 16 43.6 14.9 Z"/>
+        <path class="wing wing-near" d="M33 12.8 C29.5 7.5 23.5 3 13 1.2 C17.5 5.5 19.8 10 21 14.2 Z"/>
+      </svg>
+    </span>
+  </div>
+
+  <div class="leaves">
+    <span class="leaf leaf-1"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C7.7 7.1 4 11.3 4 15.1a8 8 0 0 0 16 0C20 11.3 16.3 7.1 12 2Z"/></svg></span>
+    <span class="leaf leaf-2"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C7.7 7.1 4 11.3 4 15.1a8 8 0 0 0 16 0C20 11.3 16.3 7.1 12 2Z"/></svg></span>
+    <span class="leaf leaf-3"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C7.7 7.1 4 11.3 4 15.1a8 8 0 0 0 16 0C20 11.3 16.3 7.1 12 2Z"/></svg></span>
+    <span class="leaf leaf-4"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C7.7 7.1 4 11.3 4 15.1a8 8 0 0 0 16 0C20 11.3 16.3 7.1 12 2Z"/></svg></span>
+    <span class="leaf leaf-5"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C7.7 7.1 4 11.3 4 15.1a8 8 0 0 0 16 0C20 11.3 16.3 7.1 12 2Z"/></svg></span>
+    <span class="leaf leaf-6"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C7.7 7.1 4 11.3 4 15.1a8 8 0 0 0 16 0C20 11.3 16.3 7.1 12 2Z"/></svg></span>
+    <span class="leaf leaf-7"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C7.7 7.1 4 11.3 4 15.1a8 8 0 0 0 16 0C20 11.3 16.3 7.1 12 2Z"/></svg></span>
+    <span class="leaf leaf-8"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C7.7 7.1 4 11.3 4 15.1a8 8 0 0 0 16 0C20 11.3 16.3 7.1 12 2Z"/></svg></span>
+    <span class="leaf leaf-9"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C7.7 7.1 4 11.3 4 15.1a8 8 0 0 0 16 0C20 11.3 16.3 7.1 12 2Z"/></svg></span>
+    <span class="leaf leaf-10"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C7.7 7.1 4 11.3 4 15.1a8 8 0 0 0 16 0C20 11.3 16.3 7.1 12 2Z"/></svg></span>
+    <span class="leaf leaf-11"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C7.7 7.1 4 11.3 4 15.1a8 8 0 0 0 16 0C20 11.3 16.3 7.1 12 2Z"/></svg></span>
+    <span class="leaf leaf-12"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C7.7 7.1 4 11.3 4 15.1a8 8 0 0 0 16 0C20 11.3 16.3 7.1 12 2Z"/></svg></span>
+  </div>
+</div>
+
+  <div class="login-brand">
+    <div class="mark">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1F5C42" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 21V10"/><path d="M12 10C12 6 9 3.5 5 3.5c0 4 3 6.5 7 6.5z"/><path d="M12 13c0-3 2.5-5.5 7-5.5 0 3.5-3 5.5-7 5.5z"/>
+      </svg>
+    </div>
+    <b>青禾智采</b>
+  </div>
+
+  <div class="auth-card">
+    <div class="auth-title">
+      <div class="on" data-title="login">
+        <h2>欢迎回来</h2>
+        <p>登录后进入你的团队工作台</p>
+      </div>
+      <div data-title="register">
+        <h2>创建账号</h2>
+        <p>选择你的角色，开启团队采购协作</p>
+      </div>
+    </div>
+
+    <div class="auth-tabs" id="auth-tabs" data-active="login">
+      <span class="glider"></span>
+      <button class="on" data-tab="login" onclick="authTab('login')">登录</button>
+      <button data-tab="register" onclick="authTab('register')">注册</button>
+    </div>
+
+    <div class="auth-stage" id="auth-stage">
+      <!-- 登录 -->
+      <form class="auth-form on" id="form-login" onsubmit="event.preventDefault();doLogin()">
+        <div class="field">
+          <label>用户名</label>
+          <input class="input" value="yangtao" placeholder="输入用户名">
+        </div>
+        <div class="field">
+          <label>密码</label>
+          <input class="input" type="password" value="12345678" placeholder="输入密码">
+        </div>
+        <button class="btn primary block" type="submit">登录</button>
+      </form>
+
+      <!-- 注册 -->
+      <form class="auth-form" id="form-register" onsubmit="event.preventDefault();doRegister()">
+        <div class="field">
+          <label>用户名</label>
+          <input class="input" placeholder="设置用户名">
+        </div>
+        <div class="field">
+          <label>密码</label>
+          <input class="input" type="password" placeholder="至少 6 位">
+        </div>
+        <div class="field">
+          <label>账号类型</label>
+          <div class="radio-row">
+            <button type="button" class="radio-card" data-role="admin" onclick="pickRole('admin')">
+              <b>管理员</b><span>创建团队、邀请成员</span>
+            </button>
+            <button type="button" class="radio-card on" data-role="purchaser" onclick="pickRole('purchaser')">
+              <b>采购员</b><span>加入已有团队</span>
+            </button>
+          </div>
+        </div>
+        <div class="field-collapsible" id="team-field">
+          <div>
+            <div class="field">
+              <label>团队名称</label>
+              <input class="input" placeholder="管理员注册时创建团队">
+            </div>
+          </div>
+        </div>
+        <button class="btn primary block" type="submit">注册</button>
+      </form>
+    </div>
+
+    <div class="invite-box">
+      <div class="hd"><span class="tag amber">待处理</span> 你有 1 条团队邀请</div>
+      <div class="invite-item">
+        <span><b>周敏</b> 邀请你加入「青禾园林工程部」</span>
+        <span style="display:flex;gap:6px;flex:none">
+          <button class="btn sm primary" onclick="doLogin()">同意</button>
+          <button class="btn sm" onclick="toast('已拒绝邀请')">拒绝</button>
+        </span>
+      </div>
+    </div>
+
+    <p class="auth-hint">演示原型 · 任意输入可直接进入工作台</p>
+  </div>
+</section>
+
+<!-- ================= 应用外壳 ================= -->
+<div id="app">
+  <aside class="side">
+    <div class="side-top">
+      <div class="side-brand">
+        <div class="mark">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1F5C42" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 21V10"/><path d="M12 10C12 6 9 3.5 5 3.5c0 4 3 6.5 7 6.5z"/><path d="M12 13c0-3 2.5-5.5 7-5.5 0 3.5-3 5.5-7 5.5z"/>
+          </svg>
+        </div>
+        <b>青禾智采</b>
+      </div>
+      <div class="side-user">
+        <div class="avatar">杨</div>
+        <div class="meta">
+          <div class="name">yangtao <span class="role">管理员</span></div>
+          <div class="team">青禾园林工程部</div>
+        </div>
+      </div>
+      <div class="side-actions">
+        <button onclick="toast('已打开邀请成员面板')">邀请成员</button>
+        <button onclick="showPage('login')">退出登录</button>
+      </div>
+    </div>
+
+    <div class="side-scroll">
+      <div class="nav">
+        <button data-nav="chat" class="on" onclick="showPage('chat')">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a8 8 0 1 1-3.2-6.4"/><path d="M8 12h.01M12 12h.01M16 12h.01"/></svg>
+          对话
+        </button>
+        <button data-nav="orders" onclick="showPage('orders')">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg>
+          采购单
+        </button>
+        <button data-nav="quotes" onclick="showPage('quotes')">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7h18M3 12h18M3 17h12"/></svg>
+          报价管理
+        </button>
+        <button data-nav="approvals" onclick="showPage('approvals')">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6 9 17l-5-5"/></svg>
+          审批 <span class="badge" id="approval-badge">3</span>
+        </button>
+        <button data-nav="supplier" onclick="showPage('supplier')">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M2 3h3l2.6 12h11l2-8H6"/></svg>
+          下单管理
+        </button>
+        <button data-nav="receipts" onclick="showPage('receipts')">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7h11v10H3zM14 10h4l3 3v4h-7"/><circle cx="7" cy="19" r="1.5"/><circle cx="17" cy="19" r="1.5"/></svg>
+          收货管理
+        </button>
+        <button data-nav="knowledge" onclick="showPage('knowledge')">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h7a3 3 0 0 1 3 3v13a2 2 0 0 0-2-2H4z"/><path d="M20 4h-7a3 3 0 0 0-3 3v13a2 2 0 0 1 2-2h8z"/></svg>
+          知识库
+        </button>
+        <button data-nav="memory" onclick="showPage('memory')">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+          长期材料记忆
+        </button>
+      </div>
+
+      <div class="side-label">项目 <button onclick="openModal('m-project')">＋</button></div>
+      <div class="side-list" id="project-list">
+        <button class="on"><span class="dot"></span><span class="txt">滨河景观带二期</span></button>
+        <button><span class="dot"></span><span class="txt">城东口袋公园</span></button>
+        <button><span class="dot"></span><span class="txt">御景湾示范区</span></button>
+      </div>
+
+      <div class="side-label">对话 <button onclick="toast('已新建对话')">＋</button></div>
+      <div class="side-list">
+        <button class="on"><span class="dot"></span><span class="txt">乔木批次清单解析</span></button>
+        <button><span class="dot"></span><span class="txt">香樟报价对比</span></button>
+        <button><span class="dot"></span><span class="txt">灌木地被补苗询价</span></button>
+      </div>
+    </div>
+  </aside>
+
+  <div class="main">
+    <!-- ============ 对话 ============ -->
+    <div class="page on" id="p-chat" style="height:100%">
+      <div class="chat-wrap">
+        <div class="chat-head">
+          <div class="title">
+            <b>乔木批次清单解析</b>
+            <span class="tag green">滨河景观带二期</span>
+            <span class="tag grey">项目 #12</span>
+          </div>
+          <div style="display:flex;gap:8px">
+            <button class="btn sm" onclick="toast('已导出本次解析结果')">导出结果</button>
+            <button class="btn sm primary" onclick="openModal('m-order')">生成采购单</button>
+          </div>
+        </div>
+
+        <div class="chat-body">
+          <div class="msg me">
+            <div class="who">我</div>
+            <div class="bubble">
+              <div class="file-chip">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg>
+                滨河景观带二期-苗木清单.xlsx · 86 KB
+              </div>
+              <div>帮我把这份清单解析成采购明细，香樟和桂花按胸径分档，草坪单独列一项。</div>
+            </div>
+          </div>
+
+          <div class="msg">
+            <div class="who">禾</div>
+            <div class="bubble">
+              已解析完成，共识别 <b>5 个品种</b>、合计 <b>412 株/项</b>，其中 2 项规格信息缺失已按同类均值补全，请确认：
+              <div class="result-card">
+                <div class="rh">
+                  <span>结构化结果 · 采购明细草稿</span>
+                  <span class="tag green">置信度 0.92</span>
+                </div>
+                <table>
+                  <thead><tr><th>品种</th><th>规格</th><th>数量</th><th>单位</th><th>备注</th></tr></thead>
+                  <tbody>
+                    <tr><td>香樟</td><td>胸径 12cm · 冠幅 3m</td><td class="num">46</td><td>株</td><td class="cell-muted">分档 A</td></tr>
+                    <tr><td>香樟</td><td>胸径 15cm · 冠幅 3.5m</td><td class="num">18</td><td>株</td><td class="cell-muted">分档 B</td></tr>
+                    <tr><td>桂花</td><td>冠幅 2.5m · 高 3m</td><td class="num">32</td><td>株</td><td class="cell-muted">—</td></tr>
+                    <tr><td>红叶石楠</td><td>高 60cm · 冠幅 40cm</td><td class="num">260</td><td>株</td><td class="cell-muted">已补全规格</td></tr>
+                    <tr><td>高羊茅草坪卷</td><td>30×100cm</td><td class="num">56</td><td>卷</td><td class="cell-muted">已补全规格</td></tr>
+                  </tbody>
+                </table>
+                <div class="rf">
+                  <button class="btn sm primary" onclick="showPage('order-detail')">生成采购单</button>
+                  <button class="btn sm" onclick="toast('已生成询价单草稿')">生成询价单</button>
+                  <button class="btn sm ghost" onclick="toast('已进入逐项修正模式')">修正规格</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="msg me">
+            <div class="who">我</div>
+            <div class="bubble">红叶石楠改成高 50cm，草坪卷改成 60 卷。</div>
+          </div>
+
+          <div class="msg">
+            <div class="who">禾</div>
+            <div class="bubble">
+              已更新：红叶石楠规格改为「高 50cm · 冠幅 40cm」，草坪卷数量改为 <b>60 卷</b>。当前采购单草稿合计 <b>416 株/项</b>。<br>
+              需要我按上次的 3 家供应商发出询价吗？
+              <div style="display:flex;gap:8px;margin-top:10px">
+                <button class="btn sm primary" onclick="showPage('quotes')">去报价管理</button>
+                <button class="btn sm" onclick="toast('已发送询价单给 3 家供应商')">直接发询价</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="chat-input">
+          <div class="quick">
+            <button onclick="fillPrompt('解析清单并生成采购明细')">解析清单</button>
+            <button onclick="fillPrompt('对比本单各供应商报价')">比价建议</button>
+            <button onclick="fillPrompt('查询香樟近半年成交价')">查历史价格</button>
+            <button onclick="fillPrompt('生成询价单')">生成询价单</button>
+          </div>
+          <div class="composer">
+            <button class="btn ghost sm" onclick="toast('已打开文件选择')">＋ 附件</button>
+            <textarea id="composer-text" placeholder="输入需求，例如：把桂花数量改成 40 株"></textarea>
+            <button class="btn primary" onclick="sendMsg()">发送</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============ 采购单列表 ============ -->
+    <div class="page" id="p-orders">
+      <div class="topbar" style="margin:0 -26px 22px">
+        <div>
+          <h2>采购单</h2>
+          <div class="sub">按项目与状态管理采购单草稿、审批与执行进度</div>
+        </div>
+        <div class="acts">
+          <button class="btn" onclick="toast('已刷新')">刷新</button>
+          <button class="btn primary" onclick="openModal('m-order')">＋ 新建采购单</button>
+        </div>
+      </div>
+
+      <div class="stats">
+        <div class="card stat"><div class="k">全部采购单</div><div class="v num">18</div><div class="d">本月新增 6 单</div></div>
+        <div class="card stat"><div class="k">待审批</div><div class="v num" style="color:var(--amber)">3</div><div class="d">最早提交 2 天前</div></div>
+        <div class="card stat"><div class="k">执行中</div><div class="v num" style="color:var(--forest-2)">7</div><div class="d">含 2 单待收货</div></div>
+        <div class="card stat"><div class="k">本月采购额</div><div class="v num">¥ 486,200</div><div class="d">较上月 +12%</div></div>
+      </div>
+
+      <div class="filters">
+        <div class="seg" id="order-seg">
+          <button class="on" onclick="filterOrders('all',this)">全部</button>
+          <button onclick="filterOrders('draft',this)">草稿</button>
+          <button onclick="filterOrders('pending',this)">待审批</button>
+          <button onclick="filterOrders('approved',this)">已通过</button>
+          <button onclick="filterOrders('ordered',this)">已下单</button>
+        </div>
+        <select class="select"><option>全部项目</option><option>滨河景观带二期</option><option>城东口袋公园</option><option>御景湾示范区</option></select>
+        <input class="input grow" placeholder="搜索采购单名称 / 备注">
+      </div>
+
+      <div class="card">
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>采购单</th><th>所属项目</th><th>状态</th><th>总金额</th><th>备注</th><th>创建时间</th><th style="text-align:right">操作</th></tr></thead>
+            <tbody id="order-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============ 采购单详情 ============ -->
+    <div class="page" id="p-order-detail">
+      <div class="topbar" style="margin:0 -26px 22px">
+        <div>
+          <h2>采购单 #1024</h2>
+          <div class="sub">滨河景观带二期 · 乔木与草坪批次</div>
+        </div>
+        <div class="acts">
+          <button class="btn ghost" onclick="showPage('orders')">← 返回列表</button>
+          <button class="btn" onclick="toast('已保存草稿')">保存</button>
+          <button class="btn amber" id="submit-order-btn" onclick="submitOrder()">提交下单申请</button>
+        </div>
+      </div>
+
+      <div class="card" style="margin-bottom:16px">
+        <div class="card-b">
+          <div class="info-grid">
+            <div><div class="k">采购单名称</div><div class="v">乔木与草坪批次</div></div>
+            <div><div class="k">所属项目</div><div class="v">滨河景观带二期</div></div>
+            <div><div class="k">状态</div><div class="v"><span class="tag amber" id="detail-status">草稿</span></div></div>
+            <div><div class="k">创建人 / 时间</div><div class="v">yangtao · 12-08 09:20</div></div>
+          </div>
+          <div class="field" style="margin-top:16px">
+            <label>备注</label>
+            <input class="input" value="香樟需带土球，桂花要求全冠，草坪卷交货前 3 天通知">
+          </div>
+        </div>
+      </div>
+
+      <div class="split">
+        <div class="card">
+          <div class="card-h">
+            <h3>采购明细</h3>
+            <div style="display:flex;gap:8px">
+              <select class="select" style="width:170px;height:30px;font-size:12px"><option>一键选择供应商</option><option>青禾苗圃</option><option>绿源园林</option></select>
+              <button class="btn sm" onclick="toast('已应用到全部明细')">批量应用</button>
+              <button class="btn sm primary" onclick="toast('已新增一行')">＋ 添加明细</button>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>品种</th><th>规格</th><th>数量</th><th>单位</th><th>供应商</th><th>成交价</th><th>小计</th></tr></thead>
+              <tbody>
+                <tr><td>香樟</td><td>胸径 12cm · 冠幅 3m</td><td class="num">46</td><td>株</td><td>青禾苗圃</td><td class="num">¥ 1,280</td><td class="num"><b>¥ 58,880</b></td></tr>
+                <tr><td>香樟</td><td>胸径 15cm · 冠幅 3.5m</td><td class="num">18</td><td>株</td><td>青禾苗圃</td><td class="num">¥ 2,150</td><td class="num"><b>¥ 38,700</b></td></tr>
+                <tr><td>桂花</td><td>冠幅 2.5m · 高 3m</td><td class="num">32</td><td>株</td><td>绿源园林</td><td class="num">¥ 960</td><td class="num"><b>¥ 30,720</b></td></tr>
+                <tr><td>红叶石楠</td><td>高 50cm · 冠幅 40cm</td><td class="num">260</td><td>株</td><td>绿源园林</td><td class="num">¥ 38</td><td class="num"><b>¥ 9,880</b></td></tr>
+                <tr><td>高羊茅草坪卷</td><td>30×100cm</td><td class="num">60</td><td>卷</td><td>森态苗木</td><td class="num">¥ 42</td><td class="num"><b>¥ 2,520</b></td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div style="display:flex;justify-content:flex-end;gap:26px;padding:14px 18px;border-top:1px solid var(--line-2);background:#F8FBFA">
+            <span style="color:var(--muted)">共 5 项 · 416 株/卷</span>
+            <span>合计 <b class="num" style="font-family:var(--serif);font-size:20px">¥ 140,700</b></span>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-h"><h3>供应商比价</h3><span class="tag green">AI 建议：青禾苗圃</span></div>
+          <div class="card-b">
+            <div class="supplier-row">
+              <div class="top"><b>青禾苗圃</b><span class="num" style="font-weight:700">综合 92</span></div>
+              <div class="score-bar"><i style="width:92%"></i></div>
+              <div class="cell-muted" style="margin-top:6px">报价 ¥ 1,280/株 · 交货 7 天 · 账期 月结 30 天</div>
+            </div>
+            <div class="supplier-row">
+              <div class="top"><b>绿源园林</b><span class="num" style="font-weight:700">综合 84</span></div>
+              <div class="score-bar"><i style="width:84%;background:#97CEB7"></i></div>
+              <div class="cell-muted" style="margin-top:6px">报价 ¥ 1,340/株 · 交货 5 天 · 账期 月结 60 天</div>
+            </div>
+            <div class="supplier-row">
+              <div class="top"><b>森态苗木</b><span class="num" style="font-weight:700">综合 71</span></div>
+              <div class="score-bar"><i style="width:71%;background:#B2C7BE"></i></div>
+              <div class="cell-muted" style="margin-top:6px">报价 ¥ 1,210/株 · 交货 14 天 · 账期 现结</div>
+            </div>
+            <p style="font-size:12px;color:var(--muted);margin-top:12px;line-height:1.7">
+              评分权重：价格 45% · 交货期 25% · 付款条件 20% · 历史履约 10%
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============ 报价管理 ============ -->
+    <div class="page" id="p-quotes">
+      <div class="topbar" style="margin:0 -26px 22px">
+        <div>
+          <h2>报价管理</h2>
+          <div class="sub">上传供应商报价单，解析后确认入库参与比价</div>
+        </div>
+        <div class="acts">
+          <button class="btn" onclick="toast('已刷新')">刷新</button>
+          <button class="btn primary" onclick="openModal('m-upload')">＋ 上传报价单</button>
+        </div>
+      </div>
+
+      <div class="filters">
+        <select class="select"><option>全部项目</option><option>滨河景观带二期</option></select>
+        <select class="select"><option>全部采购单</option><option>#1024 乔木与草坪批次</option></select>
+        <input class="input grow" placeholder="搜索供应商 / 文件名">
+      </div>
+
+      <div class="card">
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>供应商</th><th>采购单</th><th>报价项目</th><th>文件名</th><th>确认时间</th><th style="text-align:right">操作</th></tr></thead>
+            <tbody>
+              <tr>
+                <td><b>青禾苗圃</b></td><td class="num">#1024</td><td class="num">5 项</td>
+                <td class="cell-muted">青禾苗圃-滨河二期报价.xlsx</td><td class="cell-muted">12-08 14:02</td>
+                <td style="text-align:right"><button class="btn sm" onclick="openModal('m-quote-detail')">查看明细</button> <button class="btn sm ghost" onclick="toast('已下载原件')">下载</button></td>
+              </tr>
+              <tr>
+                <td><b>绿源园林</b></td><td class="num">#1024</td><td class="num">5 项</td>
+                <td class="cell-muted">绿源园林报价单-1208.pdf</td><td class="cell-muted">12-08 16:35</td>
+                <td style="text-align:right"><button class="btn sm" onclick="openModal('m-quote-detail')">查看明细</button> <button class="btn sm ghost" onclick="toast('已下载原件')">下载</button></td>
+              </tr>
+              <tr>
+                <td><b>森态苗木</b></td><td class="num">#1024</td><td class="num">4 项</td>
+                <td class="cell-muted">森态苗木报价-含税.xlsx</td><td class="cell-muted">12-09 09:12</td>
+                <td style="text-align:right"><button class="btn sm" onclick="openModal('m-quote-detail')">查看明细</button> <button class="btn sm ghost" onclick="toast('已下载原件')">下载</button></td>
+              </tr>
+              <tr>
+                <td><b>江南园艺</b></td><td class="num">#1021</td><td class="num">3 项</td>
+                <td class="cell-muted">江南园艺-御景湾草坪.jpg</td><td class="cell-muted">12-06 11:20</td>
+                <td style="text-align:right"><button class="btn sm" onclick="openModal('m-quote-detail')">查看明细</button> <button class="btn sm ghost" onclick="toast('已下载原件')">下载</button></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============ 审批 ============ -->
+    <div class="page" id="p-approvals">
+      <div class="topbar" style="margin:0 -26px 22px">
+        <div>
+          <h2>待审批下单申请</h2>
+          <div class="sub">管理员审批通过后，方可生成供应商订单</div>
+        </div>
+        <div class="acts"><button class="btn" onclick="toast('已刷新')">刷新</button></div>
+      </div>
+
+      <div class="card">
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>采购单</th><th>提交人</th><th>总金额</th><th>提交时间</th><th>备注</th><th style="text-align:right">操作</th></tr></thead>
+            <tbody id="approval-tbody">
+              <tr>
+                <td><span class="row-link" onclick="showPage('order-detail')">#1024 乔木与草坪批次</span></td>
+                <td>yangtao</td><td class="num"><b>¥ 140,700</b></td><td class="cell-muted">12-09 09:41</td>
+                <td class="cell-muted">香樟带土球，草坪卷分两批</td>
+                <td style="text-align:right"><button class="btn sm primary" onclick="approve(this)">通过</button> <button class="btn sm danger" onclick="openModal('m-reject')">驳回</button></td>
+              </tr>
+              <tr>
+                <td><span class="row-link" onclick="showPage('order-detail')">#1023 灌木地被补苗</span></td>
+                <td>周敏</td><td class="num"><b>¥ 32,480</b></td><td class="cell-muted">12-08 17:05</td>
+                <td class="cell-muted">红叶石楠补苗 260 株</td>
+                <td style="text-align:right"><button class="btn sm primary" onclick="approve(this)">通过</button> <button class="btn sm danger" onclick="openModal('m-reject')">驳回</button></td>
+              </tr>
+              <tr>
+                <td><span class="row-link" onclick="showPage('order-detail')">#1021 示范区草坪卷</span></td>
+                <td>李强</td><td class="num"><b>¥ 18,900</b></td><td class="cell-muted">12-08 10:30</td>
+                <td class="cell-muted">要求 12-12 前到货</td>
+                <td style="text-align:right"><button class="btn sm primary" onclick="approve(this)">通过</button> <button class="btn sm danger" onclick="openModal('m-reject')">驳回</button></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============ 下单管理 ============ -->
+    <div class="page" id="p-supplier">
+      <div class="topbar" style="margin:0 -26px 22px">
+        <div>
+          <h2>下单管理</h2>
+          <div class="sub">审批通过后的供应商订单，可预览并下载下单明细</div>
+        </div>
+        <div class="acts"><button class="btn" onclick="toast('已刷新')">刷新</button></div>
+      </div>
+
+      <div class="card">
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>项目</th><th>采购单</th><th>下单项</th><th>下单时间</th><th style="text-align:right">操作</th></tr></thead>
+            <tbody>
+              <tr>
+                <td>滨河景观带二期</td><td><span class="row-link" onclick="openModal('m-order-detail')">#1019 乔木首批</span></td>
+                <td class="num">3 项</td><td class="cell-muted">12-05 15:22</td>
+                <td style="text-align:right"><button class="btn sm" onclick="openModal('m-order-detail')">预览明细</button> <button class="btn sm primary" onclick="toast('已下载下单明细')">下载</button></td>
+              </tr>
+              <tr>
+                <td>城东口袋公园</td><td><span class="row-link" onclick="openModal('m-order-detail')">#1016 灌木地被</span></td>
+                <td class="num">6 项</td><td class="cell-muted">12-03 10:08</td>
+                <td style="text-align:right"><button class="btn sm" onclick="openModal('m-order-detail')">预览明细</button> <button class="btn sm primary" onclick="toast('已下载下单明细')">下载</button></td>
+              </tr>
+              <tr>
+                <td>御景湾示范区</td><td><span class="row-link" onclick="openModal('m-order-detail')">#1012 樱花与造型树</span></td>
+                <td class="num">4 项</td><td class="cell-muted">11-28 16:40</td>
+                <td style="text-align:right"><button class="btn sm" onclick="openModal('m-order-detail')">预览明细</button> <button class="btn sm primary" onclick="toast('已下载下单明细')">下载</button></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============ 收货管理 ============ -->
+    <div class="page" id="p-receipts">
+      <div class="topbar" style="margin:0 -26px 22px">
+        <div>
+          <h2>收货管理</h2>
+          <div class="sub">登记货到时间并确认收货，材料自动进入长期记忆</div>
+        </div>
+        <div class="acts"><button class="btn" onclick="toast('已刷新')">刷新</button></div>
+      </div>
+
+      <div class="card">
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>项目</th><th>下单记录</th><th>收货项</th><th>状态</th><th>确认时间</th><th style="text-align:right">操作</th></tr></thead>
+            <tbody id="receipt-tbody">
+              <tr>
+                <td>滨河景观带二期</td><td class="num">#2018</td><td class="num">3 项</td>
+                <td><span class="tag amber">待收货</span></td><td class="cell-muted">—</td>
+                <td style="text-align:right"><button class="btn sm" onclick="openModal('m-receipt')">登记收货</button> <button class="btn sm primary" onclick="confirmReceipt(this)">一键确认</button></td>
+              </tr>
+              <tr>
+                <td>城东口袋公园</td><td class="num">#2015</td><td class="num">6 项</td>
+                <td><span class="tag amber">待收货</span></td><td class="cell-muted">—</td>
+                <td style="text-align:right"><button class="btn sm" onclick="openModal('m-receipt')">登记收货</button> <button class="btn sm primary" onclick="confirmReceipt(this)">一键确认</button></td>
+              </tr>
+              <tr>
+                <td>御景湾示范区</td><td class="num">#2011</td><td class="num">4 项</td>
+                <td><span class="tag green">已收货</span></td><td class="cell-muted">12-02 14:20</td>
+                <td style="text-align:right"><button class="btn sm" onclick="openModal('m-receipt')">查看明细</button></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============ 知识库 ============ -->
+    <div class="page" id="p-knowledge">
+      <div class="topbar" style="margin:0 -26px 22px">
+        <div>
+          <h2>知识库</h2>
+          <div class="sub">行业规范、苗木栽植与养护资料，混合检索并附来源</div>
+        </div>
+        <div class="acts"><button class="btn primary" onclick="toast('已打开上传面板')">＋ 上传资料</button></div>
+      </div>
+
+      <div class="split">
+        <div>
+          <div class="card" style="margin-bottom:16px">
+            <div class="card-b">
+              <div style="display:flex;gap:10px">
+                <input class="input" id="kb-q" value="乔木栽植后多久浇一次定根水？" placeholder="输入园林工程问题或关键词检索行业知识">
+                <button class="btn primary" style="flex:none" onclick="kbAsk()">检索</button>
+              </div>
+              <div class="quick" style="margin:12px 0 0">
+                <button onclick="kbSet('香樟冬季栽植注意事项')">香樟冬季栽植</button>
+                <button onclick="kbSet('苗木进场验收标准')">进场验收标准</button>
+                <button onclick="kbSet('草坪卷铺设后养护')">草坪养护</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-h"><h3>知识问答</h3><span class="tag blue">混合检索 · BM25 + 向量</span></div>
+            <div class="card-b qa-answer" id="kb-answer">
+              <p><b>定根水一般在栽植后 24 小时内浇透第一次</b>，之后视土壤墒情每 7–10 天浇一次，连续 3 次后转入常规养护。</p>
+              <p>乔木栽植后需立即浇足定根水，水量以灌满种植穴、周围不再下渗为准；夏季高温期应缩短至 3–5 天一次，并在树盘覆盖保湿。</p>
+              <div class="src">
+                <span>《城市绿化工程施工及验收规范》CJJ/T 82</span>
+                <span>园林苗木栽植技术要点 · 第 3 章</span>
+                <span>青禾内部养护手册 2024</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-h"><h3>已入库资料</h3><span class="tag grey">4 份 · 1,286 分块</span></div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>资料名称</th><th>分块</th><th style="text-align:right">操作</th></tr></thead>
+              <tbody id="kb-tbody">
+                <tr><td>城市绿化工程施工及验收规范.pdf</td><td class="num">412</td><td style="text-align:right"><button class="btn sm ghost" onclick="toast('已下载')">下载</button></td></tr>
+                <tr><td>园林苗木栽植技术要点.docx</td><td class="num">268</td><td style="text-align:right"><button class="btn sm ghost" onclick="toast('已下载')">下载</button></td></tr>
+                <tr><td>青禾内部养护手册2024.pdf</td><td class="num">356</td><td style="text-align:right"><button class="btn sm ghost" onclick="toast('已下载')">下载</button></td></tr>
+                <tr><td>常见苗木规格与参考价.xlsx</td><td class="num">250</td><td style="text-align:right"><button class="btn sm ghost" onclick="toast('已下载')">下载</button></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============ 长期材料记忆 ============ -->
+    <div class="page" id="p-memory">
+      <div class="topbar" style="margin:0 -26px 22px">
+        <div>
+          <h2>长期材料记忆</h2>
+          <div class="sub">历史报价与成交记录，询价与比价时自动参考</div>
+        </div>
+        <div class="acts">
+          <button class="btn" onclick="showPage('quotes')">去报价管理上传</button>
+          <button class="btn primary" onclick="toast('已刷新')">刷新</button>
+        </div>
+      </div>
+
+      <div class="filters">
+        <select class="select" id="mem-project" onchange="renderMemory()"><option value="">全部项目</option><option>滨河景观带二期</option><option>城东口袋公园</option><option>御景湾示范区</option></select>
+        <input class="input" id="mem-supplier" oninput="renderMemory()" placeholder="供应商名称">
+        <input class="input" id="mem-material" oninput="renderMemory()" placeholder="材料名称">
+        <select class="select"><option>近半年</option><option>近一年</option><option>全部</option></select>
+        <button class="btn ghost" onclick="resetMemory()">重置</button>
+      </div>
+
+      <div class="card">
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>项目</th><th>供应商</th><th>材料</th><th>规格</th><th>数量</th><th>报价</th><th>成交价</th><th>交货天数</th><th>有效期至</th><th>收货状态</th></tr>
+            </thead>
+            <tbody id="mem-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ================= 弹窗 ================= -->
+<div class="mask" id="m-order" onclick="if(event.target===this)closeModal('m-order')">
+  <div class="modal">
+    <div class="modal-h"><b>新建采购单</b><button class="x" onclick="closeModal('m-order')">×</button></div>
+    <div class="modal-b" style="display:grid;gap:14px">
+      <div class="field"><label>采购单名称</label><input class="input" placeholder="例如：滨河景观苗木采购"></div>
+      <div class="field"><label>所属项目</label><select class="select"><option>滨河景观带二期</option><option>城东口袋公园</option><option>御景湾示范区</option></select></div>
+      <div class="field"><label>备注</label><textarea class="input" rows="3" placeholder="可选"></textarea></div>
+    </div>
+    <div class="modal-f">
+      <button class="btn" onclick="closeModal('m-order')">取消</button>
+      <button class="btn primary" onclick="closeModal('m-order');showPage('order-detail');toast('采购单已创建')">创建</button>
+    </div>
+  </div>
+</div>
+
+<div class="mask" id="m-project" onclick="if(event.target===this)closeModal('m-project')">
+  <div class="modal">
+    <div class="modal-h"><b>新建项目</b><button class="x" onclick="closeModal('m-project')">×</button></div>
+    <div class="modal-b"><div class="field"><label>项目名称</label><input class="input" id="new-project-name" placeholder="例如：城北绿道提升"></div></div>
+    <div class="modal-f">
+      <button class="btn" onclick="closeModal('m-project')">取消</button>
+      <button class="btn primary" onclick="addProject()">创建</button>
+    </div>
+  </div>
+</div>
+
+<div class="mask" id="m-upload" onclick="if(event.target===this)closeModal('m-upload')">
+  <div class="modal">
+    <div class="modal-h"><b>上传供应商报价单</b><button class="x" onclick="closeModal('m-upload')">×</button></div>
+    <div class="modal-b" style="display:grid;gap:14px">
+      <div class="drop" onclick="toast('已选择文件：报价单.xlsx')">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#2C7D5B" stroke-width="1.7"><path d="M12 16V4"/><path d="m7 9 5-5 5 5"/><path d="M4 16v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+        <b>点击选择或拖拽文件到此处</b>
+        <span>支持 xlsx / pdf / 图片，自动解析品种、规格、单价</span>
+      </div>
+      <div class="field"><label>供应商名称</label><input class="input" placeholder="请输入供应商名称"></div>
+      <div class="field"><label>所属采购单</label><select class="select"><option>#1024 乔木与草坪批次</option><option>#1023 灌木地被补苗</option></select></div>
+    </div>
+    <div class="modal-f">
+      <button class="btn" onclick="closeModal('m-upload')">取消</button>
+      <button class="btn primary" onclick="closeModal('m-upload');toast('已上传并解析 5 项报价')">上传并解析</button>
+    </div>
+  </div>
+</div>
+
+<div class="mask" id="m-quote-detail" onclick="if(event.target===this)closeModal('m-quote-detail')">
+  <div class="modal wide">
+    <div class="modal-h"><b>报价明细 · 青禾苗圃</b><button class="x" onclick="closeModal('m-quote-detail')">×</button></div>
+    <div class="modal-b">
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>品种</th><th>规格</th><th>数量</th><th>供应商报价</th><th>成交价</th><th>总价</th><th>交货天数</th><th>付款条件</th><th>有效期</th></tr></thead>
+          <tbody>
+            <tr><td>香樟</td><td>胸径 12cm</td><td class="num">46</td><td class="num">¥ 1,280</td><td class="num"><b>¥ 1,280</b></td><td class="num">¥ 58,880</td><td class="num">7</td><td>月结 30 天</td><td class="cell-muted">12-31</td></tr>
+            <tr><td>香樟</td><td>胸径 15cm</td><td class="num">18</td><td class="num">¥ 2,150</td><td class="num"><b>¥ 2,150</b></td><td class="num">¥ 38,700</td><td class="num">7</td><td>月结 30 天</td><td class="cell-muted">12-31</td></tr>
+            <tr><td>桂花</td><td>冠幅 2.5m</td><td class="num">32</td><td class="num">¥ 990</td><td class="num"><b>¥ 960</b></td><td class="num">¥ 30,720</td><td class="num">5</td><td>月结 30 天</td><td class="cell-muted">12-25</td></tr>
+            <tr><td>红叶石楠</td><td>高 50cm</td><td class="num">260</td><td class="num">¥ 40</td><td class="num"><b>¥ 38</b></td><td class="num">¥ 9,880</td><td class="num">3</td><td>月结 30 天</td><td class="cell-muted">12-20</td></tr>
+            <tr><td>高羊茅草坪卷</td><td>30×100cm</td><td class="num">60</td><td class="num">¥ 45</td><td class="num"><b>¥ 42</b></td><td class="num">¥ 2,520</td><td class="num">2</td><td>现结</td><td class="cell-muted">12-18</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div class="modal-f"><button class="btn primary" onclick="closeModal('m-quote-detail')">关闭</button></div>
+  </div>
+</div>
+
+<div class="mask" id="m-order-detail" onclick="if(event.target===this)closeModal('m-order-detail')">
+  <div class="modal wide">
+    <div class="modal-h"><b>下单明细 · #1019 乔木首批</b><button class="x" onclick="closeModal('m-order-detail')">×</button></div>
+    <div class="modal-b">
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>品种</th><th>规格</th><th>数量</th><th>单位</th><th>供应商</th><th>报价</th><th>成交价</th><th>总价</th></tr></thead>
+          <tbody>
+            <tr><td>香樟</td><td>胸径 12cm</td><td class="num">46</td><td>株</td><td>青禾苗圃</td><td class="num">¥ 1,280</td><td class="num"><b>¥ 1,280</b></td><td class="num">¥ 58,880</td></tr>
+            <tr><td>香樟</td><td>胸径 15cm</td><td class="num">18</td><td>株</td><td>青禾苗圃</td><td class="num">¥ 2,150</td><td class="num"><b>¥ 2,150</b></td><td class="num">¥ 38,700</td></tr>
+            <tr><td>桂花</td><td>冠幅 2.5m</td><td class="num">32</td><td>株</td><td>绿源园林</td><td class="num">¥ 990</td><td class="num"><b>¥ 960</b></td><td class="num">¥ 30,720</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div class="modal-f">
+      <button class="btn" onclick="toast('已下载 PDF')">下载 PDF</button>
+      <button class="btn primary" onclick="closeModal('m-order-detail')">关闭</button>
+    </div>
+  </div>
+</div>
+
+<div class="mask" id="m-receipt" onclick="if(event.target===this)closeModal('m-receipt')">
+  <div class="modal wide">
+    <div class="modal-h"><b>收货登记 · #2018</b><button class="x" onclick="closeModal('m-receipt')">×</button></div>
+    <div class="modal-b">
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>品种</th><th>规格</th><th>数量</th><th>供应商</th><th>成交价</th><th>货到时间</th><th>确认</th></tr></thead>
+          <tbody>
+            <tr><td>香樟</td><td>胸径 12cm</td><td class="num">46</td><td>青禾苗圃</td><td class="num">¥ 1,280</td><td><input class="input" type="date" value="2026-12-09" style="height:30px;width:150px"></td><td><input type="checkbox" checked></td></tr>
+            <tr><td>香樟</td><td>胸径 15cm</td><td class="num">18</td><td>青禾苗圃</td><td class="num">¥ 2,150</td><td><input class="input" type="date" value="2026-12-09" style="height:30px;width:150px"></td><td><input type="checkbox" checked></td></tr>
+            <tr><td>桂花</td><td>冠幅 2.5m</td><td class="num">32</td><td>绿源园林</td><td class="num">¥ 960</td><td><input class="input" type="date" style="height:30px;width:150px"></td><td><input type="checkbox"></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div class="modal-f">
+      <button class="btn" onclick="toast('已一键填写货到时间')">一键填写货到时间</button>
+      <button class="btn" onclick="closeModal('m-receipt')">保存修改</button>
+      <button class="btn primary" onclick="closeModal('m-receipt');toast('已确认收货，材料已进入长期记忆')">一键确认收货</button>
+    </div>
+  </div>
+</div>
+
+<div class="mask" id="m-reject" onclick="if(event.target===this)closeModal('m-reject')">
+  <div class="modal">
+    <div class="modal-h"><b>驳回下单申请</b><button class="x" onclick="closeModal('m-reject')">×</button></div>
+    <div class="modal-b"><div class="field"><label>驳回原因（必填）</label><textarea class="input" rows="4" placeholder="请填写驳回原因"></textarea></div></div>
+    <div class="modal-f">
+      <button class="btn" onclick="closeModal('m-reject')">取消</button>
+      <button class="btn danger" onclick="closeModal('m-reject');rejectOne();toast('已驳回')">确认驳回</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<div class="designbar">
+  设计稿 A · 湖青宣纸
+  <button onclick="showPage('login')">登录页</button>
+</div>
+
+<script>
+  const ORDERS = [
+    { id: 1024, name: '乔木与草坪批次', project: '滨河景观带二期', status: 'draft', amount: 140700, remark: '香樟带土球，草坪卷分两批', time: '12-08 09:20' },
+    { id: 1023, name: '灌木地被补苗', project: '城东口袋公园', status: 'pending', amount: 32480, remark: '红叶石楠补苗 260 株', time: '12-08 17:05' },
+    { id: 1022, name: '樱花与造型树', project: '御景湾示范区', status: 'pending', amount: 18900, remark: '要求 12-12 前到货', time: '12-08 10:30' },
+    { id: 1021, name: '示范区草坪卷', project: '御景湾示范区', status: 'approved', amount: 8600, remark: '高羊茅 30×100cm', time: '12-06 11:20' },
+    { id: 1020, name: '园建石材与汀步', project: '城东口袋公园', status: 'approved', amount: 63500, remark: '花岗岩火烧面', time: '12-05 14:02' },
+    { id: 1019, name: '乔木首批', project: '滨河景观带二期', status: 'ordered', amount: 128300, remark: '已生成供应商订单', time: '12-04 15:22' },
+    { id: 1018, name: '水生植物配置', project: '滨河景观带二期', status: 'ordered', amount: 21400, remark: '睡莲、千屈菜', time: '12-02 09:48' },
+  ];
+  const STATUS = {
+    draft: ['草稿', 'grey'], pending: ['待审批', 'amber'],
+    approved: ['已通过', 'green'], ordered: ['已下单', 'blue'],
+  };
+  const MEMORY = [
+    { project: '滨河景观带二期', supplier: '青禾苗圃', material: '香樟', spec: '胸径 12cm', qty: '46 株', quote: 1280, final: 1280, days: 7, valid: '12-31', recv: '待收货' },
+    { project: '滨河景观带二期', supplier: '绿源园林', material: '香樟', spec: '胸径 12cm', qty: '46 株', quote: 1340, final: 1290, days: 5, valid: '12-28', recv: '待收货' },
+    { project: '城东口袋公园', supplier: '绿源园林', material: '红叶石楠', spec: '高 50cm', qty: '260 株', quote: 40, final: 38, days: 3, valid: '12-20', recv: '已收货' },
+    { project: '御景湾示范区', supplier: '江南园艺', material: '高羊茅草坪卷', spec: '30×100cm', qty: '60 卷', quote: 45, final: 42, days: 2, valid: '12-18', recv: '已收货' },
+    { project: '御景湾示范区', supplier: '森态苗木', material: '樱花', spec: '胸径 8cm', qty: '24 株', quote: 720, final: 700, days: 10, valid: '12-15', recv: '已收货' },
+    { project: '城东口袋公园', supplier: '森态苗木', material: '麦冬', spec: '高 15cm', qty: '1200 丛', quote: 3.2, final: 3.0, days: 4, valid: '12-22', recv: '已收货' },
+  ];
+
+  function money(n) { return '¥ ' + Number(n).toLocaleString('zh-CN', { maximumFractionDigits: 2 }); }
+
+  function showPage(name) {
+    if (name === 'login') {
+      document.getElementById('page-login').style.display = 'grid';
+      document.getElementById('app').style.display = 'none';
+      return;
+    }
+    document.getElementById('page-login').style.display = 'none';
+    document.getElementById('app').style.display = 'grid';
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('on'));
+    const el = document.getElementById('p-' + name);
+    if (el) el.classList.add('on');
+    document.querySelectorAll('.nav button').forEach(b => b.classList.toggle('on', b.dataset.nav === name));
+    const main = document.querySelector('.main');
+    if (main) main.scrollTop = 0;
+  }
+
+  function renderOrders(filter = 'all') {
+    const rows = ORDERS.filter(o => filter === 'all' || o.status === filter);
+    document.getElementById('order-tbody').innerHTML = rows.map(o => {
+      const [label, cls] = STATUS[o.status];
+      return `<tr>
+        <td><span class="row-link" onclick="showPage('order-detail')">#${o.id} ${o.name}</span></td>
+        <td>${o.project}</td>
+        <td><span class="tag ${cls}">${label}</span></td>
+        <td class="num"><b>${money(o.amount)}</b></td>
+        <td class="cell-muted">${o.remark}</td>
+        <td class="cell-muted">${o.time}</td>
+        <td style="text-align:right">
+          <button class="btn sm" onclick="showPage('order-detail')">详情</button>
+          <button class="btn sm ghost" onclick="toast('已复制采购单 #${o.id}')">复制</button>
+        </td>
+      </tr>`;
+    }).join('') || `<tr><td colspan="7" style="text-align:center;color:var(--muted-2);padding:32px">该状态下暂无采购单</td></tr>`;
+  }
+  function filterOrders(f, btn) {
+    document.querySelectorAll('#order-seg button').forEach(b => b.classList.remove('on'));
+    btn.classList.add('on');
+    renderOrders(f);
+  }
+
+  function renderMemory() {
+    const p = document.getElementById('mem-project').value;
+    const s = document.getElementById('mem-supplier').value.trim();
+    const m = document.getElementById('mem-material').value.trim();
+    const rows = MEMORY.filter(r =>
+      (!p || r.project === p) &&
+      (!s || r.supplier.includes(s)) &&
+      (!m || r.material.includes(m)));
+    document.getElementById('mem-tbody').innerHTML = rows.map(r => `
+      <tr>
+        <td>${r.project}</td><td><b>${r.supplier}</b></td><td>${r.material}</td>
+        <td class="cell-muted">${r.spec}</td><td class="num">${r.qty}</td>
+        <td class="num">${money(r.quote)}</td>
+        <td class="num" style="color:${r.final < r.quote ? 'var(--forest-2)' : 'inherit'};font-weight:700">${money(r.final)}</td>
+        <td class="num">${r.days} 天</td><td class="cell-muted">${r.valid}</td>
+        <td><span class="tag ${r.recv === '已收货' ? 'green' : 'amber'}">${r.recv}</span></td>
+      </tr>`).join('') || `<tr><td colspan="10" style="text-align:center;color:var(--muted-2);padding:32px">没有匹配的材料记录</td></tr>`;
+  }
+  function resetMemory() {
+    document.getElementById('mem-project').value = '';
+    document.getElementById('mem-supplier').value = '';
+    document.getElementById('mem-material').value = '';
+    renderMemory();
+  }
+
+  function syncAuthStage() {
+    const stage = document.getElementById('auth-stage');
+    const cur = stage.querySelector('.auth-form.on');
+    if (!cur) return;
+    stage.style.height = 'auto';
+    stage.style.height = cur.offsetHeight + 'px';
+  }
+
+  function authTab(tab) {
+    const tabs = document.getElementById('auth-tabs');
+    const stage = document.getElementById('auth-stage');
+    if (tabs.dataset.active === tab) return;
+
+    tabs.dataset.active = tab;
+    tabs.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.tab === tab));
+    document.querySelectorAll('.auth-title > div').forEach(d => d.classList.toggle('on', d.dataset.title === tab));
+
+    // 先量出目标高度，过渡容器高度
+    const next = document.getElementById('form-' + tab);
+    const prev = stage.querySelector('.auth-form.on');
+    const from = prev ? prev.offsetHeight : 0;
+    const to = next.offsetHeight;
+    stage.style.height = from + 'px';
+    void stage.offsetHeight;
+    stage.style.height = to + 'px';
+
+    stage.querySelectorAll('.auth-form').forEach(f => f.classList.remove('on'));
+    // 重新触发错峰入场动画
+    next.classList.remove('on');
+    void next.offsetWidth;
+    next.classList.add('on');
+  }
+
+  function pickRole(role) {
+    document.querySelectorAll('.radio-card').forEach(c => c.classList.toggle('on', c.dataset.role === role));
+    const tf = document.getElementById('team-field');
+    const stage = document.getElementById('auth-stage');
+    const cur = stage.querySelector('.auth-form.on');
+    const opening = role === 'admin';
+    if (!cur) { tf.classList.toggle('on', opening); return; }
+
+    const from = cur.offsetHeight;
+    // 同步量出目标态自然高度（同一任务内完成，不会触发绘制，故无跳变）
+    const prevT = tf.style.transition;
+    tf.style.transition = 'none';
+    tf.classList.toggle('on', opening);
+    const to = cur.offsetHeight;
+    tf.style.transition = prevT;
+
+    stage.style.height = from + 'px';
+    void stage.offsetHeight;
+    stage.style.height = to + 'px';
+  }
+
+  function doLogin() { showPage('chat'); toast('登录成功，进入工作台'); }
+  window.addEventListener('load', syncAuthStage);
+  window.addEventListener('resize', syncAuthStage);
+  function doRegister() { showPage('chat'); toast('注册成功，已创建团队'); }
+
+  function fillPrompt(t) { document.getElementById('composer-text').value = t; }
+  function sendMsg() {
+    const box = document.getElementById('composer-text');
+    const text = box.value.trim();
+    if (!text) { toast('请输入内容'); return; }
+    const body = document.querySelector('.chat-body');
+    const mine = document.createElement('div');
+    mine.className = 'msg me';
+    mine.innerHTML = `<div class="who">我</div><div class="bubble"></div>`;
+    mine.querySelector('.bubble').textContent = text;
+    body.appendChild(mine);
+    box.value = '';
+    body.scrollTop = body.scrollHeight;
+    setTimeout(() => {
+      const bot = document.createElement('div');
+      bot.className = 'msg';
+      bot.innerHTML = `<div class="who">禾</div><div class="bubble">已收到：「${text}」。这是设计稿演示，实际项目里会走 SSE 流式回复并调用工具。</div>`;
+      body.appendChild(bot);
+      body.scrollTop = body.scrollHeight;
+    }, 400);
+  }
+
+  function submitOrder() {
+    document.getElementById('detail-status').className = 'tag amber';
+    document.getElementById('detail-status').textContent = '待审批';
+    const b = document.getElementById('submit-order-btn');
+    b.textContent = '已提交审批'; b.disabled = true; b.style.opacity = .5;
+    toast('已提交下单申请，等待管理员审批');
+  }
+  function approve(btn) {
+    const tr = btn.closest('tr');
+    tr.style.transition = 'opacity .3s';
+    tr.style.opacity = 0;
+    setTimeout(() => { tr.remove(); bumpBadge(-1); }, 300);
+    toast('已通过，供应商订单已生成');
+  }
+  function rejectOne() {
+    const first = document.querySelector('#approval-tbody tr');
+    if (first) { first.remove(); bumpBadge(-1); }
+  }
+  function bumpBadge(d) {
+    const el = document.getElementById('approval-badge');
+    const n = Math.max(0, Number(el.textContent) + d);
+    el.textContent = n;
+    el.style.display = n ? 'grid' : 'none';
+  }
+  function confirmReceipt(btn) {
+    const tr = btn.closest('tr');
+    tr.children[3].innerHTML = '<span class="tag green">已收货</span>';
+    tr.children[4].textContent = '12-09 10:15';
+    btn.remove();
+    toast('已确认收货，材料已进入长期记忆');
+  }
+  function addProject() {
+    const v = document.getElementById('new-project-name').value.trim() || '未命名项目';
+    const list = document.getElementById('project-list');
+    const b = document.createElement('button');
+    b.innerHTML = `<span class="dot"></span><span class="txt"></span>`;
+    b.querySelector('.txt').textContent = v;
+    list.appendChild(b);
+    closeModal('m-project');
+    document.getElementById('new-project-name').value = '';
+    toast('项目已创建');
+  }
+
+  function kbSet(q) { document.getElementById('kb-q').value = q; kbAsk(); }
+  function kbAsk() {
+    const q = document.getElementById('kb-q').value.trim();
+    if (!q) { toast('请输入问题'); return; }
+    document.getElementById('kb-answer').innerHTML = `
+      <p style="color:var(--muted);font-size:12px">问题：${q}</p>
+      <p><b>检索到 3 条相关知识分块</b>，综合回答如下：栽植前需核对苗木规格与土球完整性，进场后 24 小时内完成定植并浇透定根水；冬季栽植应避开冻土期，必要时采取防寒包裹。</p>
+      <p>若涉及反季节栽植，需提前 15 天断根处理并加大土球规格，成活率保障措施应在合同中明确。</p>
+      <div class="src"><span>《城市绿化工程施工及验收规范》CJJ/T 82</span><span>园林苗木栽植技术要点 · 第 2 章</span><span>青禾内部养护手册 2024</span></div>`;
+    toast('检索完成，命中 3 个分块');
+  }
+
+  function openModal(id) { document.getElementById(id).classList.add('on'); }
+  function closeModal(id) { document.getElementById(id).classList.remove('on'); }
+  let toastTimer;
+  function toast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg; t.classList.add('on');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => t.classList.remove('on'), 2000);
+  }
+
+  document.querySelectorAll('#project-list button').forEach(b => b.onclick = () => {
+    document.querySelectorAll('#project-list button').forEach(x => x.classList.remove('on'));
+    b.classList.add('on');
+    toast('已切换项目：' + b.textContent.trim());
+  });
+
+  renderOrders('all');
+  renderMemory();
+</script>
+</body>
+</html>

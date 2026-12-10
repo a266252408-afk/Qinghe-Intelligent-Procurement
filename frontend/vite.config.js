@@ -13,7 +13,8 @@ export default defineConfig({
     port: 5173,
     proxy: {
       '/api': {
-        target: 'http://localhost:8000',
+        // 固定 IPv4：部分环境下 localhost 会解析到 ::1，而后端只监听 127.0.0.1
+        target: 'http://127.0.0.1:8000',
         changeOrigin: true,
       },
     },
